@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.21.1
+- Grade changes always stay as yellow drafts (with the projected grade shown) and are no longer saved automatically.
+- Every Save button (and Ctrl+S) asks "Save changes?" with the number of draft grades first.
+- The browser warns before you close or reload the page with unsaved drafts.
+
 ## 1.22.20.3
 - Average Score always starts its own row under Score / Total Points / Multiplier.
 - On phones, assignment rows show flags first and the teacher comment at the bottom.

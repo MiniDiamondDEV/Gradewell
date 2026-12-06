@@ -200,3 +200,12 @@ RPEND=rFromHash();
 const _R12202r=R;R=function(){if(U&&RPEND){const o=RPEND;RPEND=null;rApply(o)}_R12202r();if(!U||RSKIP)return;const st=rState(),key=JSON.stringify(st);if(key===RLAST)return;const prevPg=RLAST&&JSON.parse(RLAST);RLAST=key;
 const url=rUrl(st);try{if(prevPg&&(prevPg.p!==st.p||prevPg.s!==st.s||prevPg.ct!==st.ct||JSON.stringify(prevPg.a)!==JSON.stringify(st.a)))history.pushState(null,'',url);else history.replaceState(null,'',url)}catch(e){}};
 addEventListener('popstate',()=>{const o=rFromHash();if(o&&rApply(o)){RLAST=JSON.stringify(rState());RSKIP=true;try{md();closeDr();hddHide()}catch(e){}R();RSKIP=false}});
+
+/* ===== 1.22.21.1: drafts are never auto-saved; Save asks first; warn before leaving ===== */
+const pendN=()=>{try{return draftCount()}catch(e){return 0}};
+function saveAsk(){const n=pendN();if(!n&&!dirty){commit();return}
+$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc dsc"><div class="dsh2"><span class="gci">${ic('doc',22,'#fff')}</span><div><h2>Save changes?</h2><span class="mt">${n?n+' draft grade'+(n>1?'s':''):'Unsaved changes'}</span></div></div><p>${n?'Draft grades (yellow) will be saved to the gradebook. Students will see the new scores and get notified.':'Your changes will be saved to your account.'}</p><div class="ebtn" style="justify-content:flex-end"><button class="btn s" onclick="md()">Keep editing</button><button class="btn" onclick="md();commit()">Save${n?' '+n+' grade'+(n>1?'s':''):''}</button></div></div></div>`}
+const _R12211=R;R=function(){if(D&&(!D.as||(D.as=='draft'&&D.asv!==2))){D.as='off';D.asv=2}_R12211();document.querySelectorAll('[onclick="commit()"]').forEach(e=>e.setAttribute('onclick','saveAsk()'))};
+addEventListener('beforeunload',e=>{if(U&&(pendN()||dirty)){e.preventDefault();e.returnValue='You have unsaved draft grades. Leave without saving?';return e.returnValue}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'&&U&&U.role=='t'){e.preventDefault();saveAsk()}});
+const _ss12211=setSc;setSc=function(){const r=_ss12211.apply(this,arguments);const n=pendN();document.querySelectorAll('main button').forEach(b=>{if(/^Drafts \(\d+\)$/.test(b.textContent.trim()))b.textContent='Drafts ('+n+')'});return r};
