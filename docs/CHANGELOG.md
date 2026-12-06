@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.22.22.1
+- `X` (Exempt) now hides that assignment from the student: grades, curriculum, assignment lists, calendar, updates and notifications, including its comment. It is still left out of the grade. Teachers see the cell greyed out with the score crossed out.
+
 ## 1.22.21.2
 - Changing a grade back to its saved value removes the draft (yellow) automatically, even if typed differently (`90lt` = `90LT`, `TL` = `LT`).
 - Right-click a draft cell → **Revert to saved**. The Save dialog has **Discard drafts** to undo every draft.

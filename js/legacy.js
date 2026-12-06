@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.22.21.2";
+const GW_VER = "1.22.22.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4060,7 +4060,7 @@ stBody = function(c, sid, click) {
       const v = ((c.post || {})[p[0]] || {})[sid];
       return `<div class="pnl"><div class="pnh">${hd(p[1], p[0], v == null ? null : v, false)}</div></div>`;
     }
-    const g = calc(c, sid, p4 ? "S1" : p[0]), list = c.as.filter((a) => a.portal !== false && !a.draft && (p4 || tm(a, p[0]) == p[0])).sort(cmpA), pk = "p-" + p[0], op = DST[pk] === void 0 ? true : DST[pk];
+    const g = calc(c, sid, p4 ? "S1" : p[0]), list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X") && (p4 || tm(a, p[0]) == p[0])).sort(cmpA), pk = "p-" + p[0], op = DST[pk] === void 0 ? true : DST[pk];
     const cats = c.cats.map((k) => {
       const as = list.filter((a) => a.cat == k.id);
       if (!as.length) return "";
@@ -4406,7 +4406,7 @@ function scoreUps(sid, since) {
     const c = clsOf(u.cid);
     if (!c || !cls.includes(c)) return;
     const a = c.as.find((x) => x.id == u.aid);
-    if (!a || a.portal === false || a.draft) return;
+    if (!a || a.portal === false || a.draft || P((c.sc[sid] || {})[a.id]).f.includes("X")) return;
     seen.add(u.aid);
     o.push({ u, c, a, v: (c.sc[sid] || {})[a.id] || "" });
   });
@@ -4491,7 +4491,7 @@ stBody = function(c, sid, click) {
   const h = ps.map((p) => {
     const pv = ((c.post || {})[p[0]] || {})[sid];
     if (p[0] != top) return `<div class="pnl"><div class="pnh">${hd(p[1], pv, true)}</div></div>`;
-    const g = calc(c, sid, p4 ? "S1" : p[0]), list = c.as.filter((a) => a.portal !== false && !a.draft && (p4 || tm(a, p[0]) == p[0])).sort(cmpA), pk = "p-" + p[0];
+    const g = calc(c, sid, p4 ? "S1" : p[0]), list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X") && (p4 || tm(a, p[0]) == p[0])).sort(cmpA), pk = "p-" + p[0];
     const cats = c.cats.map((k) => {
       const as = list.filter((a) => a.cat == k.id);
       if (!as.length) return "";
@@ -5410,7 +5410,7 @@ PG.gr = function() {
   const back = "sel=null;CTB='gr';R()", term = `<span>Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></span>`;
   let body;
   if (CTB == "cur") {
-    const list = c.as.filter((a) => a.portal !== false && !a.draft).sort((x, y) => (y.due || "").localeCompare(x.due || ""));
+    const list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X")).sort((x, y) => (y.due || "").localeCompare(x.due || ""));
     body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad">${term}</div>${list.map((a) => {
       const v = (c.sc[sid] || {})[a.id] || "", mu = +am(a);
       return `<div class="grow" onclick="goA('${c.id}','${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${mu !== 1 && mu !== 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0">${esc(kof(c, a).name)}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
@@ -5660,6 +5660,24 @@ document.addEventListener("contextmenu", (e) => {
     cx.insertAdjacentHTML("afterbegin", `<div class="rvt" onclick="ctHide();revertCell('${m.sid}','${m.aid}')">Revert to saved (${esc((c.sc[m.sid] || {})[m.aid] || "blank")})</div><div class="sep"></div>`);
   }, 0);
 });
+const hidX = (c, aid, sid) => !!c && P((c.sc[sid] || {})[aid]).f.includes("X");
+const _sA12221 = sAsg;
+sAsg = function(sid) {
+  return _sA12221(sid).filter((r) => !r.q.f.includes("X"));
+};
+const _nf12221 = notifFor;
+notifFor = function(sid) {
+  return _nf12221(sid).filter((n) => !(n.aid && n.cid && hidX(clsOf(n.cid), n.aid, sid)));
+};
+const _asd12221 = PG.asd;
+PG.asd = function() {
+  if (AD && U && U.role == "s" && hidX(clsOf(AD.cid), AD.aid, U.id)) {
+    AD = null;
+    pg = "gr";
+    return PG.gr();
+  }
+  return _asd12221();
+};
 load();
 R();
 let _ok = 0;

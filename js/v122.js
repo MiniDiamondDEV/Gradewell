@@ -171,7 +171,7 @@ const pre=(q.f.length?`<div class="gfr2">${flagsH(v)}</div>`:'')+(cm?`<div class
 const g=`<div class="gg2">${kv2('Score:',String(v).trim()?(s===''?'—':esc(s)):'Not scored yet')}${kv2('Total Points:',ptsTxt(a))}${m!==1?kv2('Multiplier:',m):''}${avg!=null?kv2('Average Score:',avg,'r2'):''}</div>`;
 return crsHdr(c,'cur','adBack()')+`<div class="bc2"><a class="lk" onclick="${crsGo(c,'cur')}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${adCard(c,a,g,'',pre,`<a class="lk" onclick="${crsGo(c,'cls')}">${esc(c.name)}</a>`)}`};
 const _gr12202=PG.gr;PG.gr=function(){const sid=U.id,c=C();if(!(sel&&c&&mine().includes(c)))return _gr12202();const back="sel=null;CTB='gr';R()",term=`<span>Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur]||'')})</small></span>`;let body;
-if(CTB=='cur'){const list=c.as.filter(a=>a.portal!==false&&!a.draft).sort((x,y)=>(y.due||'').localeCompare(x.due||''));
+if(CTB=='cur'){const list=c.as.filter(a=>a.portal!==false&&!a.draft&&!P((c.sc[sid]||{})[a.id]).f.includes('X')).sort((x,y)=>(y.due||'').localeCompare(x.due||''));
 body=`<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad">${term}</div>${list.map(a=>{const v=(c.sc[sid]||{})[a.id]||'',mu=+am(a);return`<div class="grow" onclick="goA('${c.id}','${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${mu!==1&&mu!==0?`<div class="sub">Multiplier: ${mu}</div>`:''}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0">${esc(kof(c,a).name)}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a,v))}</div><span class="cv">${chv()}</span></div>`}).join('')||'<div class="ne">No assignments yet.</div>'}</div>`}
 else if(CTB=='cls'){const ann=MSGS().filter(x=>x.cid==c.id&&(x.to=='all'||(x.to||[]).includes(sid))).sort((x,y)=>y.t-x.t);
 body=`<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[['Teacher',tchr()],['Period',c.per],['Room',c.room||'—'],['Time',c.time||'—'],['Type',c.type||'Core'],['Term',D.cur+' ('+(PD[D.cur]||'')+')']].map(r=>`<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('')}</div>
@@ -218,3 +218,9 @@ function revertCell(sid,aid){const c=C();if(!c||!c.dr||!c.dr[sid]||c.dr[sid][aid
 function discardDrafts(){D.classes.forEach(c=>{delete c.dr});if(!NDIRTY)dirty=false;md();R();pop('Drafts discarded')}
 saveAsk=(function(f){return function(){f();const n=pendN(),b=document.querySelector('#md .ebtn');if(n&&b)b.insertAdjacentHTML('afterbegin','<button class="btn r" style="margin-right:auto" onclick="cfm(\'Discard all '+n+' draft grade'+(n>1?'s':'')+' and go back to the saved grades?\',\'discardDrafts()\')">Discard drafts</button>')}})(saveAsk);
 document.addEventListener('contextmenu',e=>{const inp=e.target.closest&&e.target.closest('td.c0 input');if(!inp)return;setTimeout(()=>{const cx=$('#cx'),m=parseOn(inp),c=C();if(!cx||!m||!c||!c.dr||!c.dr[m.sid]||c.dr[m.sid][m.aid]===undefined||cx.querySelector('.rvt'))return;cx.insertAdjacentHTML('afterbegin',`<div class="rvt" onclick="ctHide();revertCell('${m.sid}','${m.aid}')">Revert to saved (${esc((c.sc[m.sid]||{})[m.aid]||'blank')})</div><div class="sep"></div>`)},0)});
+
+/* ===== 1.22.22.1: X (Exempt) hides the assignment from that student's views ===== */
+const hidX=(c,aid,sid)=>!!c&&P((c.sc[sid]||{})[aid]).f.includes('X');
+const _sA12221=sAsg;sAsg=function(sid){return _sA12221(sid).filter(r=>!r.q.f.includes('X'))};
+const _nf12221=notifFor;notifFor=function(sid){return _nf12221(sid).filter(n=>!(n.aid&&n.cid&&hidX(clsOf(n.cid),n.aid,sid)))};
+const _asd12221=PG.asd;PG.asd=function(){if(AD&&U&&U.role=='s'&&hidX(clsOf(AD.cid),AD.aid,U.id)){AD=null;pg='gr';return PG.gr()}return _asd12221()};
