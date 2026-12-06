@@ -1,0 +1,22 @@
+# Changelog
+
+## 1.22.0.1
+- Split the app into files: `css/` (styles), `js/` (code), `index.html` (page shell).
+- `legacy.html` + `js/legacy.js`: an ES2015 build for older browsers; `index.html` sends them there automatically. Rebuild with `sh build-legacy.sh`.
+- New pages: `help.html`, `whats-new.html`, `404.html` (GitHub Pages shows it for unknown addresses).
+- Error screens (`GW-JS-500`, `GW-ASYNC-501`) with copyable details; warning bar for offline, blocked storage and unreachable sign-in.
+- Automatic log out after inactivity (default 30 min, 60-second warning, set in the account menu). Unsaved grade book changes are saved first.
+- Custom "Choose file" buttons; restyled sign-in card and Google button.
+- Help / What's New links in the sidebar, account menu and footer; What's New pop-up once per version.
+
+## 1.21.0
+- White / black / blue theme and new G logo; sliding sidebar, drawer and menus; notification badges cap at 9+.
+- Multiple flags per score, ordered Late → Turned In / Incomplete / Missing → Cheated / Exempt / Dropped, shown as all-caps pills.
+- Student portal: Home, Assignments by date, Grades (numbers only, posted in bold), course detail with comment column, assignment pages, Grade Book Updates, Attendance, Schedule, Documents, Message Center tabs, profile menu.
+- Teaching Center class cards, required synced abbreviation, live student preview in the assignment editor.
+- SIS Sync: Google Classroom CSV import, Chrome extension import, CSV export.
+
+## 1.20.0.1
+- New header, dark sidebar, notifications dropdown, Roboto type with lighter weights.
+- Scores shown as `#/points`; flags parsed out of letter scores (`ABIM` → 0, `Ch10` → 0).
+- Attendance by seating chart, full-width assignment editor, custom dropdowns, responsive layouts.
