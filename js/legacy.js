@@ -3079,7 +3079,7 @@ function ntView(id) {
     R();
   }
   const c = n.cid && clsOf(n.cid);
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc"><div style="display:flex;justify-content:space-between;gap:8px"><span>${ntTag(n.type)} ${c ? `<span class="tg2">${esc(clsTag(c.id))}</span>` : ""}</span><span class="lnk" onclick="md()">✕</span></div><h2 style="font-weight:700;margin:12px 0 4px">${esc(n.title)}</h2><small class="n">${n.from ? "From " + esc(n.from) + " · " : ""}${esc(new Date(n.t).toLocaleString())}</small><div class="card" style="margin-top:12px;white-space:pre-wrap">${esc(n.body || "")}</div><div class="bar">${n.aid && c ? `<button class="btn" onclick="md();openMdC('${c.id}','${n.aid}')">View assignment</button>` : ""}${c ? `<button class="btn s" onclick="md();cid='${c.id}';sel=1;pg='gr';R()">Class grades</button>` : ""}<button class="btn s" onclick="md();nRead('${n.id}',false)">Mark unread</button><button class="btn s" onclick="md()">Close</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc"><div style="display:flex;justify-content:space-between;gap:8px"><span>${ntTag(n.type)} ${c ? `<span class="tg2">${esc(clsTag(c.id))}</span>` : ""}</span><span class="lnk" onclick="md()">✕</span></div><h2 style="font-weight:700;margin:12px 0 4px">${esc(n.title)}</h2><small class="n">${n.from ? "From " + esc(n.from) + " · " : ""}${esc(new Date(n.t).toLocaleString())}</small><div class="card" style="margin-top:12px">${mdh(n.body)}</div><div class="bar">${n.aid && c ? `<button class="btn" onclick="md();openMdC('${c.id}','${n.aid}')">View assignment</button>` : ""}${c ? `<button class="btn s" onclick="md();cid='${c.id}';sel=1;pg='gr';R()">Class grades</button>` : ""}<button class="btn s" onclick="md();nRead('${n.id}',false)">Mark unread</button><button class="btn s" onclick="md()">Close</button></div></div></div>`;
 }
 const _nt59 = ntOpen;
 ntOpen = function() {
@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.2.3";
+const GW_VER = "1.23.3.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4436,7 +4436,7 @@ PG.td = function() {
 ${box("Today's Schedule", cls.length ? cls.map((c) => `<div class="srow2"><span class="pc">${esc(/^\d$/.test(c.per) ? "0" + c.per : c.per)}</span><div><a class="lk" onclick="cid='${c.id}';sel=1;pg='gr';R()">${esc(c.name)}</a><div class="sub">${esc(c.time || "")}${c.room ? " · Rm " + esc(c.room) : ""}</div></div></div>`).join("") : '<div class="ne">No schedule information available.</div>')}
 ${box("Assignments: To-Do", tabs(TDT, Object.keys(TT).map((k) => [k, TT[k][0] + (k == "mi" ? ` (${TT[k][1].length})` : "")]), "TDT") + (TT[TDT][1].map((x) => arow2(x, "cmp")).join("") || '<div class="ne">No assignments.</div>'))}
 ${box("Recent Updates: Last Two Weeks", tabs(TDU, Object.keys(UU).map((k) => [k, UU[k][0]]), "TDU") + (UU[TDU][1] || '<div class="ne">No updates in the last two weeks.</div>'))}</div>
-<div>${box("Announcements", `<div class="annl">${ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${fdR(n.t)}${n.from ? " · " + esc(n.from) : ""}</div><div class="pw" style="padding:6px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No announcements.</div>'}</div>`)}
+<div>${box("Announcements", `<div class="annl">${ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${fdR(n.t)}${n.from ? " · " + esc(n.from) : ""}</div><div style="padding:6px 0 0">${mdh(n.body)}</div></div>`).join("") || '<div class="ne">No announcements.</div>'}</div>`)}
 ${box("Inbox", inb.slice(0, 3).map((n) => irow({ k: "cmp", t: esc(n.title), s: (n.cid ? esc(clsOf(n.cid) ? clsOf(n.cid).name : "") + " - " : "") + esc(n.from || "") + "<br>" + fd(new Date(n.t).toISOString().slice(0, 10)), on: `ntView('${n.id}')` })).join("") + `<div class="ne"><a class="lk" onclick="MCT='inb';pg='msg';R()">View more Inbox messages in the Message Center</a></div>`)}
 ${box("Quick Links", `<div class="pad2">${[["gr", "Grades"], ["as", "Assignments"], ["cal", "Calendar"], ["doc", "Documents"]].map((x) => `<div style="padding:4px 0"><a class="lk" onclick="pg='${x[0]}';sel=null;R()">${x[1]}</a></div>`).join("")}</div>`)}</div></div>`;
 };
@@ -5415,7 +5415,7 @@ PG.gr = function() {
   } else if (CTB == "cls") {
     const ann = MSGS().filter((x) => x.cid == c.id && (x.to == "all" || (x.to || []).includes(sid))).sort((x, y) => y.t - x.t);
     body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", D.cur + " (" + (PD[D.cur] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
-<div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdR(n.t)} · ${esc(n.from || "")}</div><div class="pw" style="padding:6px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
+<div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdR(n.t)} · ${esc(n.from || "")}</div><div style="padding:6px 0 0">${mdh(n.body)}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
   } else body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb gdet"><div class="tbar pad">${term}</div>${stBody(c, sid, "openMd")}</div>`;
   return crsHdr(c, CTB, back) + body;
 };
@@ -6148,7 +6148,7 @@ function mcOpen(id) {
     R();
   }
   const c = n.cid && clsOf(n.cid);
-  dr2(`<div class="svh"><span class="aic">${ic("mail", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(n.title)}</h3><div class="mt">${isDist(n) ? "District Announcement" : c ? esc(c.name) : "All classes"}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div class="mread"><div class="mhd"><div><span class="mt">From</span> ${esc(n.from || tchr())}</div><div><span class="mt">To</span> ${esc((D.st.find((x) => x.id == U.id) || {}).name || "")}</div><div><span class="mt">Sent</span> ${new Date(n.t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div><div>${ntTag(n.type)}</div></div><div class="pw mbody">${esc(n.body || "")}</div><div class="bar"><button class="btn s" onclick="RDS(U.id)['${id}']=0;delete RDS(U.id)['${id}'];${PREV ? "" : "save();"}dr2X();R()">Mark unread</button><button class="btn r" onclick="MSEL=new Set(['${id}']);mcDelSel()">Delete</button><button class="btn s" onclick="dr2X()">Close</button></div></div>`);
+  dr2(`<div class="svh"><span class="aic">${ic("mail", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(n.title)}</h3><div class="mt">${isDist(n) ? "District Announcement" : c ? esc(c.name) : "All classes"}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div class="mread"><div class="mhd"><div><span class="mt">From</span> ${esc(n.from || tchr())}</div><div><span class="mt">To</span> ${esc((D.st.find((x) => x.id == U.id) || {}).name || "")}</div><div><span class="mt">Sent</span> ${new Date(n.t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div><div>${ntTag(n.type)}</div></div><div class="mbody">${mdh(n.body)}</div><div class="bar"><button class="btn s" onclick="RDS(U.id)['${id}']=0;delete RDS(U.id)['${id}'];${PREV ? "" : "save();"}dr2X();R()">Mark unread</button><button class="btn r" onclick="MSEL=new Set(['${id}']);mcDelSel()">Delete</button><button class="btn s" onclick="dr2X()">Close</button></div></div>`);
 }
 PG.msg = function() {
   const sid = U.id, r = RDS(sid), all = notifFor(sid).filter((n) => n.msg && !r["x:" + n.id]), dist = all.filter(isDist), inb = all.filter((n) => !isDist(n));
@@ -6156,7 +6156,7 @@ PG.msg = function() {
   const L2 = MCT == "ann" ? dist : inb, ui = (x) => x.filter((n) => !r[n.id]).length;
   const row = (n) => {
     const c = n.cid && clsOf(n.cid);
-    return `<div class="mrow${r[n.id] ? "" : " un"}" onclick="mcOpen('${n.id}')"><input type="checkbox" ${MSEL.has(n.id) ? "checked" : ""} onclick="event.stopPropagation();this.checked?MSEL.add('${n.id}'):MSEL.delete('${n.id}')" aria-label="Select"><span class="nd"></span><div class="mfrom">${esc(n.from || tchr())}<div class="sub">${isDist(n) ? "District" : c ? esc(c.name) : "All classes"}</div></div><div class="msub"><b>${esc(n.title)}</b> <span class="mt">– ${esc(String(n.body || "").replace(/\s+/g, " ").slice(0, 90))}</span></div><div class="mdate">${fdR(n.t)}</div></div>`;
+    return `<div class="mrow${r[n.id] ? "" : " un"}" onclick="mcOpen('${n.id}')"><input type="checkbox" ${MSEL.has(n.id) ? "checked" : ""} onclick="event.stopPropagation();this.checked?MSEL.add('${n.id}'):MSEL.delete('${n.id}')" aria-label="Select"><span class="nd"></span><div class="mfrom">${esc(n.from || tchr())}<div class="sub">${isDist(n) ? "District" : c ? esc(c.name) : "All classes"}</div></div><div class="msub"><b>${esc(n.title)}</b> <span class="mt">– ${esc(mdPlain(n.body).slice(0, 90))}</span></div><div class="mdate">${fdR(n.t)}</div></div>`;
   };
   return `<h2>Message Center</h2><div class="box icb">${tabs(MCT, [["inb", "Inbox" + (ui(inb) ? " (" + ui(inb) + ")" : "")], ["ann", "Announcements" + (ui(dist) ? " (" + ui(dist) + ")" : "")]], "MCT")}<div class="tbar pad"><button class="btn s sm" onclick="document.querySelectorAll('.mrow input').forEach(e=>e.checked=true);MSEL=new Set([${L2.map((n) => `'${n.id}'`).join(",")}])">Select all</button><button class="btn s sm" onclick="mcRead(true)">Mark read</button><button class="btn s sm" onclick="mcRead(false)">Mark unread</button><button class="btn r sm" onclick="mcDelSel()">Delete</button><span class="sp"></span><span class="mt">${L2.length} message${L2.length == 1 ? "" : "s"}</span></div>${L2.map(row).join("") || `<div class="ne">${MCT == "ann" ? "No district announcements." : "Your inbox is empty."}</div>`}</div>`;
 };
@@ -6242,6 +6242,106 @@ R = function() {
   }
   const b = document.querySelector("main .pv span");
   if (b && /not saved/.test(b.innerHTML)) b.innerHTML = b.innerHTML.replace("Read-state here is not saved.", "Read and deleted messages are saved for this student.");
+};
+function mdh(src) {
+  const L2 = esc(String(src || "")).split("\n");
+  let o = "", list = null;
+  const close = () => {
+    if (list) {
+      o += "</" + list + ">";
+      list = null;
+    }
+  };
+  const inl = (s) => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/__([^_]+)__/g, "<u>$1</u>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>").replace(/~~([^~]+)~~/g, "<s>$1</s>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="lk" href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a class="lk" href="$2" target="_blank" rel="noopener">$2</a>');
+  L2.forEach((l) => {
+    let m;
+    if (m = l.match(/^(#{1,3})\s+(.*)/)) {
+      close();
+      o += `<div class="mdh${m[1].length}">${inl(m[2])}</div>`;
+    } else if (m = l.match(/^\s*[-*•]\s+(.*)/)) {
+      if (list != "ul") {
+        close();
+        o += "<ul>";
+        list = "ul";
+      }
+      o += "<li>" + inl(m[1]) + "</li>";
+    } else if (m = l.match(/^\s*\d+[.)]\s+(.*)/)) {
+      if (list != "ol") {
+        close();
+        o += "<ol>";
+        list = "ol";
+      }
+      o += "<li>" + inl(m[1]) + "</li>";
+    } else if (m = l.match(/^&gt;\s?(.*)/)) {
+      close();
+      o += "<blockquote>" + inl(m[1]) + "</blockquote>";
+    } else if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) {
+      close();
+      o += "<hr>";
+    } else if (!l.trim()) {
+      close();
+      o += '<div class="mdsp"></div>';
+    } else {
+      close();
+      o += "<div>" + inl(l) + "</div>";
+    }
+  });
+  close();
+  return '<div class="mdx">' + o + "</div>";
+}
+const mdPlain = (s) => String(s || "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^\s*(#{1,3}|>|[-*•]|\d+[.)])\s+/gm, "").replace(/[*_`~]/g, "").replace(/\s+/g, " ").trim();
+const MDT = { Announcement: "# Big news\nHello everyone,\n\n**What:** \n**When:** \n\nThank you!", Reminder: "## Reminder\n- **Due:** \n- Bring: \n\nSee you in class.", Assignment: "## New assignment: \n**Due:** \n\n1. Read the instructions\n2. Complete the work\n3. Turn it in on time\n\n[Open the resource](https://)", Welcome: "# Welcome to class!\nI am excited to work with you this year.\n\n> Ask questions any time." };
+function mdIns(b, a, ph) {
+  const t = $("#mgta");
+  if (!t) return;
+  const s = t.selectionStart, e = t.selectionEnd, sel2 = t.value.slice(s, e) || ph || "";
+  t.value = t.value.slice(0, s) + b + sel2 + (a || "") + t.value.slice(e);
+  t.focus();
+  t.setSelectionRange(s + b.length, s + b.length + sel2.length);
+  t.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function mdLine(pre) {
+  const t = $("#mgta");
+  if (!t) return;
+  const s = t.selectionStart, ls = t.value.lastIndexOf("\n", s - 1) + 1;
+  t.value = t.value.slice(0, ls) + pre + t.value.slice(ls);
+  t.focus();
+  t.setSelectionRange(s + pre.length, s + pre.length);
+  t.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function mdTpl(k) {
+  const t = $("#mgta");
+  if (!t) return;
+  if (t.value.trim() && !confirm("Replace the message with the " + k + " template?")) return;
+  t.value = MDT[k];
+  t.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function mgPrev() {
+  const p = $("#mgpv");
+  if (!p) return;
+  const sub = (MG.subject || "").trim(), body = MG.body || "", nt = NTT[MG.type] || NTT.general;
+  p.innerHTML = `<div class="mgph"><span class="tg" style="color:${nt[1]};border-color:${nt[1]}">${nt[0]}</span> <b>${esc(sub || "(No subject)")}</b><div class="mt">From ${esc(tchr())} · ${MG.cid && clsOf(MG.cid) ? esc(clsOf(MG.cid).name) : "All my classes"}</div></div>${body.trim() ? mdh(body) : '<div class="mt">Your message preview appears here.</div>'}`;
+  const c = $("#mgcc");
+  if (c) c.textContent = body.length + " characters";
+}
+const _R12331 = R;
+R = function() {
+  _R12331();
+  if (!U || U.role != "t" || pg != "tmg") return;
+  const ta = document.querySelector('main textarea[oninput*="MG.body"]');
+  if (!ta || ta.id == "mgta") return;
+  ta.id = "mgta";
+  ta.rows = 9;
+  ta.placeholder = "Write your message. Markdown works: **bold**, *italic*, # Heading, - list, 1. list, > quote, [link](https://…)";
+  ta.addEventListener("input", mgPrev);
+  const sub = document.querySelector('main input[oninput*="MG.subject"]');
+  if (sub) sub.addEventListener("input", mgPrev);
+  const ty = document.querySelector('main select[onchange*="MG.type"]');
+  if (ty) ty.addEventListener("change", mgPrev);
+  const B = (t, h, a) => `<button type="button" class="mdb" title="${t}" onclick="${a}">${h}</button>`;
+  ta.insertAdjacentHTML("beforebegin", `<div class="mdtb">${B("Bold", "<b>B</b>", "mdIns('**','**','bold text')")}${B("Italic", "<i>I</i>", "mdIns('*','*','italic text')")}${B("Underline", "<u>U</u>", "mdIns('__','__','underlined')")}${B("Strikethrough", "<s>S</s>", "mdIns('~~','~~','text')")}<span class="mdsep"></span>${B("Heading", "H1", "mdLine('# ')")}${B("Subheading", "H2", "mdLine('## ')")}${B("Bulleted list", "• List", "mdLine('- ')")}${B("Numbered list", "1. List", "mdLine('1. ')")}${B("Quote", "❝", "mdLine('> ')")}${B("Divider", "―", "mdIns('\\n---\\n','','')")}<span class="mdsep"></span>${B("Link", "Link", "mdIns('[','](https://)','link text')")}${B("Code", "&lt;/&gt;", "mdIns('`','`','code')")}<span class="sp"></span><select class="mdtpl" data-cd="1" onchange="if(this.value){mdTpl(this.value);this.value=''}"><option value="">Templates…</option>${Object.keys(MDT).map((k) => `<option>${k}</option>`).join("")}</select></div>`);
+  ta.insertAdjacentHTML("afterend", `<div class="mdfoot"><span class="mt" id="mgcc"></span><span class="mt">Markdown supported</span></div><div class="mgpvw"><div class="mdpl">Preview · what students will see</div><div id="mgpv" class="mgpv"></div></div>`);
+  mgPrev();
 };
 load();
 R();

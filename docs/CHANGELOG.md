@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.3.1
+- Messages and announcements support Markdown: **bold**, *italic*, __underline__, ~~strike~~, # headings, - bullet and 1. numbered lists, > quotes, --- dividers, `code`, [links](https://…) and plain web addresses. It is rendered safely everywhere students read messages (inbox, announcements, Home, Classroom tab, notification pop-up); previews show plain text.
+- Teacher message composer: formatting toolbar, templates (Announcement, Reminder, Assignment, Welcome), character count and a live "what students will see" preview.
+
 ## 1.23.2.3
 - Student preview now uses and saves the student's real read / unread / deleted state for messages and notifications, so preview and the actual student view always match.
 
