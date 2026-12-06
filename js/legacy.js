@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.3.1";
+const GW_VER = "1.23.3.2";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -6342,6 +6342,69 @@ R = function() {
   ta.insertAdjacentHTML("beforebegin", `<div class="mdtb">${B("Bold", "<b>B</b>", "mdIns('**','**','bold text')")}${B("Italic", "<i>I</i>", "mdIns('*','*','italic text')")}${B("Underline", "<u>U</u>", "mdIns('__','__','underlined')")}${B("Strikethrough", "<s>S</s>", "mdIns('~~','~~','text')")}<span class="mdsep"></span>${B("Heading", "H1", "mdLine('# ')")}${B("Subheading", "H2", "mdLine('## ')")}${B("Bulleted list", "• List", "mdLine('- ')")}${B("Numbered list", "1. List", "mdLine('1. ')")}${B("Quote", "❝", "mdLine('> ')")}${B("Divider", "―", "mdIns('\\n---\\n','','')")}<span class="mdsep"></span>${B("Link", "Link", "mdIns('[','](https://)','link text')")}${B("Code", "&lt;/&gt;", "mdIns('`','`','code')")}<span class="sp"></span><select class="mdtpl" data-cd="1" onchange="if(this.value){mdTpl(this.value);this.value=''}"><option value="">Templates…</option>${Object.keys(MDT).map((k) => `<option>${k}</option>`).join("")}</select></div>`);
   ta.insertAdjacentHTML("afterend", `<div class="mdfoot"><span class="mt" id="mgcc"></span><span class="mt">Markdown supported</span></div><div class="mgpvw"><div class="mdpl">Preview · what students will see</div><div id="mgpv" class="mgpv"></div></div>`);
   mgPrev();
+};
+const MDK = [["b", 0, 0, "mdIns('**','**','bold text')", "Bold"], ["i", 0, 0, "mdIns('*','*','italic text')", "Italic"], ["u", 0, 0, "mdIns('__','__','underlined')", "Underline"], ["x", 1, 0, "mdIns('~~','~~','text')", "Strikethrough"], ["1", 0, 1, "mdLine('# ')", "Heading"], ["2", 0, 1, "mdLine('## ')", "Subheading"], ["8", 1, 0, "mdLine('- ')", "Bulleted list"], ["7", 1, 0, "mdLine('1. ')", "Numbered list"], ["9", 1, 0, "mdLine('> ')", "Quote"], ["k", 0, 0, "mdIns('[','](https://)','link text')", "Link"], ["e", 0, 0, "mdIns('`','`','code')", "Code"]];
+const isMac = /Mac|iP(hone|ad)/.test(navigator.platform), MOD = isMac ? "⌘" : "Ctrl", kTxt = (k) => [MOD, k[1] ? "Shift" : "", k[2] ? isMac ? "⌥" : "Alt" : "", k[0].toUpperCase()].filter(Boolean).join("+");
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (!t || t.id != "mgta") return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key == "Enter") {
+    e.preventDefault();
+    mgSend();
+    return;
+  }
+  if (mod) {
+    const k = MDK.find((x) => x[0] == e.key.toLowerCase() && !!x[1] == e.shiftKey && !!x[2] == e.altKey) || MDK.find((x) => e.code == "Digit" + x[0] && !!x[1] == e.shiftKey && !!x[2] == e.altKey);
+    if (k) {
+      e.preventDefault();
+      Function(k[3])();
+      return;
+    }
+  }
+  if (e.key == "Tab" && !mod) {
+    e.preventDefault();
+    const s = t.selectionStart, ls = t.value.lastIndexOf("\n", s - 1) + 1;
+    if (e.shiftKey) {
+      if (t.value.slice(ls, ls + 2) == "  ") {
+        t.value = t.value.slice(0, ls) + t.value.slice(ls + 2);
+        t.setSelectionRange(Math.max(ls, s - 2), Math.max(ls, s - 2));
+      }
+    } else {
+      t.value = t.value.slice(0, ls) + "  " + t.value.slice(ls);
+      t.setSelectionRange(s + 2, s + 2);
+    }
+    t.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
+  if (e.key == "Enter" && !e.shiftKey && !mod) {
+    const s = t.selectionStart, ls = t.value.lastIndexOf("\n", s - 1) + 1, line = t.value.slice(ls, s), m = line.match(/^(\s*)([-*•]|\d+[.)]|>)\s+(.*)$/);
+    if (!m) return;
+    e.preventDefault();
+    if (!m[3].trim()) {
+      t.value = t.value.slice(0, ls) + t.value.slice(s);
+      t.setSelectionRange(ls, ls);
+    } else {
+      let b = m[2];
+      const n = b.match(/^(\d+)([.)])$/);
+      if (n) b = +n[1] + 1 + n[2];
+      const ins = "\n" + m[1] + b + " ";
+      t.value = t.value.slice(0, s) + ins + t.value.slice(t.selectionEnd);
+      t.setSelectionRange(s + ins.length, s + ins.length);
+    }
+    t.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+});
+const _R12332 = R;
+R = function() {
+  _R12332();
+  if (!U || U.role != "t" || pg != "tmg") return;
+  document.querySelectorAll(".mdtb .mdb").forEach((b) => {
+    const k = MDK.find((x) => x[4] == b.title.split(" (")[0]);
+    if (k && !b.title.includes("(")) b.title = k[4] + " (" + kTxt(k) + ")";
+  });
+  const f = document.querySelector(".mdfoot");
+  if (f && !f.querySelector(".mdks")) f.insertAdjacentHTML("afterbegin", `<details class="mdks"><summary>Keyboard shortcuts</summary><div>${MDK.map((k) => `<span><kbd>${kTxt(k)}</kbd> ${k[4]}</span>`).join("")}<span><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> Indent</span><span><kbd>Enter</kbd> Continue list</span><span><kbd>${MOD}+Enter</kbd> Send</span></div></details>`);
 };
 load();
 R();

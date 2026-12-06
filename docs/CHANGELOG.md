@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.3.2
+- Message composer keyboard shortcuts: Ctrl/⌘+B, I, U, K (link), E (code), Shift+X (strike), Alt+1 / Alt+2 (headings), Shift+8 / Shift+7 (lists), Shift+9 (quote), Ctrl/⌘+Enter to send. Enter continues a list (numbers count up), Tab / Shift+Tab indent. Toolbar tooltips show each shortcut, and a "Keyboard shortcuts" list sits under the box.
+
 ## 1.23.3.1
 - Messages and announcements support Markdown: **bold**, *italic*, __underline__, ~~strike~~, # headings, - bullet and 1. numbered lists, > quotes, --- dividers, `code`, [links](https://…) and plain web addresses. It is rendered safely everywhere students read messages (inbox, announcements, Home, Classroom tab, notification pop-up); previews show plain text.
 - Teacher message composer: formatting toolbar, templates (Announcement, Reminder, Assignment, Welcome), character count and a live "what students will see" preview.
