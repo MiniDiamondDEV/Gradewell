@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.2.1";
+const GW_VER = "1.23.2.2";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -3772,7 +3772,7 @@ notifFor = function(sid) {
     return n;
   });
 };
-const nrow = (n, r) => `<div class="ni ${r[n.id] ? "" : "un"}" onclick="ntView('${n.id}')"><span class="nd"></span><div class="f1"><a class="nt3">${esc(n.txt || n.title)}</a><div class="mt">${fdS(n.t)}${n.cid ? " · " + esc(clsTag(n.cid)) : ""}</div></div><span class="lk sm2" onclick="event.stopPropagation();nRead('${n.id}',${r[n.id] ? "false" : "true"})">${r[n.id] ? "Mark unread" : "Mark read"}</span></div>`;
+const nrow = (n, r) => `<div class="ni ${r[n.id] ? "" : "un"}" onclick="ntView('${n.id}')"><span class="nd"></span><div class="f1"><a class="nt3">${esc(n.txt || n.title)}</a><div class="mt">${fdR(n.t)}${n.cid ? " · " + esc(clsTag(n.cid)) : ""}</div></div><span class="lk sm2" onclick="event.stopPropagation();nRead('${n.id}',${r[n.id] ? "false" : "true"})">${r[n.id] ? "Mark unread" : "Mark read"}</span></div>`;
 function hdrH() {
   const t = U.role == "t", s = !t && D.st.find((x) => x.id == U.id), n = t ? notes().length : unread(U.id).length;
   return `<div class="top hdr"><button class="hb" title="Menu" aria-label="Menu" onclick="navT()">${ic("menu", 24)}</button><span class="lg2" title="Home" onclick="goHome()">${LOGO(30)}<span class="bnm">Gradewell</span></span><span class="hsep"></span><span class="hct">${t ? "Instruction" : "Student"}</span><span class="sp"></span>${t ? `<span id="sv" class="hm">${svh()}</span><button class="hsave" onclick="commit()">Save</button>` : ""}${PREV ? '<button class="hpv" onclick="exitPrev()">Exit Preview</button>' : ""}<button class="hb" title="Notifications" aria-label="Notifications" onclick="event.stopPropagation();bell()">${ic("bell", 24)}${n ? `<i class="bd">${n > 99 ? "99+" : n}</i>` : ""}</button>${t ? `<button class="hb hm" title="Apps" aria-label="Apps" onclick="appsOpen()">${ic("apps", 22)}</button>` : ""}<button class="hb" title="${esc(t ? tchr() : s ? s.name : "")}" aria-label="Account" onclick="event.stopPropagation();umOpen()">${ic("user", 26)}</button></div>`;
@@ -3806,7 +3806,7 @@ function bellH() {
     return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();pg='tmg';sel=null;R()">Messages</a><div class="hh2">Notifications</div><div class="nl">${ns.map((x) => `<div class="ni un"><span class="nd"></span><div class="f1">${x}<div class="mt">${fdS(Date.now())}</div></div></div>`).join("") || '<div class="ne">You are all caught up.</div>'}</div>`;
   }
   const r = RDS(U.id), all = notifFor(U.id), un = all.filter((n) => !r[n.id]).length;
-  return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();pg='msg';sel=null;R()">Message Center</a><div class="hh2"><span>Notifications</span><button class="mbtn" ${un ? "" : "disabled"} onclick="nAll()">Mark All As Read</button></div><div class="nl">${all.slice(0, 50).map((n) => `<div class="ni ${r[n.id] ? "" : "un"}" onclick="hddHide();ntView('${n.id}')"><span class="nd"></span><div class="f1"><a class="nt3">${esc(n.txt || n.title)}</a><div class="mt">${fdS(n.t)}</div></div></div>`).join("") || '<div class="ne">No notifications yet.</div>'}</div>`;
+  return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();pg='msg';sel=null;R()">Message Center</a><div class="hh2"><span>Notifications</span><button class="mbtn" ${un ? "" : "disabled"} onclick="nAll()">Mark All As Read</button></div><div class="nl">${all.slice(0, 50).map((n) => `<div class="ni ${r[n.id] ? "" : "un"}" onclick="hddHide();ntView('${n.id}')"><span class="nd"></span><div class="f1"><a class="nt3">${esc(n.txt || n.title)}</a><div class="mt">${fdR(n.t)}</div></div></div>`).join("") || '<div class="ne">No notifications yet.</div>'}</div>`;
 }
 bell = function() {
   hddShow("bell", bellH());
@@ -4436,7 +4436,7 @@ PG.td = function() {
 ${box("Today's Schedule", cls.length ? cls.map((c) => `<div class="srow2"><span class="pc">${esc(/^\d$/.test(c.per) ? "0" + c.per : c.per)}</span><div><a class="lk" onclick="cid='${c.id}';sel=1;pg='gr';R()">${esc(c.name)}</a><div class="sub">${esc(c.time || "")}${c.room ? " · Rm " + esc(c.room) : ""}</div></div></div>`).join("") : '<div class="ne">No schedule information available.</div>')}
 ${box("Assignments: To-Do", tabs(TDT, Object.keys(TT).map((k) => [k, TT[k][0] + (k == "mi" ? ` (${TT[k][1].length})` : "")]), "TDT") + (TT[TDT][1].map((x) => arow2(x, "cmp")).join("") || '<div class="ne">No assignments.</div>'))}
 ${box("Recent Updates: Last Two Weeks", tabs(TDU, Object.keys(UU).map((k) => [k, UU[k][0]]), "TDU") + (UU[TDU][1] || '<div class="ne">No updates in the last two weeks.</div>'))}</div>
-<div>${box("Announcements", `<div class="annl">${ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${fdS(n.t)}${n.from ? " · " + esc(n.from) : ""}</div><div class="pw" style="padding:6px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No announcements.</div>'}</div>`)}
+<div>${box("Announcements", `<div class="annl">${ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${fdR(n.t)}${n.from ? " · " + esc(n.from) : ""}</div><div class="pw" style="padding:6px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No announcements.</div>'}</div>`)}
 ${box("Inbox", inb.slice(0, 3).map((n) => irow({ k: "cmp", t: esc(n.title), s: (n.cid ? esc(clsOf(n.cid) ? clsOf(n.cid).name : "") + " - " : "") + esc(n.from || "") + "<br>" + fd(new Date(n.t).toISOString().slice(0, 10)), on: `ntView('${n.id}')` })).join("") + `<div class="ne"><a class="lk" onclick="MCT='inb';pg='msg';R()">View more Inbox messages in the Message Center</a></div>`)}
 ${box("Quick Links", `<div class="pad2">${[["gr", "Grades"], ["as", "Assignments"], ["cal", "Calendar"], ["doc", "Documents"]].map((x) => `<div style="padding:4px 0"><a class="lk" onclick="pg='${x[0]}';sel=null;R()">${x[1]}</a></div>`).join("")}</div>`)}</div></div>`;
 };
@@ -4564,7 +4564,7 @@ PG.msg = function() {
   const sid = U.id, r = RDS(sid), all = notifFor(sid).filter((n) => !r["x:" + n.id]), ann = all.filter((n) => n.msg && n.type == "announcement"), inb = all.filter((n) => n.msg && n.type != "announcement"), nts = all.filter((n) => !n.msg), un = nts.filter((n) => !r[n.id]).length;
   const T3 = { ann: "Announcements", inb: `Inbox${inb.filter((n) => !r[n.id]).length ? " (" + inb.filter((n) => !r[n.id]).length + ")" : ""}` };
   if (!T3[MCT]) MCT = "ann";
-  const body = MCT == "ann" ? ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${new Date(n.t).toLocaleDateString("en-US", { weekday: "long", month: "2-digit", day: "2-digit", year: "numeric" })}${n.from ? " · " + esc(n.from) : ""}</div><div class="pw" style="padding:8px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No announcements.</div>' : MCT == "inb" ? (inb.map((n) => irow({ k: "inb", lead: `<input type="checkbox" class="mck ic0" value="${n.id}" onclick="event.stopPropagation()">`, t: `<span class="nm${r[n.id] ? "" : " unr"}">${esc(n.title)}</span>`, s: (n.cid && clsOf(n.cid) ? esc(clsOf(n.cid).name) + " - " : "") + esc(n.from || "") + "<br>" + fdS(n.t), on: `ntView('${n.id}')` })).join("") || '<div class="ne">Your inbox is empty.</div>') + (inb.length ? `<div class="tbar pad" style="border-top:1px solid #eee;border-bottom:0"><button class="btn s sm" onclick="document.querySelectorAll('.mck').forEach(e=>e.checked=true)">Select All</button><button class="btn r sm" onclick="mcDel()">Delete</button></div>` : "") : "";
+  const body = MCT == "ann" ? ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${new Date(n.t).toLocaleDateString("en-US", { weekday: "long", month: "2-digit", day: "2-digit", year: "numeric" })}${n.from ? " · " + esc(n.from) : ""}</div><div class="pw" style="padding:8px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No announcements.</div>' : MCT == "inb" ? (inb.map((n) => irow({ k: "inb", lead: `<input type="checkbox" class="mck ic0" value="${n.id}" onclick="event.stopPropagation()">`, t: `<span class="nm${r[n.id] ? "" : " unr"}">${esc(n.title)}</span>`, s: (n.cid && clsOf(n.cid) ? esc(clsOf(n.cid).name) + " - " : "") + esc(n.from || "") + "<br>" + fdR(n.t), on: `ntView('${n.id}')` })).join("") || '<div class="ne">Your inbox is empty.</div>') + (inb.length ? `<div class="tbar pad" style="border-top:1px solid #eee;border-bottom:0"><button class="btn s sm" onclick="document.querySelectorAll('.mck').forEach(e=>e.checked=true)">Select All</button><button class="btn r sm" onclick="mcDel()">Delete</button></div>` : "") : "";
   return `<h2>Message Center</h2><div class="box icb">${tabs(MCT, Object.keys(T3).map((k) => [k, T3[k]]), "MCT")}${body}</div>`;
 };
 umOpen = function() {
@@ -5415,7 +5415,7 @@ PG.gr = function() {
   } else if (CTB == "cls") {
     const ann = MSGS().filter((x) => x.cid == c.id && (x.to == "all" || (x.to || []).includes(sid))).sort((x, y) => y.t - x.t);
     body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", D.cur + " (" + (PD[D.cur] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
-<div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdS(n.t)} · ${esc(n.from || "")}</div><div class="pw" style="padding:6px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
+<div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdR(n.t)} · ${esc(n.from || "")}</div><div class="pw" style="padding:6px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
   } else body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb gdet"><div class="tbar pad">${term}</div>${stBody(c, sid, "openMd")}</div>`;
   return crsHdr(c, CTB, back) + body;
 };
@@ -6070,7 +6070,7 @@ bellH = function() {
     return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();pg='tmg';sel=null;R()">Messages</a><div class="hh2">Notifications</div><div class="nl">${ns.map((x) => `<div class="ni un"><span class="nd"></span><div class="f1">${x}<div class="mt">${fdS(Date.now())}</div></div></div>`).join("") || '<div class="ne">You are all caught up.</div>'}</div>`;
   }
   const r = RDS(U.id), all = notifFor(U.id).filter((n) => !n.msg), mu = msgUnread(U.id);
-  return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();MCT='inb';pg='msg';sel=null;R()">Message Center${mu ? ` <span class="bd3">${mu > 9 ? "9+" : mu}</span>` : ""}</a><div class="hh2"><span>Notifications</span></div><div class="nl">${all.slice(0, 50).map((n) => `<div class="ni ${r[n.id] ? "" : "un"}" onclick="hddHide();ntView('${n.id}')"><span class="nd"></span><div class="f1"><a class="nt3">${esc(n.txt || n.title)}</a><div class="mt">${fdS(n.t)}</div></div></div>`).join("") || '<div class="ne">No notifications yet.</div>'}</div>`;
+  return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();MCT='inb';pg='msg';sel=null;R()">Message Center${mu ? ` <span class="bd3">${mu > 9 ? "9+" : mu}</span>` : ""}</a><div class="hh2"><span>Notifications</span></div><div class="nl">${all.slice(0, 50).map((n) => `<div class="ni ${r[n.id] ? "" : "un"}" onclick="hddHide();ntView('${n.id}')"><span class="nd"></span><div class="f1"><a class="nt3">${esc(n.txt || n.title)}</a><div class="mt">${fdR(n.t)}</div></div></div>`).join("") || '<div class="ne">No notifications yet.</div>'}</div>`;
 };
 bell = function() {
   hddShow("bell", bellH());
@@ -6156,7 +6156,7 @@ PG.msg = function() {
   const L2 = MCT == "ann" ? dist : inb, ui = (x) => x.filter((n) => !r[n.id]).length;
   const row = (n) => {
     const c = n.cid && clsOf(n.cid);
-    return `<div class="mrow${r[n.id] ? "" : " un"}" onclick="mcOpen('${n.id}')"><input type="checkbox" ${MSEL.has(n.id) ? "checked" : ""} onclick="event.stopPropagation();this.checked?MSEL.add('${n.id}'):MSEL.delete('${n.id}')" aria-label="Select"><span class="nd"></span><div class="mfrom">${esc(n.from || tchr())}<div class="sub">${isDist(n) ? "District" : c ? esc(c.name) : "All classes"}</div></div><div class="msub"><b>${esc(n.title)}</b> <span class="mt">– ${esc(String(n.body || "").replace(/\s+/g, " ").slice(0, 90))}</span></div><div class="mdate">${fdS(n.t)}</div></div>`;
+    return `<div class="mrow${r[n.id] ? "" : " un"}" onclick="mcOpen('${n.id}')"><input type="checkbox" ${MSEL.has(n.id) ? "checked" : ""} onclick="event.stopPropagation();this.checked?MSEL.add('${n.id}'):MSEL.delete('${n.id}')" aria-label="Select"><span class="nd"></span><div class="mfrom">${esc(n.from || tchr())}<div class="sub">${isDist(n) ? "District" : c ? esc(c.name) : "All classes"}</div></div><div class="msub"><b>${esc(n.title)}</b> <span class="mt">– ${esc(String(n.body || "").replace(/\s+/g, " ").slice(0, 90))}</span></div><div class="mdate">${fdR(n.t)}</div></div>`;
   };
   return `<h2>Message Center</h2><div class="box icb">${tabs(MCT, [["inb", "Inbox" + (ui(inb) ? " (" + ui(inb) + ")" : "")], ["ann", "Announcements" + (ui(dist) ? " (" + ui(dist) + ")" : "")]], "MCT")}<div class="tbar pad"><button class="btn s sm" onclick="document.querySelectorAll('.mrow input').forEach(e=>e.checked=true);MSEL=new Set([${L2.map((n) => `'${n.id}'`).join(",")}])">Select all</button><button class="btn s sm" onclick="mcRead(true)">Mark read</button><button class="btn s sm" onclick="mcRead(false)">Mark unread</button><button class="btn r sm" onclick="mcDelSel()">Delete</button><span class="sp"></span><span class="mt">${L2.length} message${L2.length == 1 ? "" : "s"}</span></div>${L2.map(row).join("") || `<div class="ne">${MCT == "ann" ? "No district announcements." : "Your inbox is empty."}</div>`}</div>`;
 };
@@ -6205,6 +6205,21 @@ PG.at = function() {
   };
   return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(D.cur)}</button></div><span class="sp"></span><span class="exk"><i class="ex-E"></i>Excused <i class="ex-N"></i>Unexcused <i class="ex-U"></i>Unknown</span></div><div class="pad2">Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">${esc(c.name)}</a></td><td>${cell(c, "A")}</td><td>${cell(c, "T")}</td><td>${cell(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${cell(0, "A")}</b></td><td><b>${cell(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
 <div class="box icb"><div class="bh">Absences, Tardies &amp; Early Releases</div>${ev.map((r) => `<div class="srow2"><div style="flex:1">${esc(r.c.name)}<div class="sub">${dLong(r.d)}${r.cm ? " · Reason: " + esc(r.cm) : ""}</div></div>${exPill(r.s, r.x)}</div>`).join("") || '<div class="ne">No absences or tardies.</div>'}</div>`;
+};
+function fdR(t) {
+  const d = new Date(t), k = (x) => x.getFullYear() + "-" + x.getMonth() + "-" + x.getDate(), now = /* @__PURE__ */ new Date(), y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  const tm2 = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return k(d) == k(now) ? "Today · " + tm2 : k(d) == k(y) ? "Yesterday · " + tm2 : fdS(t);
+}
+const _nf12322 = notifFor;
+notifFor = function(sid) {
+  const um = {};
+  UPD().forEach((u) => um["u" + u.id] = u);
+  return _nf12322(sid).filter((n) => {
+    const u = um[n.id];
+    return !(u && u.kind == "score" && P(u.v).f.includes("X"));
+  });
 };
 load();
 R();

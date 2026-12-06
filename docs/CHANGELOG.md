@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.2.2
+- Notifications and messages show "Today · 3:45 PM", "Yesterday · 9:12 AM", then "Sun, 12/6/26" for older ones.
+- Fixed: a "was marked Exempt" notification could reveal an assignment hidden with X.
+
 ## 1.23.2.1
 - Message Center is an email-style Inbox for every class message and announcement (select, mark read/unread, delete). Opening a message slides out a reading panel. A separate Announcements tab is for district announcements (new "District Announcement" message type for teachers).
 - Messages no longer appear in the bell; the bell is for notifications only. The Message Center badge counts unread messages and the bell counts unread notifications.
