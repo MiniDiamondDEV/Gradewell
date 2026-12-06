@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.2.1
+- Message Center is an email-style Inbox for every class message and announcement (select, mark read/unread, delete). Opening a message slides out a reading panel. A separate Announcements tab is for district announcements (new "District Announcement" message type for teachers).
+- Messages no longer appear in the bell; the bell is for notifications only. The Message Center badge counts unread messages and the bell counts unread notifications.
+- Attendance excuses: absences and tardies are Unknown (yellow) on the day, become Unexcused (red) automatically once the day has passed, or can be marked Excused (green) / Unexcused by the teacher with a reason. Students see the breakdown and reasons.
+- Clicking an assignment in the teacher's student-view panel opens a second panel beside it instead of leaving the page.
+- The menu button is now a tile like the sidebar icons.
+
 ## 1.23.1.1
 - Sidebar: the "Current class" picker is gone (switch classes in the Grade Book, Classes page or class cards). Every menu item has a detailed icon in a tile that animates on hover (gear turns, sync spins, mail wiggles) and pops when selected. Students get icons too.
 - Assignments use a clipboard "assignment form" icon everywhere.

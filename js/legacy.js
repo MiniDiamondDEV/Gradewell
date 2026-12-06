@@ -3308,7 +3308,7 @@ PG.tmg = function() {
   if (!D.classes.length) return noC();
   if (MG.cid && !clsOf(MG.cid)) MG.cid = "";
   const mc = clsOf(MG.cid), pool = mc ? stu(mc) : [...new Set(D.classes.flatMap((c) => c.stu))].map((i) => D.st.find((s) => s.id == i)).filter(Boolean), sent = MSGS().slice().sort((x, y) => y.t - x.t);
-  return `<h2>Messages</h2><div class="card"><h3>New message to students</h3><div class="bar"><label>Class <select onchange="MG.cid=this.value;MG.sel=new Set();R()"><option value="">All my classes</option>${D.classes.map((c) => `<option value="${c.id}" ${c.id == MG.cid ? "selected" : ""}>${esc(c.per)} – ${esc(c.name)}</option>`).join("")}</select></label><label>Type <select onchange="MG.type=this.value">${["announcement", "class", "reminder", "assignment", "general"].map((k) => `<option value="${k}" ${k == MG.type ? "selected" : ""}>${NTT[k][0]}</option>`).join("")}</select></label></div>
+  return `<h2>Messages</h2><div class="card"><h3>New message to students</h3><div class="bar"><label>Class <select onchange="MG.cid=this.value;MG.sel=new Set();R()"><option value="">All my classes</option>${D.classes.map((c) => `<option value="${c.id}" ${c.id == MG.cid ? "selected" : ""}>${esc(c.per)} – ${esc(c.name)}</option>`).join("")}</select></label><label>Type <select onchange="MG.type=this.value">${["announcement", "class", "reminder", "assignment", "general", "district"].map((k) => `<option value="${k}" ${k == MG.type ? "selected" : ""}>${NTT[k][0]}</option>`).join("")}</select></label></div>
 <div class="bar"><label><input type="radio" name="mgs" ${MG.scope == "all" ? "checked" : ""} onchange="MG.scope='all';R()"> All students (${pool.length})</label><label><input type="radio" name="mgs" ${MG.scope == "sel" ? "checked" : ""} onchange="MG.scope='sel';R()"> Selected students</label></div>
 ${MG.scope == "sel" ? `<div style="max-height:160px;overflow:auto;border:1px solid var(--ln);padding:6px;margin-bottom:8px;background:#fff">${pool.map((s) => `<label style="display:block;padding:2px 0"><input type="checkbox" ${MG.sel.has(s.id) ? "checked" : ""} onchange="this.checked?MG.sel.add('${s.id}'):MG.sel.delete('${s.id}')"> ${esc(s.name)}</label>`).join("") || "No students."}</div>` : ""}
 <input placeholder="Subject" value="${esc(MG.subject)}" oninput="MG.subject=this.value" style="width:100%;margin-bottom:8px"><textarea rows="5" placeholder="Message" oninput="MG.body=this.value" style="width:100%;padding:6px;border:1px solid var(--ln)">${esc(MG.body)}</textarea><div class="bar" style="margin-top:8px"><button class="btn" onclick="mgSend()">Send message</button></div></div>
@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.1.1";
+const GW_VER = "1.23.2.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4588,8 +4588,8 @@ const abbrOf = (n) => String(n || "").trim().replace(/\s+/g, "-").slice(0, 40);
 function aePv() {
   const e = $("#aepv");
   if (!e) return;
-  const g = (i) => (document.getElementById(i) || {}).value || "", c = C(), cs = $("#da_c"), cat = cs && cs.selectedOptions[0] ? cs.selectedOptions[0].textContent.replace(/\s*\([^)]*\)$/, "") : "", due = (document.querySelector('[id^="ad_"]') || {}).value, st = (document.querySelector('[id^="as_"]') || {}).value, dr2 = !!($("#da_dr") || {}).checked, pt = !!($("#da_pt") || {}).checked, links = g("da_rs").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
-  e.innerHTML = `<div class="pvc">${dr2 || !pt ? `<div class="fl1" style="margin:0 0 8px">${dr2 ? '<span class="fch f-I">Draft</span>' : ""}${!pt ? '<span class="fch f-X">Hidden from portal</span>' : ""}</div>` : ""}<div class="adh">${aic()}<div><div class="adt">${esc(g("da_n") || "Untitled assignment")}</div><div class="sub">${esc(c ? c.name : "")} · Start: ${fd(st)} End: ${fd(due)}</div></div></div><div class="gg"><div><span>Category:</span><b>${esc(cat)}</b></div><div><span>Score:</span><b>—</b></div><div><span>Total Points:</span><b>${esc(g("da_p") || "0")}</b></div><div><span>Abbreviation:</span><b>${esc(g("da_b") || "—")}</b></div></div>${g("da_ds") ? `<div class="pw pvd">${esc(g("da_ds"))}</div>` : ""}${links.map((l) => `<div><a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a></div>`).join("")}${g("da_cm") ? `<div class="sub">Comment: ${esc(g("da_cm"))}</div>` : ""}${dr2 ? '<div class="hint" style="margin-top:6px">Students will not see this until it is no longer a draft.</div>' : ""}</div>`;
+  const g = (i) => (document.getElementById(i) || {}).value || "", c = C(), cs = $("#da_c"), cat = cs && cs.selectedOptions[0] ? cs.selectedOptions[0].textContent.replace(/\s*\([^)]*\)$/, "") : "", due = (document.querySelector('[id^="ad_"]') || {}).value, st = (document.querySelector('[id^="as_"]') || {}).value, dr3 = !!($("#da_dr") || {}).checked, pt = !!($("#da_pt") || {}).checked, links = g("da_rs").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
+  e.innerHTML = `<div class="pvc">${dr3 || !pt ? `<div class="fl1" style="margin:0 0 8px">${dr3 ? '<span class="fch f-I">Draft</span>' : ""}${!pt ? '<span class="fch f-X">Hidden from portal</span>' : ""}</div>` : ""}<div class="adh">${aic()}<div><div class="adt">${esc(g("da_n") || "Untitled assignment")}</div><div class="sub">${esc(c ? c.name : "")} · Start: ${fd(st)} End: ${fd(due)}</div></div></div><div class="gg"><div><span>Category:</span><b>${esc(cat)}</b></div><div><span>Score:</span><b>—</b></div><div><span>Total Points:</span><b>${esc(g("da_p") || "0")}</b></div><div><span>Abbreviation:</span><b>${esc(g("da_b") || "—")}</b></div></div>${g("da_ds") ? `<div class="pw pvd">${esc(g("da_ds"))}</div>` : ""}${links.map((l) => `<div><a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a></div>`).join("")}${g("da_cm") ? `<div class="sub">Comment: ${esc(g("da_cm"))}</div>` : ""}${dr3 ? '<div class="hint" style="margin-top:6px">Students will not see this until it is no longer a draft.</div>' : ""}</div>`;
 }
 const _oa121 = openA;
 openA = function(id, dup) {
@@ -6006,6 +6006,205 @@ const _cd12311 = closeDr;
 closeDr = function() {
   _cd12311();
   $("#dr").classList.remove("sv");
+};
+NTT.district = ["District Announcement", "#163fa3"];
+function dr2(h) {
+  let e = $("#dr2");
+  if (!e) {
+    e = document.createElement("div");
+    e.id = "dr2";
+    e.setAttribute("role", "dialog");
+    document.body.appendChild(e);
+  }
+  const d = $("#dr"), w = d && d.classList.contains("open") && innerWidth > d.offsetWidth + 420 ? d.offsetWidth : 0;
+  e.style.right = w + "px";
+  e.innerHTML = h;
+  requestAnimationFrame(() => e.classList.add("open"));
+  $("#bk").classList.add("open");
+}
+function dr2X() {
+  const e = $("#dr2");
+  if (e) {
+    e.classList.remove("open");
+    e.style.right = "0px";
+  }
+  if (!$("#dr").classList.contains("open")) $("#bk").classList.remove("open");
+}
+const _cd12321 = closeDr;
+closeDr = function() {
+  dr2X();
+  _cd12321();
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key == "Escape") dr2X();
+});
+let SVS = null;
+const _oS12321 = openS;
+openS = function(sid) {
+  SVS = sid;
+  _oS12321(sid);
+  const b = $("#dr .gdet");
+  if (b) b.innerHTML = b.innerHTML.replace(/openT\('/g, "svA('");
+};
+function svA(aid) {
+  const c = C(), a = c && c.as.find((x) => x.id == aid), sid = SVS;
+  if (!a || !sid) return;
+  const v = dv(c, sid, a.id), q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a), m = +am(a), st = D.st.find((x) => x.id == sid) || {};
+  const pre = (q.f.length ? `<div class="gfr2">${flagsH(v)}</div>` : "") + (cm ? `<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>` : "");
+  const g = `<div class="gg2">${kv2("Score:", String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet")}${kv2("Total Points:", ptsTxt(a))}${m !== 1 ? kv2("Multiplier:", m) : ""}${avg != null ? kv2("Average Score:", avg, "r2") : ""}</div>`;
+  dr2(`<div class="svh"><span class="aic">${ic("list", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(a.name)}</h3><div class="mt">${esc(st.name || "")} · ${esc(c.name)}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div style="padding:14px">${adCard(c, a, g, "", pre)}<div class="bar" style="margin-top:12px"><button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button><button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button></div></div>`);
+}
+const isMsg = (n) => !!n.msg, isDist = (n) => n.msg && n.type == "district";
+function msgUnread(sid) {
+  const r = RDS(sid);
+  return notifFor(sid).filter((n) => n.msg && !r[n.id] && !r["x:" + n.id]).length;
+}
+function ntUnread(sid) {
+  const r = RDS(sid);
+  return notifFor(sid).filter((n) => !n.msg && !r[n.id]).length;
+}
+bellH = function() {
+  if (!U) return "";
+  if (U.role == "t") {
+    const ns = notes();
+    return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();pg='tmg';sel=null;R()">Messages</a><div class="hh2">Notifications</div><div class="nl">${ns.map((x) => `<div class="ni un"><span class="nd"></span><div class="f1">${x}<div class="mt">${fdS(Date.now())}</div></div></div>`).join("") || '<div class="ne">You are all caught up.</div>'}</div>`;
+  }
+  const r = RDS(U.id), all = notifFor(U.id).filter((n) => !n.msg), mu = msgUnread(U.id);
+  return `<div class="hh2">Messages</div><a class="hl" onclick="hddHide();MCT='inb';pg='msg';sel=null;R()">Message Center${mu ? ` <span class="bd3">${mu > 9 ? "9+" : mu}</span>` : ""}</a><div class="hh2"><span>Notifications</span></div><div class="nl">${all.slice(0, 50).map((n) => `<div class="ni ${r[n.id] ? "" : "un"}" onclick="hddHide();ntView('${n.id}')"><span class="nd"></span><div class="f1"><a class="nt3">${esc(n.txt || n.title)}</a><div class="mt">${fdS(n.t)}</div></div></div>`).join("") || '<div class="ne">No notifications yet.</div>'}</div>`;
+};
+bell = function() {
+  hddShow("bell", bellH());
+  const d = $("#hdd");
+  if (!d || d.style.display != "block" || !U || U.role != "s") return;
+  const r = RDS(U.id);
+  let ch = 0;
+  notifFor(U.id).forEach((n) => {
+    if (!n.msg && !r[n.id]) {
+      r[n.id] = 1;
+      ch++;
+    }
+  });
+  if (ch && !PREV) save();
+  badges();
+};
+function badges() {
+  if (!U || U.role != "s") return;
+  const n = ntUnread(U.id), m = msgUnread(U.id), b = document.querySelector('.hdr .hb[title="Notifications"]');
+  if (b) {
+    let e = b.querySelector(".bd");
+    if (!n) {
+      if (e) e.remove();
+    } else {
+      if (!e) {
+        b.insertAdjacentHTML("beforeend", '<i class="bd"></i>');
+        e = b.querySelector(".bd");
+      }
+      e.textContent = n > 9 ? "9+" : n;
+    }
+  }
+  const l = [...document.querySelectorAll("nav a")].find((x) => (x.getAttribute("onclick") || "").includes("pg='msg'"));
+  if (l) {
+    let e = l.querySelector(".bd2");
+    if (!m) {
+      if (e) e.remove();
+    } else {
+      if (!e) {
+        l.insertAdjacentHTML("beforeend", '<i class="bd2"></i>');
+        e = l.querySelector(".bd2");
+      }
+      e.textContent = m > 9 ? "9+" : m;
+    }
+  }
+}
+MCT = "inb";
+let MSEL = /* @__PURE__ */ new Set();
+function mcRead(on) {
+  const r = RDS(U.id);
+  [...MSEL].forEach((id) => {
+    if (on) r[id] = 1;
+    else delete r[id];
+  });
+  MSEL.clear();
+  if (!PREV) save();
+  R();
+}
+function mcDelSel() {
+  if (!MSEL.size) return pop("Select messages first");
+  const r = RDS(U.id);
+  MSEL.forEach((id) => r["x:" + id] = 1);
+  MSEL.clear();
+  if (!PREV) save();
+  dr2X();
+  R();
+  pop("Deleted");
+}
+function mcOpen(id) {
+  const n = notifFor(U.id).find((x) => x.id == id);
+  if (!n) return;
+  const r = RDS(U.id);
+  if (!r[id]) {
+    r[id] = 1;
+    if (!PREV) save();
+    R();
+  }
+  const c = n.cid && clsOf(n.cid);
+  dr2(`<div class="svh"><span class="aic">${ic("mail", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(n.title)}</h3><div class="mt">${isDist(n) ? "District Announcement" : c ? esc(c.name) : "All classes"}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div class="mread"><div class="mhd"><div><span class="mt">From</span> ${esc(n.from || tchr())}</div><div><span class="mt">To</span> ${esc((D.st.find((x) => x.id == U.id) || {}).name || "")}</div><div><span class="mt">Sent</span> ${new Date(n.t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div><div>${ntTag(n.type)}</div></div><div class="pw mbody">${esc(n.body || "")}</div><div class="bar"><button class="btn s" onclick="RDS(U.id)['${id}']=0;delete RDS(U.id)['${id}'];${PREV ? "" : "save();"}dr2X();R()">Mark unread</button><button class="btn r" onclick="MSEL=new Set(['${id}']);mcDelSel()">Delete</button><button class="btn s" onclick="dr2X()">Close</button></div></div>`);
+}
+PG.msg = function() {
+  const sid = U.id, r = RDS(sid), all = notifFor(sid).filter((n) => n.msg && !r["x:" + n.id]), dist = all.filter(isDist), inb = all.filter((n) => !isDist(n));
+  if (!["inb", "ann"].includes(MCT)) MCT = "inb";
+  const L2 = MCT == "ann" ? dist : inb, ui = (x) => x.filter((n) => !r[n.id]).length;
+  const row = (n) => {
+    const c = n.cid && clsOf(n.cid);
+    return `<div class="mrow${r[n.id] ? "" : " un"}" onclick="mcOpen('${n.id}')"><input type="checkbox" ${MSEL.has(n.id) ? "checked" : ""} onclick="event.stopPropagation();this.checked?MSEL.add('${n.id}'):MSEL.delete('${n.id}')" aria-label="Select"><span class="nd"></span><div class="mfrom">${esc(n.from || tchr())}<div class="sub">${isDist(n) ? "District" : c ? esc(c.name) : "All classes"}</div></div><div class="msub"><b>${esc(n.title)}</b> <span class="mt">– ${esc(String(n.body || "").replace(/\s+/g, " ").slice(0, 90))}</span></div><div class="mdate">${fdS(n.t)}</div></div>`;
+  };
+  return `<h2>Message Center</h2><div class="box icb">${tabs(MCT, [["inb", "Inbox" + (ui(inb) ? " (" + ui(inb) + ")" : "")], ["ann", "Announcements" + (ui(dist) ? " (" + ui(dist) + ")" : "")]], "MCT")}<div class="tbar pad"><button class="btn s sm" onclick="document.querySelectorAll('.mrow input').forEach(e=>e.checked=true);MSEL=new Set([${L2.map((n) => `'${n.id}'`).join(",")}])">Select all</button><button class="btn s sm" onclick="mcRead(true)">Mark read</button><button class="btn s sm" onclick="mcRead(false)">Mark unread</button><button class="btn r sm" onclick="mcDelSel()">Delete</button><span class="sp"></span><span class="mt">${L2.length} message${L2.length == 1 ? "" : "s"}</span></div>${L2.map(row).join("") || `<div class="ne">${MCT == "ann" ? "No district announcements." : "Your inbox is empty."}</div>`}</div>`;
+};
+const EXN = { E: "Excused", N: "Unexcused", U: "Unknown" };
+function exOf(d, v) {
+  if (!v || !["A", "T"].includes(v.s)) return null;
+  if (v.ex == "E" || v.ex == "N") return v.ex;
+  return d < today ? "N" : "U";
+}
+function setEx(sid, val) {
+  const k = C().id + "|" + dt;
+  (D.att[k] = D.att[k] || {})[sid] = Object.assign(D.att[k][sid] || {}, { ex: val });
+  save();
+  R();
+}
+const _R12321 = R;
+R = function() {
+  _R12321();
+  badges();
+  if (U && U.role == "t" && pg == "att" && ATV != "seat") {
+    const c = C(), d = D.att[c.id + "|" + dt] || {};
+    document.querySelectorAll("main table.al tbody tr").forEach((tr) => {
+      const b = tr.querySelector('button[onclick^="setAt("]');
+      if (!b) return;
+      const sid = (b.getAttribute("onclick").match(/setAt\('([^']+)'/) || [])[1], v = d[sid];
+      const td = b.parentNode, x = exOf(dt, v), ci = tr.querySelector('input[onchange^="setAc("]');
+      if (ci) ci.placeholder = "Reason / comment";
+      if (!x) return;
+      td.insertAdjacentHTML("beforeend", `<select data-cd="1" class="exsel ex-${x}" onchange="setEx('${sid}',this.value)" title="Excuse status"><option value="" ${!v.ex ? "selected" : ""}>${dt < today ? "Unexcused (auto)" : "Unknown"}</option><option value="E" ${v.ex == "E" ? "selected" : ""}>Excused</option><option value="N" ${v.ex == "N" ? "selected" : ""}>Unexcused</option></select>`);
+    });
+  }
+};
+const exPill = (s, x) => `<span class="fch ex-${x || "P"}">${s == "O" ? "Early Release" : ATN[s]}${x ? " · " + EXN[x] : ""}</span>`;
+PG.at = function() {
+  const sid = U.id, cls = mine(), rows = [];
+  Object.keys(D.att).forEach((k) => {
+    const [ci, d] = k.split("|"), c = clsOf(ci), v = D.att[k][sid];
+    if (c && cls.includes(c) && v && v.s) rows.push({ d, c, s: v.s, x: exOf(d, v), cm: v.c || "" });
+  });
+  rows.sort((a, b) => b.d.localeCompare(a.d));
+  const n = (c, s, x) => rows.filter((r) => (!c || r.c == c) && r.s == s && (!x || r.x == x)).length, ev = rows.filter((r) => r.s != "P");
+  const cell = (c, s) => {
+    const t = n(c, s);
+    if (!t || s == "O") return t;
+    return `${t}<div class="exb">${["E", "N", "U"].filter((x) => n(c, s, x)).map((x) => `<i class="ex-${x}">${n(c, s, x)} ${EXN[x]}</i>`).join("")}</div>`;
+  };
+  return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(D.cur)}</button></div><span class="sp"></span><span class="exk"><i class="ex-E"></i>Excused <i class="ex-N"></i>Unexcused <i class="ex-U"></i>Unknown</span></div><div class="pad2">Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">${esc(c.name)}</a></td><td>${cell(c, "A")}</td><td>${cell(c, "T")}</td><td>${cell(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${cell(0, "A")}</b></td><td><b>${cell(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
+<div class="box icb"><div class="bh">Absences, Tardies &amp; Early Releases</div>${ev.map((r) => `<div class="srow2"><div style="flex:1">${esc(r.c.name)}<div class="sub">${dLong(r.d)}${r.cm ? " · Reason: " + esc(r.cm) : ""}</div></div>${exPill(r.s, r.x)}</div>`).join("") || '<div class="ne">No absences or tardies.</div>'}</div>`;
 };
 load();
 R();
