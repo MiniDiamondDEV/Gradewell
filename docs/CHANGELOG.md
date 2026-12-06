@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.21.2
+- Changing a grade back to its saved value removes the draft (yellow) automatically, even if typed differently (`90lt` = `90LT`, `TL` = `LT`).
+- Right-click a draft cell → **Revert to saved**. The Save dialog has **Discard drafts** to undo every draft.
+
 ## 1.22.21.1
 - Grade changes always stay as yellow drafts (with the projected grade shown) and are no longer saved automatically.
 - Every Save button (and Ctrl+S) asks "Save changes?" with the number of draft grades first.

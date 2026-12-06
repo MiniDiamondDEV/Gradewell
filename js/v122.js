@@ -209,3 +209,12 @@ const _R12211=R;R=function(){if(D&&(!D.as||(D.as=='draft'&&D.asv!==2))){D.as='of
 addEventListener('beforeunload',e=>{if(U&&(pendN()||dirty)){e.preventDefault();e.returnValue='You have unsaved draft grades. Leave without saving?';return e.returnValue}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'&&U&&U.role=='t'){e.preventDefault();saveAsk()}});
 const _ss12211=setSc;setSc=function(){const r=_ss12211.apply(this,arguments);const n=pendN();document.querySelectorAll('main button').forEach(b=>{if(/^Drafts \(\d+\)$/.test(b.textContent.trim()))b.textContent='Drafts ('+n+')'});return r};
+
+/* ===== 1.22.21.2: changing a grade back to its saved value removes the draft ===== */
+let NDIRTY=false;const _sv12212=save;save=function(){NDIRTY=true;return _sv12212.apply(this,arguments)};const _cm12212=commit;commit=function(){NDIRTY=false;return _cm12212.apply(this,arguments)};
+const canon=v=>{const s=String(v==null?'':v).trim();if(!s)return'';const q=P(s);return[q.lv||'',q.n==null?'':+q.n,q.f.join('')].join('|')};
+const _wv12212=wv;wv=function(c,sid,aid,v){const saved=(c.sc[sid]||{})[aid]||'',was=dirty;if(canon(v)===canon(saved)){v=saved;_wv12212(c,sid,aid,v);if(!pendN()&&!NDIRTY)dirty=false;const t=$('#sv');if(t)t.innerHTML=svh();return}return _wv12212.apply(this,arguments)};
+function revertCell(sid,aid){const c=C();if(!c||!c.dr||!c.dr[sid]||c.dr[sid][aid]===undefined)return pop('This grade is not a draft');delete c.dr[sid][aid];if(!pendN()&&!NDIRTY)dirty=false;R();pop('Reverted to the saved grade')}
+function discardDrafts(){D.classes.forEach(c=>{delete c.dr});if(!NDIRTY)dirty=false;md();R();pop('Drafts discarded')}
+saveAsk=(function(f){return function(){f();const n=pendN(),b=document.querySelector('#md .ebtn');if(n&&b)b.insertAdjacentHTML('afterbegin','<button class="btn r" style="margin-right:auto" onclick="cfm(\'Discard all '+n+' draft grade'+(n>1?'s':'')+' and go back to the saved grades?\',\'discardDrafts()\')">Discard drafts</button>')}})(saveAsk);
+document.addEventListener('contextmenu',e=>{const inp=e.target.closest&&e.target.closest('td.c0 input');if(!inp)return;setTimeout(()=>{const cx=$('#cx'),m=parseOn(inp),c=C();if(!cx||!m||!c||!c.dr||!c.dr[m.sid]||c.dr[m.sid][m.aid]===undefined||cx.querySelector('.rvt'))return;cx.insertAdjacentHTML('afterbegin',`<div class="rvt" onclick="ctHide();revertCell('${m.sid}','${m.aid}')">Revert to saved (${esc((c.sc[m.sid]||{})[m.aid]||'blank')})</div><div class="sep"></div>`)},0)});
