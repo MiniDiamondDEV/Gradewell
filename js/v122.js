@@ -38,3 +38,8 @@ const _R122=R;R=function(){_R122();const n=document.querySelector('#app nav');if
 if(U&&!PREV&&lsGet('gw_seen_ver')!==GW_VER){lsSet('gw_seen_ver',GW_VER);setTimeout(wnOpen,600)}};
 function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Separate files for styles and code, plus a lighter build for older browsers</li><li>Help and What's New pages, and a custom “page not found” screen</li><li>Clear error screens with details you can copy</li><li>Automatic log out after inactivity, with a 60-second warning (change it in the account menu)</li><li>Custom file and Google sign-in buttons</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
 (function(){const f=$('#ft');if(f)f.innerHTML='Gradewell '+GW_VER+' · a simulated gradebook for practice · <a href="help.html" target="_blank" rel="noopener">Help</a> · <a href="whats-new.html" target="_blank" rel="noopener">What\'s New</a>'})();
+
+/* ---- 1.22.2.1: opening the bell marks every notification as read ---- */
+const _bell1222=bell;bell=function(){_bell1222();const d=document.getElementById('hdd');if(!d||d.style.display!='block'||!U||U.role!='s')return;
+const r=RDS(U.id);let ch=0;notifFor(U.id).forEach(n=>{if(!r[n.id]){r[n.id]=1;ch++}});if(!ch)return;if(!PREV)save();
+document.querySelectorAll('.hdr .bd,nav .bd2').forEach(e=>e.remove());const b=d.querySelector('.mbtn');if(b)b.disabled=true};

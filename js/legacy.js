@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.22.1.1";
+const GW_VER = "1.22.2.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4565,14 +4565,14 @@ function mcDel() {
 }
 PG.msg = function() {
   const sid = U.id, r = RDS(sid), all = notifFor(sid).filter((n) => !r["x:" + n.id]), ann = all.filter((n) => n.msg && n.type == "announcement"), inb = all.filter((n) => n.msg && n.type != "announcement"), nts = all.filter((n) => !n.msg), un = nts.filter((n) => !r[n.id]).length;
-  const T3 = { ann: "Announcements", inb: `Inbox${inb.filter((n) => !r[n.id]).length ? " (" + inb.filter((n) => !r[n.id]).length + ")" : ""}`, nt: `Notifications${un ? " (" + (un > 9 ? "9+" : un) + ")" : ""}` };
+  const T3 = { ann: "Announcements", inb: `Inbox${inb.filter((n) => !r[n.id]).length ? " (" + inb.filter((n) => !r[n.id]).length + ")" : ""}` };
   if (!T3[MCT]) MCT = "ann";
-  const body = MCT == "ann" ? ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${new Date(n.t).toLocaleDateString("en-US", { weekday: "long", month: "2-digit", day: "2-digit", year: "numeric" })}${n.from ? " · " + esc(n.from) : ""}</div><div class="pw" style="padding:8px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No announcements.</div>' : MCT == "inb" ? (inb.map((n) => irow({ k: "inb", lead: `<input type="checkbox" class="mck ic0" value="${n.id}" onclick="event.stopPropagation()">`, t: `<span class="nm${r[n.id] ? "" : " unr"}">${esc(n.title)}</span>`, s: (n.cid && clsOf(n.cid) ? esc(clsOf(n.cid).name) + " - " : "") + esc(n.from || "") + "<br>" + fdS(n.t), on: `ntView('${n.id}')` })).join("") || '<div class="ne">Your inbox is empty.</div>') + (inb.length ? `<div class="tbar pad" style="border-top:1px solid #eee;border-bottom:0"><button class="btn s sm" onclick="document.querySelectorAll('.mck').forEach(e=>e.checked=true)">Select All</button><button class="btn r sm" onclick="mcDel()">Delete</button></div>` : "") : `<div class="tbar pad"><button class="btn s sm" ${un ? "" : "disabled"} onclick="nAll()">Mark All As Read</button></div>` + (nts.map((n) => nrow(n, r)).join("") || '<div class="ne">No notifications.</div>');
+  const body = MCT == "ann" ? ann.map((n) => `<div class="ann"><h3>${esc(n.title)}</h3><div class="sub">${new Date(n.t).toLocaleDateString("en-US", { weekday: "long", month: "2-digit", day: "2-digit", year: "numeric" })}${n.from ? " · " + esc(n.from) : ""}</div><div class="pw" style="padding:8px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No announcements.</div>' : MCT == "inb" ? (inb.map((n) => irow({ k: "inb", lead: `<input type="checkbox" class="mck ic0" value="${n.id}" onclick="event.stopPropagation()">`, t: `<span class="nm${r[n.id] ? "" : " unr"}">${esc(n.title)}</span>`, s: (n.cid && clsOf(n.cid) ? esc(clsOf(n.cid).name) + " - " : "") + esc(n.from || "") + "<br>" + fdS(n.t), on: `ntView('${n.id}')` })).join("") || '<div class="ne">Your inbox is empty.</div>') + (inb.length ? `<div class="tbar pad" style="border-top:1px solid #eee;border-bottom:0"><button class="btn s sm" onclick="document.querySelectorAll('.mck').forEach(e=>e.checked=true)">Select All</button><button class="btn r sm" onclick="mcDel()">Delete</button></div>` : "") : "";
   return `<h2>Message Center</h2><div class="box icb">${tabs(MCT, Object.keys(T3).map((k) => [k, T3[k]]), "MCT")}${body}</div>`;
 };
 umOpen = function() {
   const t = U.role == "t", s = !t && D.st.find((x) => x.id == U.id);
-  hddShow("um", `<div class="umh"><b>${esc(t ? tchr() : s ? s.name : "")}</b><span class="mt">${t ? "Teacher" : "Student"}${!t && s ? " · " + esc(s.user) : ""}${PREV ? " · Preview" : ""}</span></div><div class="ums">Profile Options</div><a class="uml" onclick="hddHide();${t ? "acctOpen()" : "pg='more';sel=null;R()"}">Settings</a>${t ? `<a class="uml" onclick="hddHide();appsOpen()">Apps</a><a class="uml" onclick="hddHide();pg='sis';R()">SIS Sync</a>` : `<a class="uml" onclick="hddHide();pg='msg';MCT='nt';R()">Notifications</a>`}<div class="umr"><span>About Gradewell</span><button class="mbtn" onclick="hddHide();aboutGW()">Open</button></div><div class="umf2"><button class="mbtn" style="padding:6px 14px" onclick="hddHide();${PREV ? "exitPrev()" : "out()"}">${PREV ? "Exit Preview" : "Log Off"}</button></div>`);
+  hddShow("um", `<div class="umh"><b>${esc(t ? tchr() : s ? s.name : "")}</b><span class="mt">${t ? "Teacher" : "Student"}${!t && s ? " · " + esc(s.user) : ""}${PREV ? " · Preview" : ""}</span></div><div class="ums">Profile Options</div><a class="uml" onclick="hddHide();${t ? "acctOpen()" : "pg='more';sel=null;R()"}">Settings</a>${t ? `<a class="uml" onclick="hddHide();appsOpen()">Apps</a><a class="uml" onclick="hddHide();pg='sis';R()">SIS Sync</a>` : `<a class="uml" onclick="hddHide();setTimeout(bell,0)">Notifications</a>`}<div class="umr"><span>About Gradewell</span><button class="mbtn" onclick="hddHide();aboutGW()">Open</button></div><div class="umf2"><button class="mbtn" style="padding:6px 14px" onclick="hddHide();${PREV ? "exitPrev()" : "out()"}">${PREV ? "Exit Preview" : "Log Off"}</button></div>`);
 };
 function aboutGW() {
   $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:440px"><div style="display:flex;gap:12px;align-items:center">${LOGO(48)}<div><h2 style="margin:0">Gradewell</h2><span class="mt">Version ${GW_VER}</span></div></div><p>Gradewell is a simulated gradebook and student portal for practice. It is not connected to any real school, district or student information system, and it is not affiliated with any SIS company.</p><div class="mf" style="padding:0;border:0"><button class="btn" onclick="md()">Close</button></div></div></div>`;
@@ -5029,6 +5029,25 @@ function wnOpen() {
   const f = $("#ft");
   if (f) f.innerHTML = "Gradewell " + GW_VER + ` · a simulated gradebook for practice · <a href="help.html" target="_blank" rel="noopener">Help</a> · <a href="whats-new.html" target="_blank" rel="noopener">What's New</a>`;
 })();
+const _bell1222 = bell;
+bell = function() {
+  _bell1222();
+  const d = document.getElementById("hdd");
+  if (!d || d.style.display != "block" || !U || U.role != "s") return;
+  const r = RDS(U.id);
+  let ch = 0;
+  notifFor(U.id).forEach((n) => {
+    if (!r[n.id]) {
+      r[n.id] = 1;
+      ch++;
+    }
+  });
+  if (!ch) return;
+  if (!PREV) save();
+  document.querySelectorAll(".hdr .bd,nav .bd2").forEach((e) => e.remove());
+  const b = d.querySelector(".mbtn");
+  if (b) b.disabled = true;
+};
 load();
 R();
 let _ok = 0;

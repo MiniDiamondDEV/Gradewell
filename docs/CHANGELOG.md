@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.2.1
+- Message Center no longer has a Notifications tab; notifications live in the bell.
+- Opening the bell marks every notification as read (the blue dots show for that look, then clear).
+
 ## 1.22.1.1
 - Grade numbers are centered above "In-progress" in a fixed-width column, for bold (posted) and normal grades alike.
 
