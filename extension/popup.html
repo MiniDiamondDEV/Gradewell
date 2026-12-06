@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Gradewell SIS Export</title>
+<style>
+body{font:13px Roboto,"Segoe UI",Arial,sans-serif;width:340px;margin:0;color:#111}
+header{background:linear-gradient(90deg,#163fa3,#1d5fd6);color:#fff;padding:12px 14px;font-size:15px;display:flex;align-items:center;gap:8px}
+header b{font-weight:500}main{padding:14px}label{display:block;margin:10px 0 4px;font-weight:500}
+select,input{width:100%;box-sizing:border-box;padding:7px;border:1px solid #bbb;border-radius:4px;font:inherit}
+button{font:inherit;border:0;border-radius:4px;padding:8px 12px;cursor:pointer;background:#1d5fd6;color:#fff;margin:10px 6px 0 0}
+button.s{background:#fff;color:#111;border:1px solid #bbb}button:disabled{opacity:.5;cursor:default}
+#st{margin-top:12px;color:#444;white-space:pre-wrap}.hid{display:none}small{color:#666}
+</style></head><body>
+<header><svg width="24" height="24" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="9" fill="#fff"/><path d="M28.5 14.2A10 10 0 1 0 30.4 22H20.6" fill="none" stroke="#1d5fd6" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Gradewell SIS Export</b></header>
+<main>
+  <div id="out"><p>Sign in with the Google account you use for Google Classroom.</p><button id="signin">Sign in with Google</button></div>
+  <div id="in" class="hid">
+    <label for="course">Course</label><select id="course"></select>
+    <label for="gw">Gradewell address</label><input id="gw">
+    <button id="send">Send to Gradewell</button><button id="csv" class="s">Download CSV</button><button id="signout" class="s">Sign out</button>
+    <p><small>Open Gradewell and log in as a teacher first. The grades show up on its SIS Sync page for you to review.</small></p>
+  </div>
+  <div id="st"></div>
+</main>
+<script src="popup.js"></script>
+</body></html>

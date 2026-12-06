@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Gradewell SIS Export for Google Classroom",
+  "version": "1.0.0",
+  "description": "Send Google Classroom assignments and grades to the Gradewell simulated gradebook.",
+  "action": { "default_popup": "popup.html", "default_title": "Gradewell SIS Export" },
+  "permissions": ["identity", "tabs", "storage"],
+  "host_permissions": ["https://classroom.googleapis.com/*"],
+  "oauth2": {
+    "client_id": "YOUR_OAUTH_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/classroom.courses.readonly",
+      "https://www.googleapis.com/auth/classroom.rosters.readonly",
+      "https://www.googleapis.com/auth/classroom.profile.emails",
+      "https://www.googleapis.com/auth/classroom.coursework.students.readonly"
+    ]
+  },
+  "content_scripts": [{
+    "matches": ["https://minidiamonddev.github.io/Gradewell/*", "http://localhost/*", "http://127.0.0.1/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}
