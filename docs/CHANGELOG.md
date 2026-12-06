@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.0.1
+- Grade book roadblocks: invalid scores (negative, symbols, two numbers, unknown letters) are refused with "Sorry, can't do that" and a red ! on the cell. Warnings (above total points, no total points, number + letters) save but show an amber !. Draft cells have a yellow edge.
+- Dropping students: removing a student now asks for an optional reason and makes them a former student. Their grade book row is greyed and locked, blank cells are hatched, every cell has a small corner triangle, and the name shows DROPPED: date. Former students are listed on the Roster with Re-enroll / Remove completely, and are left out of attendance, messages, Fill Grades and class stats.
+- Students see dropped courses only on Grades (with a DROPPED: date pill and a note) and in Documents, with their old grades.
+- Unofficial Transcript (Documents) lists courses by school year with every posted term column and the final average, including past years.
+- Class Settings → End school year: saves every student's posted term grades and finals to their transcript, then clears last year (keep empty class copies or remove the classes).
+
 ## 1.22.22.1
 - `X` (Exempt) now hides that assignment from the student: grades, curriculum, assignment lists, calendar, updates and notifications, including its comment. It is still left out of the grade. Teachers see the cell greyed out with the score crossed out.
 

@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.22.22.1";
+const GW_VER = "1.23.0.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -5678,6 +5678,287 @@ PG.asd = function() {
   }
   return _asd12221();
 };
+const isDrop = (c, sid) => !!(c && c.drop && c.drop[sid]);
+function withActive(fn) {
+  const saved = [];
+  D.classes.forEach((c) => {
+    if (c.drop && Object.keys(c.drop).length) {
+      saved.push([c, c.stu]);
+      c.stu = c.stu.filter((id) => !c.drop[id]);
+    }
+  });
+  try {
+    return fn();
+  } finally {
+    saved.forEach(([c, s]) => {
+      const add = c.stu.filter((id) => !s.includes(id));
+      c.stu = s.filter((id) => c.stu.includes(id) || c.drop[id]).concat(add);
+    });
+  }
+}
+const wAct = (f) => function() {
+  return withActive(() => f.apply(this, arguments));
+};
+["att", "cc", "cls", "tmg", "tad", "asg", "set"].forEach((k) => {
+  if (PG[k]) PG[k] = wAct(PG[k]);
+});
+notes = wAct(notes);
+fgOpen = wAct(fgOpen);
+fgDraw = wAct(fgDraw);
+fgSave = wAct(fgSave);
+setAll = wAct(setAll);
+seatAuto = wAct(seatAuto);
+mgSend = wAct(mgSend);
+const _gw12301 = gwWarn;
+gwWarn = function() {
+  const r = _gw12301.apply(this, arguments), e = document.getElementById("gwwarn");
+  if (e) e.classList.remove("err");
+  return r;
+};
+function roadblock(msg) {
+  gwWarn("<b>Sorry, can’t do that.</b> " + esc(msg), 5e3);
+  const e = document.getElementById("gwwarn");
+  if (e) e.classList.add("err");
+}
+function scoreCheck(v, a) {
+  v = String(v || "").trim();
+  if (!v) return {};
+  if (/[^A-Za-z0-9.+\- ]/.test(v)) return { e: "Only numbers, letters and flags can go in a score." };
+  if (/(^|[^A-Za-z])-\s*\d/.test(v)) return { e: "Scores cannot be negative." };
+  if ((v.match(/\d+(\.\d+)?/g) || []).length > 1) return { e: "Enter one number per score." };
+  const q = P(v);
+  if (q.lv && q.lv.replace(/[+-]/g, "").length > 3) return { e: "“" + q.lv + "” is not a score or a flag. Flags are T, L, I, M, Ch, X and D." };
+  if (q.n != null && q.n > 9999) return { e: "That score is too large." };
+  const w = [];
+  if (q.n != null && +a.pts > 0 && q.n > +a.pts) w.push("Higher than the " + a.pts + " total points (counts as extra credit).");
+  if (q.n != null && !(+a.pts > 0)) w.push("This assignment has no total points set.");
+  if (q.lv && q.n != null) w.push("Has both a number and letters.");
+  return { w: w.join(" ") };
+}
+function markCell(td, k, msg) {
+  if (!td || !td.classList) return;
+  td.classList.toggle("cerr", k == "e");
+  td.classList.toggle("cwarn", k == "w");
+  td.title = msg || "";
+}
+const _ss12301 = setSc;
+setSc = function(aid, sid, el) {
+  const c = C(), a = c && c.as.find((x) => x.id == aid), td = el && el.parentNode;
+  if (isDrop(c, sid)) {
+    el.value = dv(c, sid, aid);
+    const s = D.st.find((x) => x.id == sid);
+    roadblock((s ? s.name : "This student") + " was dropped from this class on " + fd(c.drop[sid].d) + ". Their grades are locked.");
+    markCell(td, "e", "Dropped student: grades are locked");
+    return;
+  }
+  const r = a ? scoreCheck(el.value, a) : {};
+  if (r.e) {
+    el.value = dv(c, sid, aid);
+    roadblock(r.e);
+    markCell(td, "e", r.e);
+    return;
+  }
+  const out2 = _ss12301.apply(this, arguments);
+  markCell(td, r.w ? "w" : "", r.w);
+  return out2;
+};
+askUn = function(id) {
+  PU = id;
+  const s = D.st.find((x) => x.id == id), c = C();
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc dsc"><div class="dsh2"><span class="gci">${ic("group", 22, "#fff")}</span><div><h2>Drop ${esc(s ? s.name : "student")}?</h2><span class="mt">${esc(c.per)} – ${esc(c.name)}</span></div></div><p>They become a <b>former student</b>: existing grades stay but are locked, blank cells are marked, and they see this course as <b>DROPPED</b> with its old grades.</p><label class="cf"><span>Reason (optional)</span><input id="dr_r" maxlength="80" placeholder="e.g. Schedule change"></label><div class="ebtn" style="justify-content:flex-end;margin-top:14px"><button class="btn s" onclick="md()">Cancel</button><button class="btn r" onclick="md();unGo()">Remove completely</button><button class="btn" onclick="dropGo()">Drop student</button></div></div></div>`;
+  setTimeout(() => {
+    const e = $("#dr_r");
+    if (e) e.focus();
+  }, 50);
+};
+function dropGo() {
+  const c = C(), r = (($("#dr_r") || {}).value || "").trim();
+  if (!c || !PU) return;
+  c.drop = c.drop || {};
+  c.drop[PU] = { d: today, r };
+  PU = null;
+  md();
+  save();
+  R();
+  pop("Student dropped and marked as a former student");
+}
+function reEnroll(sid) {
+  const c = C();
+  if (c && c.drop) {
+    delete c.drop[sid];
+    save();
+    R();
+    pop("Student re-enrolled");
+  }
+}
+function askRm(sid) {
+  PU = sid;
+  cfm("Remove this former student from the class completely? Their grades here will be hidden.", "unGo()");
+}
+askUnAll = function() {
+  const c = C(), n = c.stu.filter((id) => !isDrop(c, id)).length;
+  if (!n) return pop("No active students in this class");
+  cfm("Drop all <b>" + n + "</b> student" + (n > 1 ? "s" : "") + " from <b>" + esc(c.name) + "</b>? They become former students with their grades locked.", "unAllGo()");
+};
+unAllGo = function() {
+  const c = C();
+  c.drop = c.drop || {};
+  c.stu.forEach((id) => {
+    if (!c.drop[id]) c.drop[id] = { d: today, r: "All students removed" };
+  });
+  save();
+  R();
+  pop("All students dropped");
+};
+const _ro12301 = PG.ro;
+PG.ro = function() {
+  const c = C(), h = withActive(_ro12301);
+  if (!c || !c.drop) return h;
+  const fs = c.stu.filter((id) => c.drop[id]).map((id) => D.st.find((s) => s.id == id)).filter(Boolean);
+  if (!fs.length) return h;
+  return h + `<div class="box" style="margin-top:16px"><div class="bh">Former students <span class="cnt">${fs.length}</span></div><div class="ov2"><table class="al"><thead><tr><th>Student</th><th>Dropped</th><th>Reason</th><th>Grade</th><th></th></tr></thead><tbody>${fs.map((s) => {
+    const g = calc(c, s.id).pct;
+    return `<tr><td>${esc(s.name)} <span class="fch f-DR">Dropped</span></td><td>${fd(c.drop[s.id].d)}</td><td>${esc(c.drop[s.id].r || "—")}</td><td>${g == null ? "—" : Math.round(g) + "%"}</td><td><button class="btn s sm" onclick="reEnroll('${s.id}')">Re-enroll</button> <button class="btn r sm" onclick="askRm('${s.id}')">Remove completely</button></td></tr>`;
+  }).join("")}</tbody></table></div></div>`;
+};
+function gbLock() {
+  const c = C();
+  if (!c || !c.drop) return;
+  const done = /* @__PURE__ */ new Set();
+  document.querySelectorAll("td.c0 input").forEach((inp) => {
+    const m = parseOn(inp);
+    if (!m || !isDrop(c, m.sid)) return;
+    inp.readOnly = true;
+    inp.tabIndex = -1;
+    const td = inp.parentNode;
+    td.classList.add("dlock");
+    if (!String(dv(c, m.sid, m.aid)).trim()) td.classList.add("dblank");
+    const tr = td.closest("tr");
+    if (tr && !done.has(tr)) {
+      done.add(tr);
+      tr.classList.add("drow");
+      const f = tr.querySelector("td");
+      if (f && !f.querySelector(".dtag")) {
+        const d = c.drop[m.sid];
+        f.insertAdjacentHTML("beforeend", `<div class="dtag" title="${esc(d.r || "")}">DROPPED: ${fd(d.d)}${d.r ? " · " + esc(d.r) : ""}</div>`);
+      }
+    }
+  });
+}
+const _sA12301 = sAsg;
+sAsg = function(sid) {
+  return _sA12301(sid).filter((r) => !isDrop(r.c, sid));
+};
+const _gc12301 = gcard2;
+gcard2 = function(c, sid) {
+  const h = _gc12301(c, sid);
+  if (!isDrop(c, sid)) return h;
+  return h.replace('<span class="pm">', `<span class="dpill">Dropped: ${fd(c.drop[sid].d)}</span><span class="pm">`);
+};
+const _R12301 = R;
+R = function() {
+  if (U && U.role == "s" && !["gr", "asd", "doc"].includes(pg)) {
+    withActive(() => _R12301());
+  } else _R12301();
+  if (U && U.role == "t" && pg == "gb") gbLock();
+  if (U && U.role == "s" && pg == "gr" && sel) {
+    const c = C();
+    if (isDrop(c, U.id)) {
+      const t = document.querySelector(".ctabs");
+      if (t && !document.querySelector(".dban")) t.insertAdjacentHTML("afterend", `<div class="nb4 dban">You were dropped from this course on ${fd(c.drop[U.id].d)}${c.drop[U.id].r ? " (" + esc(c.drop[U.id].r) + ")" : ""}. Your grades are kept here for your records.</div>`);
+    }
+  }
+};
+function trData(sid) {
+  const yrs = {}, add = (y, r) => (yrs[y] = yrs[y] || []).push(r);
+  D.classes.filter((c) => c.stu.includes(sid)).forEach((c) => {
+    const t = {};
+    per().forEach((p) => {
+      const v = ((c.post || {})[p[0]] || {})[sid];
+      if (v != null) t[p[0]] = Math.round(v);
+    });
+    let f = null;
+    try {
+      f = finalAvg(c, sid);
+    } catch (e) {
+    }
+    add(syLab(), { course: c.name, per: c.per, teacher: tchr(), terms: t, final: f == null ? null : Math.round(f), drop: isDrop(c, sid) ? c.drop[sid].d : null, cur: 1 });
+  });
+  ((D.tr || {})[sid] || []).forEach((r) => add(r.y, r));
+  return Object.keys(yrs).sort().reverse().map((y) => ({ y, rows: yrs[y] }));
+}
+const _doc12301 = docOpen;
+docOpen = function(k) {
+  if (k != "TR") return _doc12301(k);
+  const sid = U.id, s = D.st.find((x) => x.id == sid) || {}, Y = trData(sid);
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc amd" id="prt" style="max-width:860px"><div class="amh"><div><div class="mt">${SCHOOL} · Unofficial Transcript</div><h2>${esc(s.name || "")}</h2><div class="mt">Generated ${fd(today)} · Simulation document, not an official record</div></div><button class="xb" onclick="md()" aria-label="Close">✕</button></div><div style="padding:14px 20px">
+${Y.map((g) => {
+    const codes = [];
+    g.rows.forEach((r) => Object.keys(r.terms || {}).forEach((k2) => {
+      if (!codes.includes(k2)) codes.push(k2);
+    }));
+    return `<h3 style="margin:8px 0">School Year ${esc(g.y)}${g.rows.some((r) => r.cur) ? ' <span class="mt">(in progress)</span>' : ""}</h3><div class="ov2"><table class="al"><thead><tr><th>Course</th><th>Period</th><th>Teacher</th>${codes.map((k2) => `<th>${esc(k2)}</th>`).join("")}<th>Final</th></tr></thead><tbody>${g.rows.map((r) => `<tr><td>${esc(r.course)}${r.drop ? ` <span class="fch f-DR">Dropped ${fd(r.drop)}</span>` : ""}</td><td>${esc(r.per || "")}</td><td>${esc(r.teacher || "")}</td>${codes.map((k2) => `<td>${r.terms && r.terms[k2] != null ? "<b>" + r.terms[k2] + "</b>" : ""}</td>`).join("")}<td>${r.final == null ? "" : r.cur ? r.final + '<br><small class="mt">In-progress</small>' : "<b>" + r.final + "</b>"}</td></tr>`).join("")}</tbody></table></div>`;
+  }).join("") || '<div class="ne">No courses yet.</div>'}
+</div><div class="mf"><button class="btn" onclick="docPrint()">Print</button><button class="btn s" onclick="md()">Close</button></div></div></div>`;
+};
+function eoyOpen() {
+  if (pendN()) return roadblock("Save or discard your draft grades first.");
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc dsc"><div class="dsh2"><span class="gci">${ic("school", 22, "#fff")}</span><div><h2>End school year ${syLab()}?</h2><span class="mt">${D.classes.length} classes</span></div></div><p>Every student's posted term grades (each quarter, trimester, semester or progress period) and final average are saved to their <b>transcript</b> under ${syLab()}. Then last year's assignments, scores, attendance and rosters are cleared.</p>
+<label class="ck"><input type="radio" name="eoy" id="eoy_k" checked> Keep my classes as empty copies for the new year</label><label class="ck"><input type="radio" name="eoy"> Remove last year's classes completely</label><label class="ck"><input type="checkbox" id="eoy_ok" onchange="$('#eoy_go').disabled=!this.checked"> I understand this cannot be undone.</label><div class="ebtn" style="justify-content:flex-end"><button class="btn s" onclick="md()">Cancel</button><button class="btn r" id="eoy_go" disabled onclick="eoyGo()">End school year</button></div></div></div>`;
+}
+function eoyGo() {
+  const keep = $("#eoy_k").checked, y = syLab();
+  D.tr = D.tr || {};
+  let n = 0;
+  D.classes.forEach((c) => c.stu.forEach((sid) => {
+    const t = {};
+    per().forEach((p) => {
+      const v = ((c.post || {})[p[0]] || {})[sid];
+      if (v != null) t[p[0]] = Math.round(v);
+    });
+    let f = null;
+    try {
+      f = finalAvg(c, sid);
+    } catch (e) {
+    }
+    (D.tr[sid] = D.tr[sid] || []).push({ y, course: c.name, per: c.per, teacher: tchr(), terms: t, final: f == null ? null : Math.round(f), drop: isDrop(c, sid) ? c.drop[sid].d : null });
+    n++;
+  }));
+  if (keep) D.classes.forEach((c) => {
+    c.as = [];
+    c.sc = {};
+    c.cm2 = {};
+    c.post = {};
+    delete c.dr;
+    c.drop = {};
+    c.stu = [];
+    if (c.seat) c.seat.m = {};
+  });
+  else {
+    D.classes = [];
+    cid = null;
+  }
+  D.att = {};
+  D.upd = [];
+  D.closed = {};
+  md();
+  save();
+  commit();
+  pop(n + " transcript entr" + (n == 1 ? "y" : "ies") + " saved for " + y);
+}
+const _set12301 = PG.set;
+PG.set = function() {
+  return _set12301() + `<div class="box" style="margin-top:16px"><div class="bh">${ic("school", 18, "#1d5fd6")} End of school year</div><div class="pad2"><p>At the end of the year, save every student's term grades and final averages to their transcript, then start fresh. Students keep last year's grades on their Unofficial Transcript (Documents).</p><button class="btn r" onclick="eoyOpen()">End school year…</button></div></div>`;
+};
+document.addEventListener("mousedown", (e) => {
+  const td = e.target.closest && e.target.closest("td.c0.dlock");
+  if (!td) return;
+  const inp = td.querySelector("input"), m = inp && parseOn(inp), c = C();
+  if (m && isDrop(c, m.sid)) {
+    const s = D.st.find((x) => x.id == m.sid);
+    roadblock((s ? s.name : "This student") + " was dropped on " + fd(c.drop[m.sid].d) + ". Grades for former students are locked. Re-enroll them on the Roster to change grades.");
+  }
+}, true);
 load();
 R();
 let _ok = 0;
