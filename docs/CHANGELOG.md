@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.20.3
+- Average Score always starts its own row under Score / Total Points / Multiplier.
+- On phones, assignment rows show flags first and the teacher comment at the bottom.
+
 ## 1.22.20.2
 - Assignment page: Multiplier sits beside Total Points; Average Score on the next row; Teacher Comments and flags shown above the grading period.
 - Course pages have Classroom / Curriculum / Grades tabs; the assignment page shows "Curriculum › name".
