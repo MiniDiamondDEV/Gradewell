@@ -42,3 +42,15 @@ input.fhid{position:absolute!important;opacity:0!important;width:1px!important;h
 body.t main .al{border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dcdcdc;border-radius:6px;overflow:hidden}body.t main .al th{border-width:0 0 1px;background:#f3f6f9;color:#333}body.t main .al td{border-width:0 0 1px;border-color:#eceff3}
 body.t main .al tbody tr:hover td{background:#f5f8ff}body.t main .al .cg td{background:#eef3fa;color:#1b1f24}body.t main .al .lnk{color:var(--lk)}
 nav a[onclick*="pg='tad'"]{display:none}
+/* 1.22.4.1: no footer bar, flat blue scrollbars, split login page */
+#ft{display:none!important}body{padding-bottom:0!important}
+*{scrollbar-width:thin;scrollbar-color:#1d5fd6 #e9eef6}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-track{background:#e9eef6}::-webkit-scrollbar-thumb{background:#1d5fd6;border-radius:0;border:0}::-webkit-scrollbar-thumb:hover{background:#163fa3}::-webkit-scrollbar-corner{background:#e9eef6}::-webkit-scrollbar-button{display:none}
+nav::-webkit-scrollbar-track{background:#1b1f25}nav{scrollbar-color:#3b6fe0 #1b1f25}
+.lg{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-areas:"logo card" "info card";align-content:center;align-items:center;column-gap:64px;row-gap:18px;max-width:1080px;margin:0 auto;min-height:100vh;padding:40px 28px!important;text-align:left!important;background:none!important}
+body.li{background:radial-gradient(1200px 600px at 10% 10%,#2b6cf044,transparent),linear-gradient(135deg,#0b1220,#163fa3 55%,#2b6cf0)}
+.lg>.logo{grid-area:logo;justify-content:flex-start!important;align-self:end;color:#fff}.lg>.logo span{font-size:38px!important}.lg>.lb{grid-area:card;margin:0!important;justify-self:end}
+.lgi{grid-area:info;align-self:start;color:#dbe6ff}.lgi h1{font:400 34px/1.2 Roboto,Arial,sans-serif;color:#fff;margin:0 0 12px}.lgi p{font-size:15px;margin:0 0 18px;max-width:460px;line-height:1.55}
+.lgi ul{list-style:none;padding:0;margin:0 0 22px}.lgi li{display:flex;gap:10px;align-items:center;margin:9px 0;font-size:14.5px}.lgi li i{width:26px;height:26px;border-radius:7px;background:#ffffff1f;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lgi .ll a{color:#bcd2ff;margin-right:16px;font-size:13px}.lgi .ll a:hover{color:#fff}
+@media (max-width:860px){.lg{grid-template-columns:1fr;grid-template-areas:"logo" "card" "info";padding:24px 14px!important;row-gap:16px}.lg>.logo{justify-content:center!important;align-self:auto}.lg>.lb{justify-self:center}.lgi{text-align:center}.lgi h1{font-size:24px}.lgi p{margin:0 auto 14px}.lgi ul{display:inline-block;text-align:left}}

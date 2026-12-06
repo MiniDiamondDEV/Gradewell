@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.4.1
+- Footer bar removed (Help and What's New stay in the sidebar and account menu).
+- Flat, square blue scrollbars.
+- New login page: brand panel with features and links beside the sign-in card; stacks on phones.
+
 ## 1.22.3.1
 - Assignment pages: Total Points 0 shows "Not Set"; an empty score shows "Not scored yet"; Multiplier shows under Grading only when it is not 1.
 - Teachers get the same assignment page (from Assignments) with Edit, Score, View as student, class stats and every student's score.

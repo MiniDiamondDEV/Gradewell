@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.22.3.1";
+const GW_VER = "1.22.4.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -5199,6 +5199,16 @@ calcOpen = function() {
     const e = $("#ca_e");
     if (e) e.focus();
   }, 50);
+};
+const _R1224 = R;
+R = function() {
+  document.body.classList.toggle("li", !U);
+  _R1224();
+  if (U) return;
+  const g = document.querySelector("#app .lg");
+  if (!g || g.querySelector(".lgi")) return;
+  const it = (i, t) => `<li><i>${ic(i, 16, "#fff")}</i>${t}</li>`;
+  g.insertAdjacentHTML("beforeend", `<div class="lgi"><h1>Your class, all in one place.</h1><p>A simulated gradebook and student portal for practice: grade books, attendance, assignments and messages, on any device.</p><ul>${it("doc", "Grade book with flags, drafts and posting")}${it("check", "Attendance by list or seating chart")}${it("sync", "Import grades from Google Classroom")}${it("bell", "Notifications when grades change")}</ul><div class="ll"><a href="help.html" target="_blank" rel="noopener">Help</a><a href="whats-new.html" target="_blank" rel="noopener">What's New</a><a>v${GW_VER}</a></div></div>`);
 };
 load();
 R();
