@@ -27,3 +27,6 @@ input.fhid{position:absolute!important;opacity:0!important;width:1px!important;h
 .nvf{margin-top:18px;padding:12px 18px;border-top:1px solid #2a2f37;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}nav .nvf a{display:inline;padding:0;border:0;color:#9fbfff;text-decoration:none;font-size:12px}nav .nvf a:hover{background:none;padding:0}.nvf a:hover{text-decoration:underline}.nvf span{color:#777;width:100%}
 .umr select{margin-left:auto;padding:3px 6px;border:1px solid #bbb;border-radius:4px}.umr .cdb{margin-left:auto;min-height:28px;padding:2px 8px}a.uml{text-decoration:none}
 #ft a{color:#1d5fd6}.wnl{margin:14px 0 4px;padding-left:20px;line-height:1.7}
+/* 1.22.1.1: grade numbers centered over "In-progress" in a fixed-width column, bold or not */
+.pnv,.v2{text-align:center!important;min-width:84px;width:84px;flex:none;line-height:1.15;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
+.pnv small,.v2 small{display:block;text-align:center;font-size:10px;color:#555;margin-top:1px}

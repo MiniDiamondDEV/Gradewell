@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.22.1.1
+- Grade numbers are centered above "In-progress" in a fixed-width column, for bold (posted) and normal grades alike.
+
 ## 1.22.0.1
 - Split the app into files: `css/` (styles), `js/` (code), `index.html` (page shell).
 - `legacy.html` + `js/legacy.js`: an ES2015 build for older browsers; `index.html` sends them there automatically. Rebuild with `sh build-legacy.sh`.
