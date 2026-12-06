@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.0.2
+- Typing a draft grade now updates that student's row right away (points, possible, %, grade, category %, trend) in yellow italics as a preview; reverting puts the saved values back.
+
 ## 1.23.0.1
 - Grade book roadblocks: invalid scores (negative, symbols, two numbers, unknown letters) are refused with "Sorry, can't do that" and a red ! on the cell. Warnings (above total points, no total points, number + letters) save but show an amber !. Draft cells have a yellow edge.
 - Dropping students: removing a student now asks for an optional reason and makes them a former student. Their grade book row is greyed and locked, blank cells are hatched, every cell has a small corner triangle, and the name shows DROPPED: date. Former students are listed on the Roster with Re-enroll / Remove completely, and are left out of attendance, messages, Fill Grades and class stats.
