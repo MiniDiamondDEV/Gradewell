@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.22.10.1
+- White-G favicon (favicon.svg) on every page.
+- Pop-ups redesigned with small square-ish corners; new disclaimer pop-up.
+- First-time tours for teachers and students, highlighting each menu item; reopen from the account menu.
+- Text selection and icon dragging turned off on most of the app (inputs, descriptions and tables still selectable).
+- Login page: animated classroom, "simulation engine for everyone" text, links to Help, What's New, Terms, Privacy and minidiamonddev.github.io, and © 2026 MiniDiamond.
+- New Terms of Service and Privacy Policy pages with update logs.
+- Classes page shows each class as a box, row by row, with stats and icon buttons; Teaching Center buttons in a 3 × 2 grid.
+- SIS Sync: download the Chrome extension as extension.zip, with step-by-step setup and customizing instructions.
+
 ## 1.22.4.1
 - Footer bar removed (Help and What's New stay in the sidebar and account menu).
 - Flat, square blue scrollbars.
