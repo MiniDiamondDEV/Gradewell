@@ -103,3 +103,13 @@ td.c0.dblank{background:repeating-linear-gradient(135deg,#ececec 0 6px,#e2e2e2 6
 td.c0.cwarn.dft{box-shadow:inset 4px 0 0 #f9a825!important}
 /* 1.23.0.3: grade cells always in capital letters */
 td.c0 input,td.c0 .gfl i,#fg_n{text-transform:uppercase}
+/* 1.23.1.1: animated detailed sidebar icons, no class picker, student-view drawer */
+nav .ncs{display:none!important}body.s nav a svg{display:inline-block!important}
+nav a svg{width:32px!important;height:32px!important;padding:6px;box-sizing:border-box;border-radius:8px;background:#ffffff10;fill:#c9d3e3;flex:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s,fill .2s}
+nav a:hover svg{transform:translateX(2px) scale(1.1);background:#1d5fd6;fill:#fff}nav a.on svg{background:linear-gradient(135deg,#3b82f6,#163fa3);fill:#fff;box-shadow:0 4px 12px #1d5fd666;animation:nvpop .45s ease}
+@keyframes nvpop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:none}}
+nav a[onclick*="pg='set'"]:hover svg{transform:rotate(90deg) scale(1.08)}nav a[onclick*="pg='sis'"]:hover svg{transform:rotate(-180deg)}nav a[onclick*="pg='tmg'"]:hover svg,nav a[onclick*="pg='msg'"]:hover svg{animation:nvwig .5s}
+@keyframes nvwig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@media (prefers-reduced-motion:reduce){nav a svg{transition:none;animation:none!important}}
+.aic svg{fill:#3f74d6}
+.dr.sv{width:min(760px,100%);padding:0;background:#f5f6f7}.svh{display:flex;gap:12px;align-items:center;padding:16px;background:#fff;border-bottom:1px solid #e3e3e3;position:sticky;top:0;z-index:2}.svh h3{margin:0;font-size:18px;font-weight:400}
+.svg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px}.svg div{background:#fff;border:1px solid #dcdcdc;border-radius:6px;padding:10px 14px;text-align:center}.svg span{display:block;font-size:12px;color:#5f6368}.svg b{display:block;font-size:26px;font-weight:400}.svg small{font-size:10px;color:#777}

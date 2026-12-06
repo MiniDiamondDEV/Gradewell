@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.1.1
+- Sidebar: the "Current class" picker is gone (switch classes in the Grade Book, Classes page or class cards). Every menu item has a detailed icon in a tile that animates on hover (gear turns, sync spins, mail wiggles) and pops when selected. Students get icons too.
+- Assignments use a clipboard "assignment form" icon everywhere.
+- Clicking a student's name in the Grade Book opens a side panel that matches the student's own Grades view (periods, categories, flags, comments), with current grade, absences and tardies, and an "Open full student view" button.
+- Student Grades always list every grading period (4 1/2, 9, 13 1/2 and 18 week, and Final Avg). Periods hidden in Class Settings ("Show to student" off) appear with no grade.
+
 ## 1.23.0.3
 - Grade cells always show and save letters in capitals (`35lt` becomes `35LT`, `ch` becomes `CH`).
 

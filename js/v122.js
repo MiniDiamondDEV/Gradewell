@@ -279,3 +279,18 @@ try{rowU(cp,sid,calc(cp,sid))}catch(e){}['p','l','t','u'].concat(c.cats.map(k=>'
 const _ss12302=setSc;setSc=function(aid,sid){const r=_ss12302.apply(this,arguments);if(pg=='gb')projRow(C(),sid);return r};
 /* 1.23.0.3: store scores in capitals (35lt -> 35LT) */
 const _wv12303=wv;wv=function(c,sid,aid,v){return _wv12303.call(this,c,sid,aid,String(v==null?'':v).toUpperCase())};
+
+/* ===== 1.23.1.1: detailed animated sidebar icons, assignment-form icon, no class picker in the sidebar, student-view drawer ===== */
+Object.assign(IP,{list:'M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z',
+dash:'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',table:'M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z',
+howreg:'M9 17l3-2.94c-.39-.04-.68-.06-1-.06-2.67 0-8 1.34-8 4v2h9l-3-3zm2-5c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm4.47 8.5L12 17l1.4-1.41 2.07 2.08 5.13-5.17 1.4 1.41-6.53 6.59z',
+assess:'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z',
+gear:'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z'});
+Object.assign(NI,{cc:'dash',cls:'school',gb:'table',asg:'list',att:'howreg',ro:'group',rep:'assess',tmg:'mail',sis:'sync',set:'gear',td:'home',cal:'cal',as:'list',gr:'assess',gu:'trend',at:'howreg',sch:'clock',doc:'doc',msg:'mail',more:'apps',cl:'school'});
+openS=function(sid){const c=C(),s=D.st.find(x=>x.id==sid);if(!c||!s)return;const g=calc(c,sid).pct,at=aCount(c,sid),dp=isDrop(c,sid);
+dr(`<div class="svh"><div class="av2" style="width:48px;height:48px;font-size:17px">${esc(ini(s.name))}</div><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mt">Student view · ${esc(c.per)} – ${esc(c.name)}${dp?' · <span class="dtag">DROPPED</span>':''}</div></div><button class="xb" onclick="closeDr()" aria-label="Close">✕</button></div>
+<div class="svg"><div><span>Current grade</span><b>${g==null?'—':gNum(g)}</b><small>In-progress</small></div><div><span>Absences</span><b>${at[0]}</b></div><div><span>Tardies</span><b>${at[1]}</b></div></div>
+<div class="bar" style="margin:0 16px 12px"><button class="btn" onclick="closeDr();viewAs('${sid}');cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">Open full student view</button><button class="btn s" onclick="closeDr();pg='ro';R()">Roster</button></div>
+<div class="box gdet" style="margin:0 16px 16px"><div class="tbar pad"><span>Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur]||'')})</small></span></div>${stBody(c,sid,'openT')}</div>`);$('#dr').classList.add('sv')};
+const _dr12311=dr;dr=function(h){$('#dr').classList.remove('sv');_dr12311(h)};
+const _cd12311=closeDr;closeDr=function(){_cd12311();$('#dr').classList.remove('sv')};
