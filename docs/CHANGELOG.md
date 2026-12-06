@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.22.20.2
+- Assignment page: Multiplier sits beside Total Points; Average Score on the next row; Teacher Comments and flags shown above the grading period.
+- Course pages have Classroom / Curriculum / Grades tabs; the assignment page shows "Curriculum › name".
+- Grades tab shows each grading period as its own box under "Term S1".
+- Every page now has a long encoded address (like `#/campus/nav-wrapper/student/classroom/grades?selectedTermID=…&k=…`). Back/forward buttons and reloading return to the same page. The `k` value is scrambled so it is not readable, but it is not secure encryption and holds only page names and IDs, never grades or passwords.
+- Fixed: the teacher assignment page's Student Scores list could disappear.
+
 ## 1.22.20.1
 - Assignment page in the campus format: Start/End with times, Section Settings (Class, Start Date, End Date), flags above the grading period, Score and Total Points, then Average Score with Multiplier beside it. Percent removed.
 

@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.22.20.1";
+const GW_VER = "1.22.20.2";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -5378,6 +5378,179 @@ PG.tad = function() {
   }).join("");
   return `<div class="ich">${bk("tadBack()")}<h2>${esc(c.per)} – ${esc(c.name)}</h2></div><div class="bc2"><a class="lk" onclick="tadBack()">${bl}</a> › ${esc(a.name)}</div>${adCard(c, a, g, btns)}<div class="adc" style="margin-top:16px;padding:0"><div class="ads" style="margin:0;border:0"><div class="h">Student Scores <span class="mt">· ${sc}/${ss.length} scored</span></div>${rows || '<div class="ne">No students in this class.</div>'}</div></div>`;
 };
+let CTB = "gr";
+const crsGo = (c, t) => `CTB='${t}';cid='${c.id}';sel=1;pg='gr';R()`;
+function crsHdr(c, act, back) {
+  return `<div class="ich">${bk(back)}<h2>${esc(c.name)}</h2></div><div class="ctabs">${[["cls", "Classroom"], ["cur", "Curriculum"], ["gr", "Grades"]].map((t) => `<button class="${act == t[0] ? "on" : ""}" onclick="${crsGo(c, t[0])}">${t[1]}</button>`).join("")}</div>`;
+}
+adCard = function(c, a, grading, extra, pre, cls) {
+  const links = (a.res || "").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x)), pl = (per().find((p) => p[0] == (D.mode == "p4" ? topK(c) : tm(a, a.term))) || [0, "Progress"])[1];
+  return `<div class="adc"><div class="adh">${aic()}<div style="flex:1"><div class="adt">${esc(a.name)}</div><div class="sub">Start: ${ADT(a.start)} &nbsp; End: ${ADT(a.due, 1)}</div></div>${extra || ""}</div>
+<div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls || `<span>${esc(c.name)}</span>`}</div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due, 1)}</span></div></div>
+<div class="ads"><div class="h">Grading</div>${nc(c, a) ? '<div class="nb4">This assignment is not included in the grade calculation</div>' : ""}${pre || ""}<div class="h2">${esc(pl)}</div>${grading}</div>
+${a.desc || a.cm ? `<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc || "")}${a.desc && a.cm ? "\n\n" : ""}${esc(a.cm || "")}</div></div>` : ""}${links.length ? `<div class="ads"><div class="h">Resources</div><div class="pw">${links.map((l) => `<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("\n")}</div></div>` : ""}</div>`;
+};
+const kv2 = (l, v, k) => `<div class="${k || ""}"><span>${l}</span><b>${v}</b></div>`;
+PG.asd = function() {
+  const c = AD && clsOf(AD.cid), a = c && c.as.find((x) => x.id == AD.aid);
+  if (!a || !mine().includes(c)) {
+    AD = null;
+    pg = "td";
+    return PG.td();
+  }
+  const sid = U.id, v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a), m = +am(a);
+  const pre = (q.f.length ? `<div class="gfr2">${flagsH(v)}</div>` : "") + (cm ? `<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>` : "");
+  const g = `<div class="gg2">${kv2("Score:", String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet")}${kv2("Total Points:", ptsTxt(a))}${m !== 1 ? kv2("Multiplier:", m) : ""}${avg != null ? kv2("Average Score:", avg, "r2") : ""}</div>`;
+  return crsHdr(c, "cur", "adBack()") + `<div class="bc2"><a class="lk" onclick="${crsGo(c, "cur")}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${adCard(c, a, g, "", pre, `<a class="lk" onclick="${crsGo(c, "cls")}">${esc(c.name)}</a>`)}`;
+};
+const _gr12202 = PG.gr;
+PG.gr = function() {
+  const sid = U.id, c = C();
+  if (!(sel && c && mine().includes(c))) return _gr12202();
+  const back = "sel=null;CTB='gr';R()", term = `<span>Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></span>`;
+  let body;
+  if (CTB == "cur") {
+    const list = c.as.filter((a) => a.portal !== false && !a.draft).sort((x, y) => (y.due || "").localeCompare(x.due || ""));
+    body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad">${term}</div>${list.map((a) => {
+      const v = (c.sc[sid] || {})[a.id] || "", mu = +am(a);
+      return `<div class="grow" onclick="goA('${c.id}','${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${mu !== 1 && mu !== 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0">${esc(kof(c, a).name)}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
+    }).join("") || '<div class="ne">No assignments yet.</div>'}</div>`;
+  } else if (CTB == "cls") {
+    const ann = MSGS().filter((x) => x.cid == c.id && (x.to == "all" || (x.to || []).includes(sid))).sort((x, y) => y.t - x.t);
+    body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", D.cur + " (" + (PD[D.cur] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
+<div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdS(n.t)} · ${esc(n.from || "")}</div><div class="pw" style="padding:6px 0 0">${esc(n.body || "")}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
+  } else body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb gdet"><div class="tbar pad">${term}</div>${stBody(c, sid, "openMd")}</div>`;
+  return crsHdr(c, CTB, back) + body;
+};
+const _tad12202 = PG.tad;
+PG.tad = function() {
+  const c = TAD && clsOf(TAD.cid), a = c && c.as.find((x) => x.id == TAD.aid);
+  if (!a) return _tad12202();
+  const ss = stu(c), vs = ss.map((s) => dv(c, s.id, a.id)), sc = vs.filter((v) => String(v).trim()).length, mi = vs.map(P).filter((q) => q.f.includes("M")).length, avg = clsAvg(c, a), m = +am(a);
+  const g = `<div class="gg2">${kv2("Scored:", sc + "/" + ss.length)}${kv2("Total Points:", ptsTxt(a))}${m !== 1 ? kv2("Multiplier:", m) : ""}${kv2("Average Score:", avg == null ? "Not scored yet" : avg, "r2")}${kv2("Missing:", mi)}${a.draft ? kv2("Status:", "Draft") : ""}${a.portal === false ? kv2("Portal:", "Hidden") : ""}</div>`;
+  const h = _tad12202(), i = h.indexOf('<div class="gg2">');
+  if (i < 0) return h;
+  let j = i, d = 0;
+  const re = /<\/?div\b/g;
+  re.lastIndex = i;
+  let mt;
+  while (mt = re.exec(h)) {
+    d += mt[0] == "<div" ? 1 : -1;
+    if (!d) {
+      j = h.indexOf(">", mt.index) + 1;
+      break;
+    }
+  }
+  return h.slice(0, i) + g + h.slice(j);
+};
+const RK = "gw-route-1.22", rnum = (x) => {
+  let h = 2166136261;
+  for (const ch of String(x || "")) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return String(1e5 + (h >>> 0) % 9e5);
+};
+const b64u = (s) => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), ub64 = (s) => atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+function rEnc(o) {
+  const j = unescape(encodeURIComponent(JSON.stringify(o)));
+  let x = "";
+  for (let i = 0; i < j.length; i++) x += String.fromCharCode(j.charCodeAt(i) ^ RK.charCodeAt(i % RK.length) ^ i * 31 & 255);
+  return b64u(String.fromCharCode(...Array.from({ length: 6 }, () => Math.random() * 256 | 0)) + x);
+}
+function rDec(t) {
+  try {
+    const r = ub64(t).slice(6);
+    let j = "";
+    for (let i = 0; i < r.length; i++) j += String.fromCharCode(r.charCodeAt(i) ^ RK.charCodeAt(i % RK.length) ^ i * 31 & 255);
+    return JSON.parse(decodeURIComponent(escape(j)));
+  } catch (e) {
+    return null;
+  }
+}
+const RPATH = {
+  td: "student/home",
+  cal: "student/calendar",
+  as: "student/assignment-list",
+  gr: "student/grades",
+  gu: "student/gradebook-updates",
+  at: "student/attendance",
+  sch: "student/schedule",
+  doc: "student/documents",
+  msg: "student/message-center",
+  more: "student/more",
+  cl: "student/classes",
+  asd: "student/classroom/curriculum/resource",
+  cc: "instruction/teaching-center",
+  cls: "instruction/classes",
+  gb: "instruction/grade-book",
+  asg: "instruction/assignments",
+  att: "instruction/attendance",
+  ro: "instruction/roster",
+  rep: "instruction/progress-reports",
+  tmg: "instruction/messages",
+  sis: "instruction/sis-sync",
+  set: "instruction/class-settings",
+  tad: "instruction/curriculum/resource"
+};
+let RLAST = "", RPEND = null, RSKIP = false;
+function rState() {
+  return { r: U.role, p: pg, s: sel ? 1 : 0, c: cid || null, ct: CTB, a: pg == "asd" && AD ? [AD.cid, AD.aid, AD.back] : pg == "tad" && TAD ? [TAD.cid, TAD.aid, TAD.back] : null, v: PREV ? 1 : 0 };
+}
+function rUrl(o) {
+  let path = RPATH[o.p] || (o.r == "t" ? "instruction/" : "student/") + o.p;
+  if (o.p == "gr" && o.s) path = "student/classroom/" + ({ cls: "home", cur: "curriculum", gr: "grades" }[o.ct] || "grades");
+  const a = o.a;
+  if (a) path += "/" + rnum(a[1]) + "/view";
+  return `#/campus/nav-wrapper/${path}?selectedTermID=${rnum(D.cur)}&selectedTaskID=${rnum(T)}${o.c ? "&classroomSectionID=" + rnum(o.c) : ""}&appName=gradewell&k=${rEnc(o)}`;
+}
+function rApply(o) {
+  if (!o || !U || o.r != U.role || !PG[o.p]) return false;
+  pg = o.p;
+  sel = o.s ? 1 : null;
+  if (o.c && D.classes.some((c) => c.id == o.c)) cid = o.c;
+  CTB = o.ct || "gr";
+  if (o.a && o.p == "asd") AD = { cid: o.a[0], aid: o.a[1], back: o.a[2] || "gr", bs: 1 };
+  if (o.a && o.p == "tad") TAD = { cid: o.a[0], aid: o.a[1], back: o.a[2] || "asg" };
+  return true;
+}
+const rFromHash = () => {
+  const m = location.hash.match(/[?&]k=([A-Za-z0-9_-]+)/);
+  return m ? rDec(m[1]) : null;
+};
+RPEND = rFromHash();
+const _R12202r = R;
+R = function() {
+  if (U && RPEND) {
+    const o = RPEND;
+    RPEND = null;
+    rApply(o);
+  }
+  _R12202r();
+  if (!U || RSKIP) return;
+  const st = rState(), key = JSON.stringify(st);
+  if (key === RLAST) return;
+  const prevPg = RLAST && JSON.parse(RLAST);
+  RLAST = key;
+  const url = rUrl(st);
+  try {
+    if (prevPg && (prevPg.p !== st.p || prevPg.s !== st.s || prevPg.ct !== st.ct || JSON.stringify(prevPg.a) !== JSON.stringify(st.a))) history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
+  } catch (e) {
+  }
+};
+addEventListener("popstate", () => {
+  const o = rFromHash();
+  if (o && rApply(o)) {
+    RLAST = JSON.stringify(rState());
+    RSKIP = true;
+    try {
+      md();
+      closeDr();
+      hddHide();
+    } catch (e) {
+    }
+    R();
+    RSKIP = false;
+  }
+});
 load();
 R();
 let _ok = 0;
