@@ -1090,7 +1090,7 @@ function stBody(c, sid, click) {
   const ps = per().filter((p) => (c.pv || {})[p[0]] !== false);
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "";
-    return `<div class="ar" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<span style="flex:1"><b>${esc(a.name)}</b>${am(a) != 1 ? `<br><small class="n">Multiplier: ${am(a)}</small>` : ""}${nc(c, a) ? '<br><small class="n">(not included in the grade calculation)</small>' : ""}${cm ? `<br><small class="n">💬 ${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small>` : ""}</span><span class="d">Due: ${fd(a.due)}</span><span class="sc2">${chips(v)} ${q.n != null ? q.n + "/" + a.pts : ""}</span><span style="font-size:18px">›</span></div>`;
+    return `<div class="ar" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<span style="flex:1"><b>${esc(a.name)}</b>${am(a) != 1 ? `<br><small class="n">Multiplier: ${am(a)}</small>` : ""}${nc(c, a) ? '<br><small class="n">(not included in the grade calculation)</small>' : ""}${cm ? `<br><small class="n">${CMI}${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small>` : ""}</span><span class="d">Due: ${fd(a.due)}</span><span class="sc2">${chips(v)} ${q.n != null ? q.n + "/" + a.pts : ""}</span><span style="font-size:18px">›</span></div>`;
   };
   const boxes = `<div class="pbx">${ps.map((p) => `<div class="pb"><small>${p[0]} · ${p[1]}</small><b>${RG(calc(c, sid, p[0]).pct)}</b></div>`).join("")}<div class="pb"><small>Final Avg</small><b>${RG(calc(c, sid, T).pct)}</b></div></div>`;
   const panels = ps.map((p) => {
@@ -1259,7 +1259,7 @@ function stBody(c, sid, click) {
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
     const notes2 = (mu != 1 && mu != 0 ? `<small class="n">Multiplier: ${mu}</small>` : "") + (nc(c, a) ? '<small class="n">(not included in the grade calculation)</small>' : "");
-    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">💬 ${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
+    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">${CMI}${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
   };
   return ps.map((p) => {
     const g = calc(c, sid, p[0]);
@@ -2229,7 +2229,7 @@ function stBody(c, sid, click) {
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
     const notes2 = (mu != 1 && mu != 0 ? `<small class="n">Multiplier: ${mu}</small>` : "") + (nc(c, a) ? '<small class="n">(not included in the grade calculation)</small>' : "");
-    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">💬 ${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
+    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">${CMI}${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
   };
   const postV = (code) => {
     const v = ((c.post || {})[code] || {})[sid];
@@ -2259,7 +2259,7 @@ function stBody(c, sid, click) {
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
     const notes2 = (mu != 1 && mu != 0 ? `<small class="n">Multiplier: ${mu}</small>` : "") + (nc(c, a) ? '<small class="n">(not included in the grade calculation)</small>' : "");
-    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">💬 ${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
+    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">${CMI}${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
   };
   const postV = (code) => {
     const v = ((c.post || {})[code] || {})[sid];
@@ -2310,7 +2310,7 @@ function stBody(c, sid, click) {
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
     const notes2 = (mu != 1 && mu != 0 ? `<small class="n">Multiplier: ${mu}</small>` : "") + (nc(c, a) ? '<small class="n">(not included in the grade calculation)</small>' : "");
-    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">💬 ${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
+    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">${CMI}${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
   };
   const postV = (code) => {
     const v = ((c.post || {})[code] || {})[sid];
@@ -2345,7 +2345,7 @@ function stBody(c, sid, click) {
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
     const notes2 = (mu != 1 && mu != 0 ? `<small class="n">Multiplier: ${mu}</small>` : "") + (nc(c, a) ? '<small class="n">(not included in the grade calculation)</small>' : "");
-    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">💬 ${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
+    return `<div class="arw" onclick="${click}('${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b>${notes2 ? `<div class="arm">${notes2}</div>` : ""}${cm ? `<div class="arm"><small class="cmp">${CMI}${esc(cm.length > 60 ? cm.slice(0, 60) + "…" : cm)}</small></div>` : ""}</div><span class="ard">Due: ${fd(a.due)}</span><span class="arf">${flagsH(v)}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
   };
   const postV = (code) => {
     const v = ((c.post || {})[code] || {})[sid];
@@ -3104,7 +3104,7 @@ function classCard(c, full) {
 }
 const srw = (r) => {
   const { c, a, v, q } = r, cm = ((c.cm2 || {})[U.id] || {})[a.id] || "";
-  return `<div class="srw" onclick="openMdC('${c.id}','${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b><div><small class="n">${esc(c.name)} · ${esc(kof(c, a).name)}${nc(c, a) ? " · not counted" : ""}</small>${cm ? `<br><small class="n">💬 ${esc(cm.slice(0, 70))}</small>` : ""}</div></div><span class="ard">Due ${fd(a.due)}</span><span class="arf">${flagsH(v)}${r.st == "overdue" ? '<span class="ch L">Not scored yet</span>' : ""}${r.st == "upcoming" ? '<span class="ch I">Upcoming</span>' : ""}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
+  return `<div class="srw" onclick="openMdC('${c.id}','${a.id}')">${ic("doc", 18, "#3d7ccf")}<div><b>${esc(a.name)}</b><div><small class="n">${esc(c.name)} · ${esc(kof(c, a).name)}${nc(c, a) ? " · not counted" : ""}</small>${cm ? `<br><small class="n">${CMI}${esc(cm.slice(0, 70))}</small>` : ""}</div></div><span class="ard">Due ${fd(a.due)}</span><span class="arf">${flagsH(v)}${r.st == "overdue" ? '<span class="ch L">Not scored yet</span>' : ""}${r.st == "upcoming" ? '<span class="ch I">Upcoming</span>' : ""}</span><span class="ars">${q.z ? "0/" + a.pts : q.n != null ? q.n + "/" + a.pts : ""}</span><span class="arc">›</span></div>`;
 };
 const FFS = { all: () => 1, attn: (r) => r.st == "missing" || r.st == "overdue", upcoming: (r) => r.st == "upcoming", graded: (r) => r.st == "graded" || r.st == "late" };
 const dAsc = (x, y) => (x.a.due || "").localeCompare(y.a.due || ""), dDesc = (x, y) => dAsc(y, x);
@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.22.2.1";
+const GW_VER = "1.22.3.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4053,7 +4053,7 @@ stBody = function(c, sid, click) {
   const hd = (t, k, v, ip) => `<span class="pnt">${esc(t)} <small>(${esc(k)})</small></span><span class="pnv">${v == null ? '<span class="mt">—</span>' : `${gNum(v)}% <span class="mt">${L(v, c)}</span>`}${ip && v != null ? "<small>In-progress</small>" : ""}</span>${info}`;
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
-    return `<div class="arow" onclick="${click}('${a.id}')"><div class="f1"><a class="lk">${esc(a.name)}</a><div class="mt">Due ${fd(a.due)}${mu != 1 && mu != 0 ? " · Multiplier: " + mu : ""}${nc(c, a) ? " · Not included in grade" : ""}</div>${cm ? `<div class="mt cmt">💬 ${esc(cm.length > 90 ? cm.slice(0, 90) + "…" : cm)}</div>` : ""}</div><div class="afl">${flagsH(v)}</div><div class="asc">${scoreH(a, q)}</div></div>`;
+    return `<div class="arow" onclick="${click}('${a.id}')"><div class="f1"><a class="lk">${esc(a.name)}</a><div class="mt">Due ${fd(a.due)}${mu != 1 && mu != 0 ? " · Multiplier: " + mu : ""}${nc(c, a) ? " · Not included in grade" : ""}</div>${cm ? `<div class="mt cmt">${CMI}${esc(cm.length > 90 ? cm.slice(0, 90) + "…" : cm)}</div>` : ""}</div><div class="afl">${flagsH(v)}</div><div class="asc">${scoreH(a, q)}</div></div>`;
   };
   const h = ps.map((p) => {
     if (p[0] != top) {
@@ -4089,7 +4089,7 @@ PG.gr = function() {
   const c = C(), tl = `<span class="mt">Term ${esc(D.cur)} (${esc(PD[D.cur] || "")})</span>`;
   if (sel && c && cls.includes(c)) {
     const g = calc(c, sid, D.cur).pct;
-    return `<div class="bc"><a class="lk" onclick="sel=null;R()">Grades</a> › ${esc(c.name)}</div><div class="crsh"><div><h2>${esc(c.name)}</h2><div class="mt">${esc(c.per)} · ${esc(tchr())}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</div></div><div class="crsg"><span class="mt">Current Grade</span><b>${g == null ? "—" : gNum(g) + "%"}</b> ${g == null ? "" : L(g, c)}</div></div><div class="tbar">${tl}<span class="sp"></span><button class="btn s sm" onclick="calcOpen()">Grade Calculator</button></div><div class="box">${stBody(c, sid, "openMd")}</div>`;
+    return `<div class="bc"><a class="lk" onclick="sel=null;R()">Grades</a> › ${esc(c.name)}</div><div class="crsh"><div><h2>${esc(c.name)}</h2><div class="mt">${esc(c.per)} · ${esc(tchr())}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</div></div><div class="crsg"><span class="mt">Current Grade</span><b>${g == null ? "—" : gNum(g) + "%"}</b> ${g == null ? "" : L(g, c)}</div></div><div class="tbar">${tl}<span class="sp"></span></div><div class="box">${stBody(c, sid, "openMd")}</div>`;
   }
   return `<h2>Grades</h2><div class="tbar">${tl}</div>${cls.map((k) => gcard(k, sid)).join("")}`;
 };
@@ -4141,7 +4141,7 @@ function docPrint() {
 }
 PG.more = function() {
   const s = D.st.find((x) => x.id == U.id) || {}, t = (i, l, a) => `<div class="mtile" onclick="${a}">${ic(i, 28, "#1565c0")}<span>${l}</span></div>`;
-  return `<h2>More</h2><div class="mgrid">${t("school", "Classes", "pg='cl';R()")}${t("tune", "Grade Calculator", "calcOpen()")}${t("clock", "Schedule", "pg='sch';R()")}${t("doc", "Documents", "pg='doc';R()")}${t("mail", "Message Center", "pg='msg';R()")}${t("out", PREV ? "Exit Preview" : "Log Out", PREV ? "exitPrev()" : "out()")}</div><div class="box"><div class="bh">Account</div><div class="kvr"><span>Name</span><span>${esc(s.name || "")}</span></div><div class="kvr"><span>Username</span><span>${esc(s.user || "")}</span></div><div class="kvr"><span>Version</span><span>Gradewell ${GW_VER}</span></div></div>`;
+  return `<h2>More</h2><div class="mgrid">${t("school", "Classes", "pg='cl';R()")}${t("clock", "Schedule", "pg='sch';R()")}${t("doc", "Documents", "pg='doc';R()")}${t("mail", "Message Center", "pg='msg';R()")}${t("out", PREV ? "Exit Preview" : "Log Out", PREV ? "exitPrev()" : "out()")}</div><div class="box"><div class="bh">Account</div><div class="kvr"><span>Name</span><span>${esc(s.name || "")}</span></div><div class="kvr"><span>Username</span><span>${esc(s.user || "")}</span></div><div class="kvr"><span>Version</span><span>Gradewell ${GW_VER}</span></div></div>`;
 };
 PG.msg = function() {
   const sid = U.id, r = RDS(sid), cls = mine();
@@ -4401,7 +4401,7 @@ ${a.desc || a.cm ? `<div class="ads"><div class="h">Description</div><div class=
 let TDT = "mi", TDU = "sc";
 function scoreUps(sid, since) {
   const cls = mine(), seen = /* @__PURE__ */ new Set(), o = [];
-  UPD().filter((u) => u.sid == sid && u.kind != "post" && (!since || u.t >= since)).sort((x, y) => y.t - x.t).forEach((u) => {
+  UPD().filter((u) => u.sid == sid && u.kind != "post" && u.kind != "grd" && u.kind != "asgu" && (!since || u.t >= since)).sort((x, y) => y.t - x.t).forEach((u) => {
     if (seen.has(u.aid)) return;
     const c = clsOf(u.cid);
     if (!c || !cls.includes(c)) return;
@@ -4421,7 +4421,7 @@ const tabs = (cur, o, set) => `<div class="utab">${o.map((x) => `<button class="
 PG.td = function() {
   const sid = U.id, s = D.st.find((x) => x.id == sid) || {}, all = sAsg(sid), tmr = dAdd(today, 1), cls = mine(), r = RDS(sid), two = Date.now() - 14 * 864e5, nt = notifFor(sid).filter((n) => !r["x:" + n.id]);
   const TT = { mi: ["Missing", all.filter((x) => x.st == "missing")], dt: ["Due Today", all.filter((x) => x.a.due == today && x.st != "exempt")], dm: ["Due Tomorrow", all.filter((x) => x.a.due == tmr && x.st != "exempt")] };
-  const su = scoreUps(sid, two), gp = UPD().filter((u) => u.sid == sid && u.kind == "post" && u.t >= two && clsOf(u.cid) && cls.includes(clsOf(u.cid))).sort((x, y) => y.t - x.t), at = [];
+  const su = scoreUps(sid, two), gp = UPD().filter((u) => u.sid == sid && (u.kind == "post" || u.kind == "grd") && u.t >= two && clsOf(u.cid) && cls.includes(clsOf(u.cid))).sort((x, y) => y.t - x.t), at = [];
   Object.keys(D.att).forEach((k) => {
     const [ci, d] = k.split("|"), v = D.att[k][sid], c = clsOf(ci);
     if (c && cls.includes(c) && v && v.s && v.s != "P" && dayMs(d) >= two) at.push({ c, d, s: v.s });
@@ -4473,7 +4473,7 @@ function gcard2(c, sid) {
 }
 PG.gr = function() {
   const sid = U.id, cls = mine(), c = C();
-  if (sel && c && cls.includes(c)) return `<div class="ich">${bk("sel=null;R()")}<h2>${esc(c.name)}</h2><span class="sp"></span><button class="btn s sm" onclick="calcOpen()">Grade Calculator</button></div><div class="box icb">${stBody(c, sid, "openMd")}</div>`;
+  if (sel && c && cls.includes(c)) return `<div class="ich">${bk("sel=null;R()")}<h2>${esc(c.name)}</h2><span class="sp"></span></div><div class="box icb">${stBody(c, sid, "openMd")}</div>`;
   return `<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(D.cur)}</button></div><span class="sp"></span><a class="lk" onclick="GRS=!GRS;R()">Settings ${GRS ? "&#9652;" : "&#9662;"}</a></div><div class="pad2">Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></div>
 ${GRS ? `<div class="gset"><b>Grades Settings</b><label><input type="checkbox" ${GRH ? "checked" : ""} onchange="GRH=this.checked;R()"> Hide rows without grades or assignments</label><div class="bar"><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=true);R()">Expand All</button><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=false);R()">Collapse All</button></div></div>` : ""}
 ${cls.map((k) => gcard2(k, sid)).join("") || '<div class="ne">You are not enrolled in any classes yet.</div>'}</div>`;
@@ -4486,7 +4486,7 @@ stBody = function(c, sid, click) {
   const info = `<button class="ib2" title="Grading information" onclick="event.preventDefault();event.stopPropagation();giOpen('${c.id}','${sid}')">i</button>`, hd = (t, v, po) => `<span class="pnt">(${esc(D.cur)}) ${esc(t)}</span><span class="pnv">${gv(v, po)}</span>${info}`;
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
-    return `<div class="grow" onclick="${click}('${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${nc(c, a) ? '<div class="sub">(not included in the grade calculation)</div>' : ""}${mu != 1 && mu != 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0" title="${esc(cm)}">${cm ? "💬 " + esc(cm) : ""}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
+    return `<div class="grow" onclick="${click}('${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${nc(c, a) ? '<div class="sub">(not included in the grade calculation)</div>' : ""}${mu != 1 && mu != 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0" title="${esc(cm)}">${cm ? CMI + esc(cm) : ""}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
   };
   const h = ps.map((p) => {
     const pv = ((c.post || {})[p[0]] || {})[sid];
@@ -4508,7 +4508,7 @@ stBody = function(c, sid, click) {
   return h + `<div class="pnl"><div class="pnh">${hd("Final Avg", fa, !!D.closed[T] && fa != null)}</div></div>`;
 };
 PG.gu = function() {
-  const sid = U.id, su = scoreUps(sid), gp = UPD().filter((u) => u.sid == sid && u.kind == "post" && clsOf(u.cid) && mine().includes(clsOf(u.cid))).sort((x, y) => y.t - x.t);
+  const sid = U.id, su = scoreUps(sid), gp = UPD().filter((u) => u.sid == sid && (u.kind == "post" || u.kind == "grd") && clsOf(u.cid) && mine().includes(clsOf(u.cid))).sort((x, y) => y.t - x.t);
   return `<h2>Grade Book Updates</h2><div class="box icb"><div class="bh">Recent Assignment Scores</div>${su.map((x) => irow({ t: esc(x.a.name), s: "Updated: " + whenT(x.u.t), c: esc(x.c.name), f: flagsH(x.v), v: esc(sOut(x.a, x.v)), on: `goA('${x.c.id}','${x.a.id}')` })).join("") || '<div class="ne">No assignment scores yet.</div>'}</div>
 ${gp.length ? `<div class="box icb"><div class="bh">Recent Grades</div>${gp.map((u) => {
     const c = clsOf(u.cid);
@@ -4831,7 +4831,7 @@ PG.sis = function() {
     }).join("")}</tbody></table></div></div>`;
   }
   return `<h2>SIS Sync</h2>${pv}<div class="tcg2"><div class="box"><div class="bh">${ic("sync", 20, "#1d5fd6")} Google Classroom extension</div><div class="pad2"><p>Status: ${ext ? '<span class="fch f-T">Connected</span>' : '<span class="fch f-X">Not detected</span>'}</p><p>Install the <b>Gradewell SIS Export</b> Chrome extension (the <code>extension</code> folder in the Gradewell project). In its popup, sign in with Google, pick a course and press <b>Send to Gradewell</b>. Scores, Turned In, Late and Missing come across as flags, and you review them here before anything is imported.</p></div></div>
-<div class="box"><div class="bh">Import a Google Classroom CSV</div><div class="pad2"><p>In Google Classroom open <b>Grades</b>, then Settings ⚙ → <b>Download these grades as CSV</b>, and choose the file. Imports go into the current class: ${esc(c.per)} – ${esc(c.name)}.</p><input type="file" accept=".csv,text/csv" onchange="sisFile(this)"></div></div>
+<div class="box"><div class="bh">Import a Google Classroom CSV</div><div class="pad2"><p>In Google Classroom open <b>Grades</b>, then Settings ${ic("tune", 14, "#555")} → <b>Download these grades as CSV</b>, and choose the file. Imports go into the current class: ${esc(c.per)} – ${esc(c.name)}.</p><input type="file" accept=".csv,text/csv" onchange="sisFile(this)"></div></div>
 <div class="box"><div class="bh">Export</div><div class="pad2"><p>Download this class's grade book for ${esc(T)} as a CSV file.</p><button class="btn s" onclick="sisExport()">Export CSV</button></div></div></div>`;
 };
 window.addEventListener("message", (e) => {
@@ -5001,7 +5001,7 @@ setInterval(() => {
       e.id = "gwidle";
       document.body.appendChild(e);
     }
-    e.innerHTML = `<div class="ebox"><div class="eic wa">⏱</div><h2>Are you still there?</h2><p>For your security you will be logged out in <b>${Math.ceil(left / 1e3)}</b> seconds.</p><div class="ebtn"><button class="btn" onclick="LAST=Date.now();idleHide()">Stay signed in</button><button class="btn s" onclick="idleOut()">Log out now</button></div></div>`;
+    e.innerHTML = `<div class="ebox"><div class="eic wa">${ic("clock", 28, "#1d5fd6")}</div><h2>Are you still there?</h2><p>For your security you will be logged out in <b>${Math.ceil(left / 1e3)}</b> seconds.</p><div class="ebtn"><button class="btn" onclick="LAST=Date.now();idleHide()">Stay signed in</button><button class="btn s" onclick="idleOut()">Log out now</button></div></div>`;
   }
 }, 1e3);
 const _um122 = umOpen;
@@ -5047,6 +5047,158 @@ bell = function() {
   document.querySelectorAll(".hdr .bd,nav .bd2").forEach((e) => e.remove());
   const b = d.querySelector(".mbtn");
   if (b) b.disabled = true;
+};
+NAV.t.push(["tad", "Assignment"]);
+const ptsTxt = (a) => +a.pts > 0 ? a.pts : "Not Set", mulRow = (a) => {
+  const m = +am(a);
+  return m !== 1 && m !== 0 ? `<div class="mlr"><span>Multiplier:</span> ${m}</div>` : "";
+};
+function adCard(c, a, grading, extra) {
+  const links = (a.res || "").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x)), pl = (per().find((p) => p[0] == (D.mode == "p4" ? topK(c) : tm(a, a.term))) || [0, "Progress"])[1];
+  return `<div class="adc"><div class="adh">${aic()}<div style="flex:1"><div class="adt">${esc(a.name)}</div><div class="sub">Start: ${fd(a.start)} &nbsp; End: ${fd(a.due)}</div></div>${extra || ""}</div>
+<div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span><span>${esc(c.name)}</span></div><div class="r"><span>Category:</span><span>${esc(kof(c, a).name)}</span></div><div class="r"><span>Start Date:</span><span>${fd(a.start)}</span></div><div class="r"><span>End Date:</span><span>${fd(a.due)}</span></div></div>
+<div class="ads"><div class="h">Grading</div>${nc(c, a) ? '<div class="nb4">This assignment is not included in the grade calculation</div>' : ""}<div class="h2">${esc(pl)}</div>${grading}${mulRow(a)}</div>
+${a.desc || a.cm ? `<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc || "")}${a.desc && a.cm ? "\n\n" : ""}${esc(a.cm || "")}</div></div>` : ""}${links.length ? `<div class="ads"><div class="h">Resources</div><div class="pw">${links.map((l) => `<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("\n")}</div></div>` : ""}</div>`;
+}
+const clsAvg = (c, a) => {
+  const n = stu(c).map((s) => P(dv(c, s.id, a.id))).filter((x) => !x.x && (x.z || x.n != null)).map((x) => x.z ? 0 : x.n);
+  return n.length ? +(n.reduce((x, y) => x + y, 0) / n.length).toFixed(1) : null;
+};
+PG.asd = function() {
+  const c = AD && clsOf(AD.cid), a = c && c.as.find((x) => x.id == AD.aid);
+  if (!a || !mine().includes(c)) {
+    AD = null;
+    pg = "td";
+    return PG.td();
+  }
+  const sid = U.id, v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), pc = pctOf(a, q), avg = clsAvg(c, a), bl = { gr: "Grades", as: "Assignments", cal: "Calendar", gu: "Grade Book Updates", td: "Home", msg: "Message Center" }[AD.back] || "Back";
+  const g = `<div class="gg"><div><span>Score:</span><b>${String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet"}</b></div><div><span>Total Points:</span><b>${ptsTxt(a)}</b></div>${pc != null && +a.pts > 0 ? `<div><span>Percent:</span><b>${fmtP(pc)}</b></div>` : ""}${avg != null ? `<div><span>Average Score:</span><b>${avg}</b></div>` : ""}</div>${q.f.length ? `<div class="gfr">${flagsH(v)}</div>` : ""}${cm ? `<div class="gcmt"><span>Comments:</span><div>${esc(cm)}</div></div>` : ""}`;
+  return `<div class="ich">${bk("adBack()")}<h2>${esc(c.name)}</h2></div><div class="bc2"><a class="lk" onclick="adBack()">${bl}</a> › ${esc(a.name)}</div>${adCard(c, a, g)}`;
+};
+let TAD = null;
+openT = function(aid) {
+  const c = C();
+  if (!c || !c.as.some((x) => x.id == aid)) return;
+  TAD = { cid: c.id, aid, back: pg == "tad" ? TAD && TAD.back || "asg" : pg };
+  pg = "tad";
+  closeDr();
+  R();
+  scrollTo(0, 0);
+};
+function tadBack() {
+  pg = TAD && TAD.back || "asg";
+  R();
+}
+function tadPrev() {
+  const c = clsOf(TAD.cid), s = stu(c)[0];
+  if (!s) return pop("Add a student first");
+  const a = TAD.aid;
+  viewAs(s.id);
+  goA(c.id, a);
+}
+PG.tad = function() {
+  const c = TAD && clsOf(TAD.cid), a = c && c.as.find((x) => x.id == TAD.aid);
+  if (!a) {
+    pg = "asg";
+    return PG.asg();
+  }
+  cid = c.id;
+  const ss = stu(c), vs = ss.map((s) => dv(c, s.id, a.id)), qs = vs.map(P), avg = clsAvg(c, a), sc = vs.filter((v) => String(v).trim()).length, mi = qs.filter((q) => q.f.includes("M")).length, bl = { asg: "Assignments", gb: "Grade Book", cc: "Teaching Center" }[TAD.back] || "Back";
+  const btns = `<div class="bar" style="margin:0"><button class="btn" onclick="openA('${a.id}')">Edit</button><button class="btn s" onclick="${ss.length ? `fgOpen('${ss[0].id}','${a.id}')` : "pop('Add a student first')"}">Score</button><button class="btn s" onclick="tadPrev()">View as student</button></div>`;
+  const g = `<div class="gg"><div><span>Average Score:</span><b>${avg == null ? "Not scored yet" : avg}</b></div><div><span>Total Points:</span><b>${ptsTxt(a)}</b></div><div><span>Scored:</span><b>${sc}/${ss.length}</b></div><div><span>Missing:</span><b>${mi}</b></div>${a.draft ? "<div><span>Status:</span><b>Draft</b></div>" : ""}${a.portal === false ? "<div><span>Portal:</span><b>Hidden</b></div>" : ""}</div>`;
+  const rows = ss.map((s, i) => {
+    const v = vs[i], q = qs[i], cm = ((c.cm2 || {})[s.id] || {})[a.id] || "", p = pctOf(a, q);
+    return `<div class="grow" onclick="fgOpen('${s.id}','${a.id}')"><span class="ic0"><span class="aic" style="font-size:11px;color:#3f74d6">${esc(ini(s.name))}</span></span><div class="nm0"><div class="nm">${esc(s.name)}</div></div><div class="du">${p != null && +a.pts > 0 ? fmtP(p) : ""}</div><div class="cm0" title="${esc(cm)}">${cm ? CMI + esc(cm) : ""}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${String(v).trim() ? esc(sOut(a, v)) || "—" : '<span class="mt">Not scored yet</span>'}</div><span class="cv">${chv()}</span></div>`;
+  }).join("");
+  return `<div class="ich">${bk("tadBack()")}<h2>${esc(c.per)} – ${esc(c.name)}</h2></div><div class="bc2"><a class="lk" onclick="tadBack()">${bl}</a> › ${esc(a.name)}</div>${adCard(c, a, g, btns)}<div class="adc" style="margin-top:16px;padding:0"><div class="ads" style="margin:0;border:0"><div class="h">Student Scores <span class="mt">· ${sc}/${ss.length} scored</span></div>${rows || '<div class="ne">No students in this class.</div>'}</div></div>`;
+};
+const _sa1223 = saveA;
+saveA = function() {
+  const c = C(), was = DR && c ? c.as.find((x) => x.id == DR) : null, old = was ? { name: was.name, due: was.due, pts: was.pts } : null, id = DR;
+  _sa1223();
+  if (!old || $("#dr").classList.contains("open")) return;
+  const a = c.as.find((x) => x.id == id);
+  if (!a) return;
+  const ch = [];
+  if (a.name !== old.name) ch.push("renamed to " + a.name);
+  if (a.due !== old.due) ch.push("due date changed to " + fd(a.due));
+  if (+a.pts !== +old.pts) ch.push("total points changed to " + ptsTxt(a));
+  if (ch.length) {
+    UPD().push({ id: uid(), t: Date.now(), cid: c.id, sid: "*", aid: a.id, kind: "asgu", label: ch.join(", ") });
+    trimUpd();
+    save();
+  }
+  if (pg == "tad") R();
+};
+const GPEND = {}, gpct = (c, sid) => {
+  let f = null;
+  try {
+    f = finalAvg(c, sid);
+  } catch (e) {
+  }
+  return [calc(c, sid, D.mode == "p4" ? "S1" : D.cur).pct, f];
+};
+const _lu1223 = logUpd;
+logUpd = function(c, sid, aid) {
+  _lu1223.apply(this, arguments);
+  const k = c.id + "|" + sid;
+  if (k in GPEND) return;
+  GPEND[k] = gpct(c, sid);
+  setTimeout(() => {
+    const o = GPEND[k];
+    delete GPEND[k];
+    const n = gpct(c, sid), lb = [(per().find((p) => p[0] == topK(c)) || [0, "Progress"])[1], "Final Avg"];
+    let add = 0;
+    n.forEach((v, i) => {
+      const r = (x) => x == null ? null : Math.round(x);
+      if (r(v) !== r(o[i]) && v != null) {
+        UPD().push({ id: uid(), t: Date.now() + i, cid: c.id, sid, kind: "grd", label: lb[i], v });
+        add++;
+      }
+    });
+    if (add) {
+      trimUpd();
+      try {
+        persistNow();
+      } catch (e) {
+        save();
+      }
+    }
+  }, 0);
+};
+const _nf1223 = notifFor;
+notifFor = function(sid) {
+  const st = D.st.find((x) => x.id == sid), fn = st ? st.name.split(" ")[0] : "You", o = _nf1223(sid), inC = (c) => c && c.stu.includes(sid);
+  o.forEach((n) => {
+    const c = n.cid && clsOf(n.cid), a = c && n.aid && c.as.find((x) => x.id == n.aid);
+    if (!c) return;
+    if (n.id.startsWith("m:") && a) n.txt = `${fn} has a missing assignment: ${a.name} in ${c.name}`;
+    else if (n.id.startsWith("a:")) {
+      const k = n.id.slice(2), v = (D.att[k] || {})[sid] || {}, d = k.split("|")[1];
+      n.txt = `${fn} was marked ${v.s == "A" ? "absent" : v.s == "T" ? "tardy" : "out"} in ${c.name} on ${fd(d)}`;
+    } else if (n.id.startsWith("n:") && a) n.txt = `New assignment in ${c.name}: ${a.name}, due ${fd(a.due)}`;
+  });
+  UPD().forEach((u) => {
+    const c = clsOf(u.cid);
+    if (!inC(c)) return;
+    if (u.kind == "grd" && u.sid == sid) o.push({ id: "u" + u.id, t: u.t, type: "grade", title: "Updated grade: " + c.name + ": " + u.label, txt: `${fn} has an updated grade of ${gNum(u.v)} in ${c.name}: ${u.label}`, body: `${u.label}: ${gNum(u.v)} in ${c.name}`, cid: c.id });
+    else if (u.kind == "asgu") {
+      const a = c.as.find((x) => x.id == u.aid);
+      if (a && a.portal !== false && !a.draft) o.push({ id: "u" + u.id, t: u.t, type: "assignment", title: a.name + " was updated", txt: `${a.name} in ${c.name} was updated: ${u.label}`, body: u.label, cid: c.id, aid: a.id });
+    }
+  });
+  return o.sort((x, y) => y.t - x.t);
+};
+const CMI = '<svg class="ici" width="14" height="14" viewBox="0 0 24 24" aria-label="Comment"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>';
+calcOpen = function() {
+  if (!U || U.role != "t") return;
+  const f = (id, l) => `<label class="cf"><span>${l}</span><input id="${id}" type="number" inputmode="decimal" oninput="calcRun()"></label>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc gcal"><div class="gch2"><span class="gci">${ic("tune", 22, "#fff")}</span><div style="flex:1"><h2>Grade Calculator</h2><span class="mt">Work out a percent, or the score a student needs.</span></div><button class="xb" onclick="md()" aria-label="Close">✕</button></div>
+<div class="gcb"><div class="fsec"><div class="fh">Percent</div><div class="fb cgrid">${f("ca_e", "Points earned")}${f("ca_p", "Points possible")}</div></div><div class="fsec"><div class="fh">Score needed</div><div class="fb cgrid">${f("ca_s", "Points so far")}${f("ca_q", "Possible so far")}${f("ca_r", "Remaining points")}${f("ca_t", "Target %")}</div></div><div id="ca_o" class="cout"><span class="mt">Enter numbers to see results.</span></div></div></div></div>`;
+  setTimeout(() => {
+    const e = $("#ca_e");
+    if (e) e.focus();
+  }, 50);
 };
 load();
 R();

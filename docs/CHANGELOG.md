@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.22.3.1
+- Assignment pages: Total Points 0 shows "Not Set"; an empty score shows "Not scored yet"; Multiplier shows under Grading only when it is not 1.
+- Teachers get the same assignment page (from Assignments) with Edit, Score, View as student, class stats and every student's score.
+- Grade notifications like a campus portal: "has an updated grade of N in Course: 18 Week Progress / Final Avg" when a score change moves the grade; notices when an assignment's name, due date or points change; clearer missing and attendance notices.
+- Grade Calculator is teacher-only and redesigned; emojis replaced with the app's icons; teacher tables restyled.
+
 ## 1.22.2.1
 - Message Center no longer has a Notifications tab; notifications live in the bell.
 - Opening the bell marks every notification as read (the blue dots show for that look, then clear).

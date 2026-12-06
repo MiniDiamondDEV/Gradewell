@@ -30,3 +30,15 @@ input.fhid{position:absolute!important;opacity:0!important;width:1px!important;h
 /* 1.22.1.1: grade numbers centered over "In-progress" in a fixed-width column, bold or not */
 .pnv,.v2{text-align:center!important;min-width:84px;width:84px;flex:none;line-height:1.15;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
 .pnv small,.v2 small{display:block;text-align:center;font-size:10px;color:#555;margin-top:1px}
+/* 1.22.3.1: multiplier line under grading */
+.mlr{padding:10px 14px;border-top:1px solid #eee}.mlr span{font-weight:500}.adh .bar .btn{white-space:nowrap}
+@media (max-width:700px){.adh{flex-wrap:wrap}.adh>.bar{width:100%}}
+/* 1.22.3.1: icons, grade calculator, teacher assignments list */
+.ici{vertical-align:-2px;margin-right:4px;color:#5f6368}.eic svg{vertical-align:middle;margin-top:-4px}
+.mc.gcal{max-width:560px;padding:0;text-align:left;border-radius:12px;overflow:hidden}.gch2{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid #e3e3e3}.gch2 h2{margin:0;font-size:19px}
+.gci{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#2b6cf0,#163fa3);display:flex;align-items:center;justify-content:center;flex:none}.gcb{padding:16px 20px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.cf span{display:block;font-size:12px;color:#5f6368;margin-bottom:3px}.cf input{width:100%;padding:9px 10px;border:1px solid #c9d1de;border-radius:8px;font:inherit}.cf input:focus{outline:2px solid #1d5fd655;border-color:#1d5fd6}
+.cout{border:1px solid #d2e0fb;background:#f5f9ff;border-radius:8px;padding:12px 14px;min-height:44px}
+body.t main .al{border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dcdcdc;border-radius:6px;overflow:hidden}body.t main .al th{border-width:0 0 1px;background:#f3f6f9;color:#333}body.t main .al td{border-width:0 0 1px;border-color:#eceff3}
+body.t main .al tbody tr:hover td{background:#f5f8ff}body.t main .al .cg td{background:#eef3fa;color:#1b1f24}body.t main .al .lnk{color:var(--lk)}
+nav a[onclick*="pg='tad'"]{display:none}
