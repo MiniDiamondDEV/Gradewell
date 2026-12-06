@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.0.3
+- Grade cells always show and save letters in capitals (`35lt` becomes `35LT`, `ch` becomes `CH`).
+
 ## 1.23.0.2
 - Typing a draft grade now updates that student's row right away (points, possible, %, grade, category %, trend) in yellow italics as a preview; reverting puts the saved values back.
 

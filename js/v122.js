@@ -277,3 +277,5 @@ document.addEventListener('mousedown',e=>{const td=e.target.closest&&e.target.cl
 function projRow(c,sid){if(!c)return;const d=(c.dr||{})[sid]||{},has=Object.keys(d).length>0,cp=has?Object.assign({},c,{sc:Object.assign({},c.sc,{[sid]:Object.assign({},c.sc[sid]||{},d)})}):c;
 try{rowU(cp,sid,calc(cp,sid))}catch(e){}['p','l','t','u'].concat(c.cats.map(k=>'k'+k.id+'_')).forEach(i=>{const e=document.getElementById(i+sid);if(e)e.classList.toggle('proj',has)})}
 const _ss12302=setSc;setSc=function(aid,sid){const r=_ss12302.apply(this,arguments);if(pg=='gb')projRow(C(),sid);return r};
+/* 1.23.0.3: store scores in capitals (35lt -> 35LT) */
+const _wv12303=wv;wv=function(c,sid,aid,v){return _wv12303.call(this,c,sid,aid,String(v==null?'':v).toUpperCase())};

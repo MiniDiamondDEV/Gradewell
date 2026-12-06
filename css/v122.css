@@ -101,3 +101,5 @@ td.c0.dblank{background:repeating-linear-gradient(135deg,#ececec 0 6px,#e2e2e2 6
 .dtag{display:inline-block;margin-top:3px;border:1.5px solid #1565c0;color:#1565c0;border-radius:999px;padding:0 8px;font-size:9.5px;font-weight:500;letter-spacing:.3px;white-space:nowrap}
 .dpill{border:1.5px solid #1565c0;color:#1565c0;border-radius:999px;padding:1px 10px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;margin-left:auto;margin-right:12px}.cc2h{gap:8px}.dban{margin:0 0 14px}
 td.c0.cwarn.dft{box-shadow:inset 4px 0 0 #f9a825!important}
+/* 1.23.0.3: grade cells always in capital letters */
+td.c0 input,td.c0 .gfl i,#fg_n{text-transform:uppercase}
