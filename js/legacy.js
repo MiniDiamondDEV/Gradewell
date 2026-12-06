@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.22.10.1";
+const GW_VER = "1.22.20.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -5337,6 +5337,46 @@ R = function() {
     favUp();
   } catch (e) {
   }
+};
+const ADT = (d, end) => d ? fd(d) + (end ? " 11:59 PM" : " 12:00 AM") : "—";
+const kvc = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
+adCard = function(c, a, grading, extra, flags, cls) {
+  const links = (a.res || "").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x)), pl = (per().find((p) => p[0] == (D.mode == "p4" ? topK(c) : tm(a, a.term))) || [0, "Progress"])[1];
+  return `<div class="adc"><div class="adh">${aic()}<div style="flex:1"><div class="adt">${esc(a.name)}</div><div class="sub">Start: ${ADT(a.start)} &nbsp; End: ${ADT(a.due, 1)}</div></div>${extra || ""}</div>
+<div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls || `<span>${esc(c.name)}</span>`}</div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due, 1)}</span></div></div>
+<div class="ads"><div class="h">Grading</div>${nc(c, a) ? '<div class="nb4">This assignment is not included in the grade calculation</div>' : ""}${flags ? `<div class="gfr2">${flags}</div>` : ""}<div class="h2">${esc(pl)}</div>${grading}</div>
+${a.desc || a.cm ? `<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc || "")}${a.desc && a.cm ? "\n\n" : ""}${esc(a.cm || "")}</div></div>` : ""}${links.length ? `<div class="ads"><div class="h">Resources</div><div class="pw">${links.map((l) => `<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("\n")}</div></div>` : ""}</div>`;
+};
+const mulC = (a) => {
+  const m = +am(a);
+  return m !== 1 ? kvc("Multiplier:", m) : "";
+};
+PG.asd = function() {
+  const c = AD && clsOf(AD.cid), a = c && c.as.find((x) => x.id == AD.aid);
+  if (!a || !mine().includes(c)) {
+    AD = null;
+    pg = "td";
+    return PG.td();
+  }
+  const sid = U.id, v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a), bl = { gr: "Grades", as: "Assignments", cal: "Calendar", gu: "Grade Book Updates", td: "Home", msg: "Message Center" }[AD.back] || "Back";
+  const g = `<div class="gg2">${kvc("Score:", String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet")}${kvc("Total Points:", ptsTxt(a))}${avg != null ? kvc("Average Score:", avg) : ""}${mulC(a)}</div>${cm ? `<div class="gcmt"><span>Comments:</span><div>${esc(cm)}</div></div>` : ""}`;
+  return `<div class="ich">${bk("adBack()")}<h2>${esc(c.name)}</h2></div><div class="bc2"><a class="lk" onclick="adBack()">${bl}</a> › ${esc(a.name)}</div>${adCard(c, a, g, "", q.f.length ? flagsH(v) : "", `<a class="lk" onclick="cid='${c.id}';sel=1;pg='gr';R()">${esc(c.name)}</a>`)}`;
+};
+PG.tad = function() {
+  const c = TAD && clsOf(TAD.cid), a = c && c.as.find((x) => x.id == TAD.aid);
+  if (!a) {
+    pg = "asg";
+    return PG.asg();
+  }
+  cid = c.id;
+  const ss = stu(c), vs = ss.map((s) => dv(c, s.id, a.id)), qs = vs.map(P), avg = clsAvg(c, a), sc = vs.filter((v) => String(v).trim()).length, mi = qs.filter((q) => q.f.includes("M")).length, bl = { asg: "Assignments", gb: "Grade Book", cc: "Teaching Center" }[TAD.back] || "Back";
+  const btns = `<div class="bar" style="margin:0"><button class="btn" onclick="openA('${a.id}')">Edit</button><button class="btn s" onclick="${ss.length ? `fgOpen('${ss[0].id}','${a.id}')` : "pop('Add a student first')"}">Score</button><button class="btn s" onclick="tadPrev()">View as student</button></div>`;
+  const g = `<div class="gg2">${kvc("Scored:", sc + "/" + ss.length)}${kvc("Total Points:", ptsTxt(a))}${kvc("Average Score:", avg == null ? "Not scored yet" : avg)}${mulC(a)}${kvc("Missing:", mi)}${a.draft ? kvc("Status:", "Draft") : ""}${a.portal === false ? kvc("Portal:", "Hidden") : ""}</div>`;
+  const rows = ss.map((s, i) => {
+    const v = vs[i], cm = ((c.cm2 || {})[s.id] || {})[a.id] || "";
+    return `<div class="grow" onclick="fgOpen('${s.id}','${a.id}')"><span class="ic0"><span class="aic" style="font-size:11px;color:#3f74d6">${esc(ini(s.name))}</span></span><div class="nm0"><div class="nm">${esc(s.name)}</div></div><div class="du"></div><div class="cm0" title="${esc(cm)}">${cm ? CMI + esc(cm) : ""}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${String(v).trim() ? esc(sOut(a, v)) || "—" : '<span class="mt">Not scored yet</span>'}</div><span class="cv">${chv()}</span></div>`;
+  }).join("");
+  return `<div class="ich">${bk("tadBack()")}<h2>${esc(c.per)} – ${esc(c.name)}</h2></div><div class="bc2"><a class="lk" onclick="tadBack()">${bl}</a> › ${esc(a.name)}</div>${adCard(c, a, g, btns)}<div class="adc" style="margin-top:16px;padding:0"><div class="ads" style="margin:0;border:0"><div class="h">Student Scores <span class="mt">· ${sc}/${ss.length} scored</span></div>${rows || '<div class="ne">No students in this class.</div>'}</div></div>`;
 };
 load();
 R();

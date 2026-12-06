@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.22.20.1
+- Assignment page in the campus format: Start/End with times, Section Settings (Class, Start Date, End Date), flags above the grading period, Score and Total Points, then Average Score with Multiplier beside it. Percent removed.
+
 ## 1.22.10.1
 - White-G favicon (favicon.svg) on every page.
 - Pop-ups redesigned with small square-ish corners; new disclaimer pop-up.

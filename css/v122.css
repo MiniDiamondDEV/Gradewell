@@ -77,3 +77,7 @@ nav a.thl{background:#1d5fd6!important;color:#fff!important;box-shadow:inset 4px
 @media (max-width:1100px){.crow{grid-template-columns:6px 1fr auto;grid-template-areas:"b m s" "b a a" "b o o"}.cbar{grid-area:b}.cmain{grid-area:m}.cst{grid-area:s}.cact{grid-area:a}.cord{grid-area:o}}
 @media (max-width:600px){.crow{grid-template-columns:6px 1fr;grid-template-areas:"b m" "b s" "b a" "b o"}.cst{gap:10px}}
 .steps{margin:14px 0 0;padding-left:22px;line-height:1.7}.steps li{margin:4px 0}.steps code{background:#eef2f8;border-radius:3px;padding:1px 5px}
+/* 1.22.20.1: campus-format grading block */
+.gg2{display:grid;grid-template-columns:130px 130px 130px;gap:14px 0;padding:14px}.gg2 span{display:block;font-weight:500;font-size:12px}.gg2 b{font-weight:400}.gfr2{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid #eee}
+.gg2>div:nth-child(3){grid-column:1}.ads .r>span:first-child{font-size:12.5px}
+@media (max-width:500px){.gg2{grid-template-columns:1fr 1fr}}
