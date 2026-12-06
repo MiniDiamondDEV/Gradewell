@@ -340,3 +340,8 @@ return`<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class
 function fdR(t){const d=new Date(t),k=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate(),now=new Date(),y=new Date(now);y.setDate(now.getDate()-1);const tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 return k(d)==k(now)?'Today · '+tm:k(d)==k(y)?'Yesterday · '+tm:fdS(t)}
 const _nf12322=notifFor;notifFor=function(sid){const um={};UPD().forEach(u=>um['u'+u.id]=u);return _nf12322(sid).filter(n=>{const u=um[n.id];return!(u&&u.kind=='score'&&P(u.v).f.includes('X'))})};
+
+/* ===== 1.23.2.3: student preview shares and saves the student's real read / deleted state ===== */
+let PRDK='';
+const _va12323=viewAs;viewAs=function(sid){_va12323(sid);if(!PREV)return;D.rd=D.rd||{};PRD=D.rd[sid]=D.rd[sid]||{};PRDK=JSON.stringify(PRD);R()};
+const _R12323=R;R=function(){_R12323();if(!PREV)return;const k=JSON.stringify(PRD);if(k!==PRDK){PRDK=k;save()}const b=document.querySelector('main .pv span');if(b&&/not saved/.test(b.innerHTML))b.innerHTML=b.innerHTML.replace("Read-state here is not saved.","Read and deleted messages are saved for this student.")};

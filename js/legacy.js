@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.2.2";
+const GW_VER = "1.23.2.3";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -6220,6 +6220,28 @@ notifFor = function(sid) {
     const u = um[n.id];
     return !(u && u.kind == "score" && P(u.v).f.includes("X"));
   });
+};
+let PRDK = "";
+const _va12323 = viewAs;
+viewAs = function(sid) {
+  _va12323(sid);
+  if (!PREV) return;
+  D.rd = D.rd || {};
+  PRD = D.rd[sid] = D.rd[sid] || {};
+  PRDK = JSON.stringify(PRD);
+  R();
+};
+const _R12323 = R;
+R = function() {
+  _R12323();
+  if (!PREV) return;
+  const k = JSON.stringify(PRD);
+  if (k !== PRDK) {
+    PRDK = k;
+    save();
+  }
+  const b = document.querySelector("main .pv span");
+  if (b && /not saved/.test(b.innerHTML)) b.innerHTML = b.innerHTML.replace("Read-state here is not saved.", "Read and deleted messages are saved for this student.");
 };
 load();
 R();

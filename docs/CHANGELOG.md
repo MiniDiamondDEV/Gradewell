@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.2.3
+- Student preview now uses and saves the student's real read / unread / deleted state for messages and notifications, so preview and the actual student view always match.
+
 ## 1.23.2.2
 - Notifications and messages show "Today · 3:45 PM", "Yesterday · 9:12 AM", then "Sun, 12/6/26" for older ones.
 - Fixed: a "was marked Exempt" notification could reveal an assignment hidden with X.
