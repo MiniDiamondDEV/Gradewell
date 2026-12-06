@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.3.3
+- Added `firebase/database.rules.json` (each teacher can only read and write their own gradebook) and `docs/SECURITY.md` with steps to lock down the database, API key and sign-in domains.
+- Added a Content-Security-Policy tag (no plug-ins, no foreign base URL or form targets).
+- Removed stray test screenshots from the project folder.
+
 ## 1.23.3.2
 - Message composer keyboard shortcuts: Ctrl/⌘+B, I, U, K (link), E (code), Shift+X (strike), Alt+1 / Alt+2 (headings), Shift+8 / Shift+7 (lists), Shift+9 (quote), Ctrl/⌘+Enter to send. Enter continues a list (numbers count up), Tab / Shift+Tab indent. Toolbar tooltips show each shortcut, and a "Keyboard shortcuts" list sits under the box.
 

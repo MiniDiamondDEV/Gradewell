@@ -18,7 +18,8 @@ A simulated gradebook and student portal for practice. Not connected to any real
 | `terms.html`, `privacy.html` | Terms of Service and Privacy Policy |
 | `favicon.svg` | Site icon |
 | `extension.zip` | Downloadable copy of `extension/`, made by `build-legacy.sh` |
-| `docs/` | `CHANGELOG.md`, `HOW-TO-USE.md` |
+| `docs/` | `CHANGELOG.md`, `HOW-TO-USE.md`, `SECURITY.md` (how to lock down Firebase) |
+| `firebase/database.rules.json` | Database rules to paste into the Firebase console |
 | `extension/` | Chrome extension that sends Google Classroom grades to Gradewell |
 
 ## Editing
