@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.13.1";
+const GW_VER = "1.23.14.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -7140,6 +7140,168 @@ R = function() {
       h.insertAdjacentHTML("afterend", done ? `<div class="atdn ok">${ic("check", 18, "#2e7d32")}<span><b>Attendance done</b> for ${dLong(dt)} at ${new Date(done).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.</span><button class="btn s sm" onclick="attMark(false)">Undo</button></div>` : !s2.ok ? `<div class="atdn off">${ic("cal", 18, "#777")}<span>${s2.why}. You can still record attendance if needed.</span></div>` : `<div class="atdn warn">${ic("clock", 18, "#8d6e00")}<span><b>Attendance for ${dLong(dt)} is not marked done.</b> Check each student, then mark it done.</span><button class="btn" onclick="attMark(true)">Mark attendance done</button></div>`);
     }
   }
+};
+let SEATMC = null;
+const SGC = ["#1d5fd6", "#111418", "#0f9d58", "#f4511e", "#8e24aa", "#00897b", "#e53935", "#3949ab"];
+function sgIds() {
+  const c = C();
+  let ids = (SEATMC || []).filter((id) => clsOf(id));
+  if (c && !ids.includes(c.id)) ids.unshift(c.id);
+  return ids.length ? ids : c ? [c.id] : [];
+}
+function sgEntries() {
+  const ids = sgIds(), multi = ids.length > 1, o = [];
+  ids.forEach((id) => {
+    const c = clsOf(id);
+    c.stu.filter((sid) => !isDrop(c, sid)).forEach((sid) => {
+      const s = D.st.find((x) => x.id == sid);
+      if (s) o.push({ c, s, sid, v: multi ? id + ":" + sid : sid });
+    });
+  });
+  return o;
+}
+function sgL() {
+  const ids = sgIds();
+  if (ids.length == 1) return seatL(clsOf(ids[0]));
+  D.seatG = D.seatG || {};
+  const k = ids.slice().sort().join("+"), L2 = D.seatG[k] = D.seatG[k] || { r: 5, c: 6, m: {} }, ok = new Set(sgEntries().map((e) => e.v)), seen = /* @__PURE__ */ new Set();
+  Object.keys(L2.m).forEach((x) => {
+    const [r, q] = x.split("-").map(Number), v = L2.m[x];
+    if (!ok.has(v) || seen.has(v) || r >= L2.r || q >= L2.c) delete L2.m[x];
+    else seen.add(v);
+  });
+  return L2;
+}
+const sgRes = (v) => {
+  v = String(v);
+  if (v.includes(":")) {
+    const [cid2, sid] = v.split(":");
+    return { c: clsOf(cid2), sid };
+  }
+  return { c: clsOf(sgIds()[0]), sid: v };
+};
+function sgSt(c, sid) {
+  const k = c.id + "|" + dt;
+  D.att[k] = D.att[k] || {};
+  const v = D.att[k][sid] = D.att[k][sid] || {};
+  if (!v.s) v.s = "P";
+  return v;
+}
+seatCyc = function(v) {
+  const r = sgRes(v);
+  if (!r.c) return;
+  const x = sgSt(r.c, r.sid);
+  x.s = ATC[(ATC.indexOf(x.s) + 1) % 4];
+  save();
+  R();
+};
+seatMove = function(src, k) {
+  const L2 = sgL();
+  if (src[0] == "u") {
+    const v = src.slice(1);
+    Object.keys(L2.m).forEach((x) => {
+      if (L2.m[x] == v) delete L2.m[x];
+    });
+    L2.m[k] = v;
+  } else {
+    const j = src.slice(1);
+    if (j == k) return;
+    const a = L2.m[j], b = L2.m[k];
+    if (b) L2.m[j] = b;
+    else delete L2.m[j];
+    if (a) L2.m[k] = a;
+  }
+  save();
+};
+seatClick = function(k) {
+  const v = sgL().m[k];
+  if (SEM == "att") {
+    if (v) seatCyc(v);
+    return;
+  }
+  if (!SSEL) {
+    if (v) {
+      SSEL = "d" + k;
+      R();
+    }
+    return;
+  }
+  seatMove(SSEL, k);
+  SSEL = null;
+  R();
+};
+seatUn = function(v) {
+  if (SEM == "att") return seatCyc(v);
+  SSEL = SSEL == "u" + v ? null : "u" + v;
+  R();
+};
+seatDim = function(w, val) {
+  const L2 = sgL();
+  L2[w] = Math.max(1, Math.min(12, parseInt(val) || 1));
+  sgL();
+  save();
+  R();
+};
+seatAuto = function() {
+  const L2 = sgL(), es = sgEntries(), ln = (s) => s.name.split(" ").slice(-1)[0];
+  es.sort((x, y) => ln(x.s).localeCompare(ln(y.s)) || x.s.name.localeCompare(y.s.name));
+  while (L2.r * L2.c < es.length) L2.r++;
+  L2.m = {};
+  es.forEach((e, i) => L2.m[Math.floor(i / L2.c) + "-" + i % L2.c] = e.v);
+  save();
+  R();
+  pop("Seats filled A–Z");
+};
+seatClear = function() {
+  cfm("Clear every seat in this seating chart?", "sgL().m={};save();R()");
+};
+function sgAll(k) {
+  sgEntries().forEach((e) => {
+    sgSt(e.c, e.sid).s = k;
+  });
+  save();
+  R();
+}
+function sgTog(id, on) {
+  let ids = sgIds();
+  if (on) {
+    if (!ids.includes(id)) ids.push(id);
+  } else ids = ids.filter((x) => x != id);
+  if (!ids.length) ids = [C().id];
+  SEATMC = ids;
+  if (!ids.includes(C().id)) cid = ids[0];
+  SSEL = null;
+  R();
+}
+function sgDone() {
+  const ids = sgIds();
+  D.attDone = D.attDone || {};
+  ids.forEach((id) => {
+    const c = clsOf(id);
+    c.stu.filter((s) => !isDrop(c, s)).forEach((sid) => sgSt(c, sid));
+    D.attDone[id + "|" + dt] = Date.now();
+  });
+  save();
+  R();
+  pop("Attendance marked done for " + ids.length + " class" + (ids.length > 1 ? "es" : ""));
+}
+seatH = function(tg) {
+  const c = C();
+  if (!c) return noC();
+  const ids = sgIds(), multi = ids.length > 1, L2 = sgL(), es = sgEntries(), ed = SEM == "edit", ix = (id) => D.classes.findIndex((x) => x.id == id), byV = {};
+  es.forEach((e) => byV[e.v] = e);
+  const st = (e) => sgSt(e.c, e.sid).s, seated = new Set(Object.values(L2.m)), un = es.filter((e) => !seated.has(e.v)), n = (k) => es.filter((e) => st(e) == k).length, dot = (e) => multi ? `<i class="sgdot" style="background:${SGC[ix(e.c.id) % SGC.length]}" title="${esc(e.c.name)}"></i>` : "", allDone = ids.every((id) => attDone(clsOf(id), dt));
+  let g = "";
+  for (let r = 0; r < L2.r; r++) for (let q = 0; q < L2.c; q++) {
+    const k = r + "-" + q, e = byV[L2.m[k]], dd = `ondragover="event.preventDefault()" ondrop="seatDrop(event,'${k}')" onclick="seatClick('${k}')"`;
+    g += e ? `<div class="desk s-${st(e)}${SSEL == "d" + k ? " pk" : ""}" ${ed ? `draggable="true" ondragstart="seatDrag(event,'d${k}')"` : ""} ${dd} title="${esc(e.s.name)}${multi ? " · " + esc(e.c.name) : ""}">${dot(e)}<span class="av">${esc(ini(e.s.name))}</span><span class="dnm">${esc(e.s.name)}</span>${ed ? "" : `<span class="dst">${ATN[st(e)]}</span>`}</div>` : `<div class="desk emp" ${dd}>${ed ? '<span class="mt">Empty</span>' : ""}</div>`;
+  }
+  const pick = `<div class="sgpick"><span class="mt">Classes on this chart:</span>${D.classes.map((k, i) => `<label class="sgch${ids.includes(k.id) ? " on" : ""}"><input type="checkbox" ${ids.includes(k.id) ? "checked" : ""} onchange="sgTog('${k.id}',this.checked)"><i class="sgdot" style="background:${SGC[i % SGC.length]}"></i>${esc(k.per)} · ${esc(k.name)}</label>`).join("")}</div>`;
+  return `<h2>Attendance</h2>${tg}${pick}<div class="tbar"><input type="date" value="${dt}" onchange="dt=this.value||today;R()"><button class="btn s sm" onclick="dt=dAdd(dt,-1);R()">‹ Prev day</button><button class="btn s sm" onclick="dt=dAdd(dt,1);R()">Next day ›</button><button class="btn sv" onclick="saveAsk()">Save</button>${allDone ? `<span class="fch f-T">Attendance done</span>` : `<button class="btn" onclick="sgDone()">Mark attendance done${multi ? " (" + ids.length + " classes)" : ""}</button>`}<span class="sp"></span><div class="tabs2"><button class="${ed ? "" : "on"}" onclick="SEM='att';SSEL=null;R()">Take Attendance</button><button class="${ed ? "on" : ""}" onclick="SEM='edit';SSEL=null;R()">Arrange Seats</button></div></div>
+<div class="box"><div class="bh">${multi ? ids.map((id) => esc(clsOf(id).per) + " – " + esc(clsOf(id).name)).join(" + ") : esc(c.per) + " – " + esc(c.name)} <span class="mt">${fd(dt)} · ${es.length} students · Present ${n("P")} · Absent ${n("A")} · Tardy ${n("T")} · Out ${n("O")}</span></div>
+${ed ? `<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L2.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L2.c}" style="width:70px" onchange="seatDim('c',this.value)"><button class="btn s sm" onclick="seatAuto()">Auto-fill A–Z</button><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi ? " This layout is saved for this combination of classes." : ""}</span></div>` : `<div class="tbar pad"><span>Set all:</span>${ATC.map((k) => `<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join("")}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi ? " Each student is saved in their own class." : ""}</span></div>`}
+<div class="front">Front of room</div><div class="seatg" style="grid-template-columns:repeat(${L2.c},minmax(0,1fr))">${g}</div>
+${un.length ? `<div class="bh2">${seated.size ? "Not seated" : "No seats assigned yet. Use Arrange Seats or Auto-fill A–Z."} (${un.length})</div><div class="uns">${un.map((e) => `<span class="uchip s-${st(e)}${SSEL == "u" + e.v ? " pk" : ""}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed ? "" : " · " + ATN[st(e)]}</span>`).join("")}</div>` : ""}</div>`;
 };
 load();
 R();

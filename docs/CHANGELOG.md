@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.14.1
+- Seating Chart can combine several classes: tick classes under **Classes on this chart**. Students from every ticked class share one chart, with a colored dot per class; each combination keeps its own seat layout. Attendance taps, Set all and **Mark attendance done** save to each student's own class.
+
 ## 1.23.13.1
 - Daily attendance check on school days (Monday–Friday inside the school year, not during the semester break): each Teaching Center card shows a yellow "Attendance not taken today" with **Take attendance**, or a green "Attendance done at 8:05 AM", or "No school today".
 - Attendance page: **Mark attendance done** (and Undo). Opening the page alone no longer counts as taken.
