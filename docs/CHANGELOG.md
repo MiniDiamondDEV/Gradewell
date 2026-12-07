@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.7.1
+- Letter grades now use plus/minus (A+, A, A−, B+ …) worked out from each class's scale, and use the rounded percent students see: 89.6% shows as 90% and A− instead of B.
+- Class Settings → Letter grades: choose plus/minus or plain letters, and whether to round first, with live examples.
+
+## 1.23.6.2
+- Fixed the console error "<path> attribute d: Expected moveto path command … undefined" on teacher pages: the hidden teacher Assignment page had no menu icon. Every menu item now falls back to a default icon.
+
 ## 1.23.6.1
 - Every page uses the same form style: text, number and date boxes, text areas and native drop-downs have rounded borders, hover and a blue focus ring; checkboxes and radio buttons are blue; disabled fields look disabled.
 - Buttons have consistent corners and height; the old green outline on Save buttons is gone.

@@ -411,3 +411,16 @@ if(U.role=='t'&&pg=='tmg'){const su=document.querySelector('main input[oninput*=
 su.insertAdjacentHTML('beforebegin','<label class="sbjl" for="mgsub">Subject <span class="req"></span></label>');su.insertAdjacentHTML('afterend',`<div class="sbjc"><span class="mt" id="mgsc">${su.value.length}/120</span></div>`);
 su.addEventListener('input',()=>{const c=$('#mgsc');if(c){c.textContent=su.value.length+'/120';c.classList.toggle('warn',su.value.length>100)}});su.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();const t=$('#mgta');if(t)t.focus()}});
 const w=document.createElement('div');w.className='sbjw';su.parentNode.insertBefore(w,su.previousSibling);w.append(su.previousSibling.nextSibling===su?su.previousSibling:document.querySelector('.sbjl'),su,su.nextSibling)}}};
+
+/* ===== 1.23.6.2: every menu item has an icon (fixes "<path> attribute d: … undefined") ===== */
+NI.tad='list';NI.asd='list';['t','s'].forEach(r=>NAV[r].forEach(n=>{if(!IP[NI[n[0]]])NI[n[0]]='doc'}));
+
+/* ===== 1.23.7.1: plus/minus letter grades based on the class scale, using the rounded percent shown ===== */
+L=function(p,c){if(p==null)return'—';c=c||C()||{};const z=Object.assign({},DSC,c.scale||{}),r=c.lrnd===false?p:Math.round(p),bands=[['A',z.A,Math.max(100,z.A+10)],['B',z.B,z.A],['C',z.C,z.B],['D',z.D,z.C]];
+for(const[l,lo,hi]of bands){if(r>=lo){if(c.lpm===false)return l;if(r>=100&&l=='A')return'A+';const w=hi-lo;if(w<3)return l;return r<lo+w*0.3?l+'-':r>=hi-w*0.3?l+'+':l}}return'F'};
+function lgSet(k,v){const c=C();if(!c)return;c[k]=v;save();R();pop('Letter grades updated')}
+const _set12371=PG.set;PG.set=function(){const c=C(),h=_set12371();if(!c)return h;const z=Object.assign({},DSC,c.scale||{}),ex=[97,93,90,89.6,87,83,80,79.5,75,71,70,65];
+return h+`<div class="box" style="margin-top:16px"><div class="bh">${ic('assess',18,'#1d5fd6')} Letter grades</div><div class="pad2">
+<label class="ck"><input type="radio" name="lpm" ${c.lpm!==false?'checked':''} onchange="lgSet('lpm',true)"> Plus / minus (A+, A, A−, B+ …) based on this class's scale</label><label class="ck"><input type="radio" name="lpm" ${c.lpm===false?'checked':''} onchange="lgSet('lpm',false)"> Plain letters (A, B, C, D, F)</label>
+<label class="ck"><input type="checkbox" ${c.lrnd!==false?'checked':''} onchange="lgSet('lrnd',this.checked)"> Round the percent first, so the letter matches the percent students see (89.6% shows as 90% → ${L(89.6,Object.assign({},c,{lrnd:true}))})</label>
+<p class="mt">Scale: A ${z.A}+, B ${z.B}+, C ${z.C}+, D ${z.D}+, otherwise F. Plus is the top 30% of a letter's range and minus the bottom 30%.</p><div class="lgex">${ex.map(v=>`<span><b>${v}%</b> ${L(v,c)}</span>`).join('')}</div></div></div>`};
