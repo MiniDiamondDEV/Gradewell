@@ -416,14 +416,16 @@ const w=document.createElement('div');w.className='sbjw';su.parentNode.insertBef
 NI.tad='list';NI.asd='list';['t','s'].forEach(r=>NAV[r].forEach(n=>{if(!IP[NI[n[0]]])NI[n[0]]='doc'}));
 
 /* ===== 1.23.7.1: plus/minus letter grades based on the class scale, using the rounded percent shown ===== */
-L=function(p,c){if(p==null)return'—';c=c||C()||{};const z=Object.assign({},DSC,c.scale||{}),r=c.lrnd===false?p:Math.round(p),bands=[['A',z.A,Math.max(100,z.A+10)],['B',z.B,z.A],['C',z.C,z.B],['D',z.D,z.C]];
-for(const[l,lo,hi]of bands){if(r>=lo){if(c.lpm===false)return l;if(r>=100&&l=='A')return'A+';const w=hi-lo;if(w<3)return l;return r<lo+w*0.3?l+'-':r>=hi-w*0.3?l+'+':l}}return'F'};
+const LMODES={plain:'A B C D F (default)',pm:'Plus / minus (A+, A, A−, B+ …)',abcde:'A B C D E (E instead of F)',pf:'Pass / Fail',none:'No letter (numbers only)'};
+const lmOf=c=>c.lmode||(c.lpm===true?'pm':'plain');
+L=function(p,c){if(p==null)return'—';c=c||C()||{};const m=lmOf(c),z=Object.assign({},DSC,c.scale||{}),r=c.lrnd===false?p:Math.round(p),bands=[['A',z.A,Math.max(100,z.A+10)],['B',z.B,z.A],['C',z.C,z.B],['D',z.D,z.C]];if(m=='none')return'';if(m=='pf')return r>=z.D?'P':'F';
+for(const[l,lo,hi]of bands){if(r>=lo){if(m!='pm')return l;if(r>=100&&l=='A')return'A+';const w=hi-lo;if(w<3)return l;return r<lo+w*0.3?l+'-':r>=hi-w*0.3?l+'+':l}}return m=='abcde'?'E':'F'};
 function lgSet(k,v){const c=C();if(!c)return;c[k]=v;save();R();pop('Letter grades updated')}
 const _set12371=PG.set;PG.set=function(){const c=C(),h=_set12371();if(!c)return h;const z=Object.assign({},DSC,c.scale||{}),ex=[97,93,90,89.6,87,83,80,79.5,75,71,70,65];
 return h+`<div class="box" style="margin-top:16px"><div class="bh">${ic('assess',18,'#1d5fd6')} Letter grades</div><div class="pad2">
-<label class="ck"><input type="radio" name="lpm" ${c.lpm!==false?'checked':''} onchange="lgSet('lpm',true)"> Plus / minus (A+, A, A−, B+ …) based on this class's scale</label><label class="ck"><input type="radio" name="lpm" ${c.lpm===false?'checked':''} onchange="lgSet('lpm',false)"> Plain letters (A, B, C, D, F)</label>
-<label class="ck"><input type="checkbox" ${c.lrnd!==false?'checked':''} onchange="lgSet('lrnd',this.checked)"> Round the percent first, so the letter matches the percent students see (89.6% shows as 90% → ${L(89.6,Object.assign({},c,{lrnd:true}))})</label>
-<p class="mt">Scale: A ${z.A}+, B ${z.B}+, C ${z.C}+, D ${z.D}+, otherwise F. Plus is the top 30% of a letter's range and minus the bottom 30%.</p><div class="lgex">${ex.map(v=>`<span><b>${v}%</b> ${L(v,c)}</span>`).join('')}</div></div></div>`};
+<label class="ck" style="gap:10px">Letter style <select data-cd="1" class="cmsel" onchange="lgSet('lmode',this.value)">${Object.keys(LMODES).map(k=>`<option value="${k}" ${lmOf(c)==k?'selected':''}>${LMODES[k]}</option>`).join('')}</select></label>
+<label class="ck"><input type="checkbox" ${c.lrnd!==false?'checked':''} onchange="lgSet('lrnd',this.checked)"> Round the percent first, so the letter matches the percent students see (89.6% shows as 90% → ${L(89.6,Object.assign({},c,{lrnd:true}))||'90'})</label>
+<p class="mt">Scale: A ${z.A}+, B ${z.B}+, C ${z.C}+, D ${z.D}+, otherwise F. Plus / minus: plus is the top 30% of a letter's range and minus the bottom 30%. Pass / Fail: P at D or above.</p><div class="lgex">${ex.map(v=>`<span><b>${v}%</b> ${L(v,c)}</span>`).join('')}</div></div></div>`};
 
 /* ===== 1.23.8.1: per-class semester (Auto by date, or set S1 / S2 on create and edit) ===== */
 function autoSem(){try{return utcOf(today)>=utcOf(semOf('S2').s)?'S2':'S1'}catch(e){return'S1'}}
@@ -465,3 +467,9 @@ const _R123101=R;R=function(){_R123101();if(!U||U.role!='t'||pg!='set')return;co
 if(tb&&!tb.dataset.sw){tb.dataset.sw='1';tb.classList.add('al','catt');const hr=tb.querySelector('tr');if(hr){const th=document.createElement('th');th.textContent='Weight shown to students';hr.insertBefore(th,hr.children[3]||null)}
 rows.forEach(tr=>{const id=(tr.querySelector('input[onchange^="kSet("]').getAttribute('onchange').match(/kSet\('([^']+)'/)||[])[1],k=c.cats.find(x=>x.id==id);if(!k)return;const td=document.createElement('td');td.innerHTML=`<label class="swl"><input type="checkbox" class="sw" ${k.sw?'checked':''} onchange="kSw('${id}',this.checked)"><span>${k.sw?'Shown':'Hidden'}</span></label>`;tr.insertBefore(td,tr.children[3]||null);const w=tr.querySelector('input[onchange*="\'weight\'"]');if(w){w.min='0';w.step='any';w.title='Any number, including 0. Weights are relative, so they do not have to add up to 100.'}});
 const pa=tb.nextElementSibling;if(pa&&!document.querySelector('.recw'))pa.insertAdjacentHTML('afterend',`<div class="recw"><div><b>Recommended:</b> Summative 50 · Formative 40 · Final 10 <span class="mt">— any weights work (including 0, with no limit); they are relative, so 60/30/10 or 5/3/1 also work. Hidden weights still count toward the grade.</span></div><button class="btn s sm" onclick="cfm('Set Summative 50, Formative 40 and Final 10 (adding any that are missing)?','kRec()')">Apply recommended</button></div>`)}};
+
+/* ===== 1.23.11.1: grade book color style per class: Fill colored (default) / Line colored / No color ===== */
+const CMN={fill:'Fill colored (default)',line:'Line colored',none:'No color'};
+function cmSet(v){const c=C();if(!c)return;c.cmode=v;c.preset='colored';save();R();pop('Grade Book colors: '+CMN[v].replace(' (default)',''))}
+const _R123111=R;R=function(){const c=U&&U.role=='t'&&D&&D.classes.length?C():null;if(c){if(!c.cmode)c.cmode='fill';if(c.preset!='colored')c.preset='colored'}_R123111();const b=document.body;['fill','line','none'].forEach(m=>b.classList.toggle('gbm-'+m,!!c&&c.cmode==m));
+if(c&&pg=='gb'){const s=document.querySelector('main select[onchange^="cSet(\'preset\'"]');if(s){const l=s.closest('label');const h=`<select data-cd="1" class="cmsel" onchange="cmSet(this.value)" title="Grade Book colors">${Object.keys(CMN).map(k=>`<option value="${k}" ${c.cmode==k?'selected':''}>${CMN[k]}</option>`).join('')}</select>`;if(l){l.innerHTML='Colors '+h}else s.outerHTML=h}}};

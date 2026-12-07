@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.11.2
+- Fixed: Fill colored score cells showed only a thin colored edge (since 1.23.6.1 the cell text boxes had a white background covering the fill).
+- Letter style presets in Class Settings: **A B C D F (default)**, Plus / minus, A B C D E, Pass / Fail, or No letter. Rounding still applies to every style.
+
+## 1.23.11.1
+- Grade Book **Colors** setting per class (replaces Preset): **Fill colored** (green/red cells, default), **Line colored** (a green or red bar under each cell) or **No color**. Draft (yellow) and error (red !) markers work in every style.
+
 ## 1.23.10.1
 - Each category has a **Weight shown to students** switch in Class Settings, off by default. Hidden weights still count toward the grade; students just do not see the number.
 - Weights accept any number, including 0, with no upper limit (they are relative). A **Recommended** strip offers Summative 50 · Formative 40 · Final 10 with one click.

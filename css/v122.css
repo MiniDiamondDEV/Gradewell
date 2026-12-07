@@ -161,3 +161,12 @@ input.sw{appearance:none;-webkit-appearance:none;width:38px!important;height:22p
 input.sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}input.sw:checked{background:#1d5fd6}input.sw:checked::after{left:19px}input.sw:focus-visible{outline:2px solid #1d5fd666;outline-offset:2px}
 .swl{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:#444}.catt td,.catt th{text-align:left!important}
 .recw{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 0;padding:10px 12px;border:1px dashed #9db8ea;border-radius:6px;background:#f5f9ff}
+/* 1.23.11.1: grade book color styles */
+body.gbm-line main table td.p,body.gbm-line main table td.f{background:transparent!important}body.gbm-line main table td.p{box-shadow:inset 0 -4px 0 #34c759!important}body.gbm-line main table td.f{box-shadow:inset 0 -4px 0 #ff3b30!important}
+body.gbm-line main table td.c0.f input,body.gbm-line main table td.f{color:#c62828}
+body.gbm-none main table td.p,body.gbm-none main table td.f{background:transparent!important;box-shadow:none!important}
+body.gbm-line main table td.c0.cerr,body.gbm-none main table td.c0.cerr{box-shadow:inset 4px 0 0 #d32f2f!important}body.gbm-line main table td.c0.dft,body.gbm-none main table td.c0.dft{box-shadow:inset 4px 0 0 #f2c200!important}
+.cmsel{min-width:170px}
+/* 1.23.11.1 fix: score-cell text boxes are see-through again so Fill colored shows */
+td.c0 input{background:transparent!important}td.c0.dft input{background:#fff3a8!important}td.c0.cerr input{background:transparent!important}
+body.gbm-fill td.c0.f.fl-L input,body.gbm-fill td.c0.f input{color:#111!important}
