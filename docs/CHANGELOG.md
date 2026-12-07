@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.10.1
+- Each category has a **Weight shown to students** switch in Class Settings, off by default. Hidden weights still count toward the grade; students just do not see the number.
+- Weights accept any number, including 0, with no upper limit (they are relative). A **Recommended** strip offers Summative 50 · Formative 40 · Final 10 with one click.
+- The class-level "show weights" option now only affects the teacher Grade Book.
+
 ## 1.23.9.1
 - Cloud saves now run one at a time. Before, an automatic upload and a Save could overlap and one would fail with "Changed on another device" (SYNC-409) even with one device.
 - Live sync: when your gradebook is saved from another device or tab, this screen loads the newer copy automatically and says so. If this screen has unsaved changes it warns you instead of overwriting them.

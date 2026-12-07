@@ -392,7 +392,7 @@ ${per().map((p) => `<div class="bar">${p[0]}: <b>${D.closed[p[0]] ? "Closed" : "
       return `<label>${p[0]} <small class="n">${p[1]}</small><br><input type="number" value="${(_a = (c.pw || {})[p[0]]) != null ? _a : 100}" style="width:90px" onchange="pwSet('${p[0]}',this.value)"></label>`;
     }).join(" &nbsp; ")}</div><small class="n">Weights are used only in Weighted mode. Students see Final Avg under Grading Information.</small></div><div class="card"><h3>Periods: Show &amp; Include</h3>${per().map((p) => `<div class="bar"><b>${p[0]}</b> ${p[1]} &nbsp; <label><input type="checkbox" ${(c.pv || {})[p[0]] === false ? "" : "checked"} onchange="pfSet('${p[0]}','pv',this.checked)"> Show to student</label> &nbsp; <label><input type="checkbox" ${(c.pi || {})[p[0]] === false ? "" : "checked"} onchange="pfSet('${p[0]}','pi',this.checked)"> Include in Weighted Final Avg</label></div>`).join("")}<small class="n">Hidden periods do not appear in the student view. Include controls which periods count in Weighted Final Avg.</small></div><div class="card"><h3>Auto Save</h3><select onchange="asSet(this.value)"><option value="draft" ${asMode() == "draft" ? "selected" : ""}>Save drafts to the cloud automatically (yellow)</option><option value="gb" ${asMode() == "gb" ? "selected" : ""}>Save straight to gradebook</option><option value="off" ${asMode() == "off" ? "selected" : ""}>Keep drafts until I press Save (yellow) — default</option></select><br><small class="n">Yellow cells are draft grades. Drafts are not counted in grades and are not shown to students until you press Save, which saves them to the gradebook.</small></div><div class="card"><h3>Score Rounding</h3><div class="bar"><span>Status: <b>${rdOf(c).on ? "On · " + rdOf(c).dp + " decimal place(s) · " + { nearest: "nearest", up: "round up", down: "round down", half: "nearest 0.5" }[rdOf(c).m] : "Off (default)"}</b></span> <button class="btn" onclick="rdAsk()">Change rounding…</button></div><small class="n">Scores are not rounded unless you turn rounding on. Rounding applies to scores you enter from now on, unless you use Apply to existing scores.</small></div><div class="card"><h3>Semester Dates</h3><div class="bar"><label><b>S1</b> start <input type="date" value="${semOf("S1").s}" onchange="semSet('S1','s',this.value)"></label> <label>end <input type="date" value="${semOf("S1").e}" onchange="semSet('S1','e',this.value)"></label></div><div class="bar"><label><b>S2</b> start <input type="date" value="${semOf("S2").s}" onchange="semSet('S2','s',this.value)"></label> <label>end <input type="date" value="${semOf("S2").e}" onchange="semSet('S2','e',this.value)"></label></div><table class="al" style="width:100%"><thead><tr><th>Progress period</th><th>Ends</th></tr></thead><tbody>${Object.keys(PW).map((k) => `<tr><td>${esc({ "S1-4.5": "4 1/2 Week Progress", "S1-9": "9 Week Progress", "S1-13.5": "13 1/2 Weeks Progress", "S1-18": "18 Week Progress" }[k])}</td><td>${esc((PD[k] || "").split(" - ")[1] || "")}</td></tr>`).join("")}</tbody></table><small class="n">Progress periods adjust automatically from the semester dates, in the same proportions as 4 1/2, 9, 13 1/2 and 18 weeks. Posted grades use these end dates.</small></div><div class="card"><h3>Letter Grade Scale</h3><div class="bar">${["A", "B", "C", "D"].map((k) => `${k} ≥ <input type="number" value="${(c.scale || DSC)[k]}" style="width:70px" onchange="scSet('${k}',this.value)">`).join(" &nbsp; ")} &nbsp; F = below D</div><small class="n">Defaults: A 90 · B 80 · C 71 · D 70 · F 0. Under these defaults D covers 70 to 70.99 because C starts at 71.</small></div>
 <div class="card"><h3>Attendance</h3><label><input type="checkbox" ${c.lunch ? "checked" : ""} onchange="cSet('lunch',this.checked)"> Enable Lunch Count on Attendance</label></div>
-<div class="card"><h3>Section</h3><div class="bar"><input value="${esc(c.name)}" onchange="cSet('name',this.value)"><input value="${esc(c.per)}" style="width:90px" onchange="cSet('per',this.value)"><label>Default max points <input type="number" value="${c.maxPts || 100}" style="width:90px" onchange="cSet('maxPts',+this.value||100)"></label><label><input type="checkbox" ${c.show ? "checked" : ""} onchange="cSet('show',this.checked)"> Show category weights in Grade Book &amp; student view</label></div></div>
+<div class="card"><h3>Section</h3><div class="bar"><input value="${esc(c.name)}" onchange="cSet('name',this.value)"><input value="${esc(c.per)}" style="width:90px" onchange="cSet('per',this.value)"><label>Default max points <input type="number" value="${c.maxPts || 100}" style="width:90px" onchange="cSet('maxPts',+this.value||100)"></label><label><input type="checkbox" ${c.show ? "checked" : ""} onchange="cSet('show',this.checked)"> Show category weights in the Grade Book (teacher only)</label></div></div>
 <div class="card"><h3>Categories, Weights &amp; Multipliers</h3><table><tr><th>Category</th><th>Weight %</th><th>Multiplier</th><th></th></tr>${c.cats.map((k) => `<tr><td><input value="${esc(k.name)}" onchange="kSet('${k.id}','name',this.value)"></td><td><input type="number" value="${k.weight}" style="width:70px" onchange="kSet('${k.id}','weight',this.value)"></td><td><input type="number" step="0.1" value="${k.mult}" style="width:70px" onchange="kSet('${k.id}','mult',this.value)"></td><td><button class="btn s" title="Move up" onclick="mvK('${k.id}',-1)">▲</button> <button class="btn s" title="Move down" onclick="mvK('${k.id}',1)">▼</button> <button class="btn s" onclick="askDelK('${k.id}')">Delete</button></td></tr>`).join("")}</table>
 <p><button class="btn" onclick="addK()">Add Category</button> Total weight: <b>${tw}%</b> <small class="n">${tw > 0 ? "(weighted)" : "(0 = points-based)"} · multiplier 0 = not counted</small></p></div>
 <div class="card"><h3>Total score in class (${T})</h3>${stu(c).map((s) => {
@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.9.1";
+const GW_VER = "1.23.10.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4065,7 +4065,7 @@ stBody = function(c, sid, click) {
       const as = list.filter((a) => a.cat == k.id);
       if (!as.length) return "";
       const r = g.r[k.id] || {}, ck = "c-" + p[0] + "-" + k.id;
-      return `<details class="ctg" data-k="${ck}" ${DST[ck] === false ? "" : "open"} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${c.show ? ` <small class="mt">Weight: ${k.weight}</small>` : ""}</span><span>${r.pct != null ? fmtP(r.pct) : ""}${r.p ? ` <small class="mt">(${+(+r.e).toFixed(2)}/${+(+r.p).toFixed(2)})</small>` : ""}</span></summary>${as.map(row).join("")}</details>`;
+      return `<details class="ctg" data-k="${ck}" ${DST[ck] === false ? "" : "open"} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${k.sw ? ` <small class="mt">Weight: ${k.weight}</small>` : ""}</span><span>${r.pct != null ? fmtP(r.pct) : ""}${r.p ? ` <small class="mt">(${+(+r.e).toFixed(2)}/${+(+r.p).toFixed(2)})</small>` : ""}</span></summary>${as.map(row).join("")}</details>`;
     }).join("");
     return `<details class="pnl" data-k="${pk}" ${op ? "open" : ""} ontoggle="dtog(this)"><summary class="pnh">${hd(p[1], p[0], g.pct, true)}</summary>${cats || '<div class="ne">No assignments yet.</div>'}</details>`;
   }).join("");
@@ -4493,7 +4493,7 @@ stBody = function(c, sid, click) {
       const as = list.filter((a) => a.cat == k.id);
       if (!as.length) return "";
       const ck = "c-" + p[0] + "-" + k.id;
-      return `<details class="ctg" data-k="${ck}" ${DST[ck] === false ? "" : "open"} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${c.show ? `<br><small class="mt">Weight: ${k.weight}</small>` : ""}</span><span class="pm"></span></summary>${as.map(row).join("")}</details>`;
+      return `<details class="ctg" data-k="${ck}" ${DST[ck] === false ? "" : "open"} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${k.sw ? `<br><small class="mt">Weight: ${k.weight}</small>` : ""}</span><span class="pm"></span></summary>${as.map(row).join("")}</details>`;
     }).join("");
     return `<details class="pnl" data-k="${pk}" ${DST[pk] === false ? "" : "open"} ontoggle="dtog(this)"><summary class="pnh">${hd(p[1], pv != null ? pv : g.pct, pv != null)}</summary>${cats || '<div class="ne">No assignments yet.</div>'}</details>`;
   }).join("");
@@ -6830,6 +6830,63 @@ const _R12391 = R;
 R = function() {
   _R12391();
   if (U && U.role == "t" && !PREV) liveSync();
+};
+function kSw(id, on) {
+  const k = C().cats.find((x) => x.id == id);
+  if (!k) return;
+  k.sw = on;
+  save();
+  R();
+  pop(on ? k.name + " weight shown to students" : k.name + " weight hidden from students");
+}
+function kRec() {
+  const c = C(), rec = [["Summative", 50], ["Formative", 40], ["Final", 10]];
+  rec.forEach(([n, w]) => {
+    let k = c.cats.find((x) => x.name.trim().toLowerCase() == n.toLowerCase());
+    if (!k) {
+      k = { id: uid(), name: n, weight: w, mult: 1 };
+      c.cats.push(k);
+    }
+    k.weight = w;
+  });
+  save();
+  R();
+  pop("Recommended weights applied: Summative 50 · Formative 40 · Final 10");
+}
+const _R123101 = R;
+R = function() {
+  _R123101();
+  if (!U || U.role != "t" || pg != "set") return;
+  const c = C();
+  if (!c) return;
+  const rows = [...document.querySelectorAll("main tr")].filter((tr) => tr.querySelector('input[onchange^="kSet("]'));
+  if (!rows.length) return;
+  const tb = rows[0].closest("table");
+  if (tb && !tb.dataset.sw) {
+    tb.dataset.sw = "1";
+    tb.classList.add("al", "catt");
+    const hr = tb.querySelector("tr");
+    if (hr) {
+      const th = document.createElement("th");
+      th.textContent = "Weight shown to students";
+      hr.insertBefore(th, hr.children[3] || null);
+    }
+    rows.forEach((tr) => {
+      const id = (tr.querySelector('input[onchange^="kSet("]').getAttribute("onchange").match(/kSet\('([^']+)'/) || [])[1], k = c.cats.find((x) => x.id == id);
+      if (!k) return;
+      const td = document.createElement("td");
+      td.innerHTML = `<label class="swl"><input type="checkbox" class="sw" ${k.sw ? "checked" : ""} onchange="kSw('${id}',this.checked)"><span>${k.sw ? "Shown" : "Hidden"}</span></label>`;
+      tr.insertBefore(td, tr.children[3] || null);
+      const w = tr.querySelector(`input[onchange*="'weight'"]`);
+      if (w) {
+        w.min = "0";
+        w.step = "any";
+        w.title = "Any number, including 0. Weights are relative, so they do not have to add up to 100.";
+      }
+    });
+    const pa = tb.nextElementSibling;
+    if (pa && !document.querySelector(".recw")) pa.insertAdjacentHTML("afterend", `<div class="recw"><div><b>Recommended:</b> Summative 50 · Formative 40 · Final 10 <span class="mt">— any weights work (including 0, with no limit); they are relative, so 60/30/10 or 5/3/1 also work. Hidden weights still count toward the grade.</span></div><button class="btn s sm" onclick="cfm('Set Summative 50, Formative 40 and Final 10 (adding any that are missing)?','kRec()')">Apply recommended</button></div>`);
+  }
 };
 load();
 R();
