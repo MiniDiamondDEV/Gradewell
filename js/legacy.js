@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.12.1";
+const GW_VER = "1.23.13.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -7044,6 +7044,101 @@ R = function() {
       i.readOnly = true;
       i.parentNode.classList.add("lkd");
     });
+  }
+};
+const WDN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function schoolDay(ds) {
+  ds = ds || today;
+  const d = /* @__PURE__ */ new Date(ds + "T12:00:00"), w = d.getDay();
+  if (w == 0 || w == 6) return { ok: false, why: "No school today (" + WDN[w] + ")" };
+  try {
+    const t = utcOf(ds), s1 = semOf("S1"), s2 = semOf("S2");
+    if (t < utcOf(s1.s) || t > utcOf(s2.e)) return { ok: false, why: "Outside the school year" };
+    if (t > utcOf(s1.e) && t < utcOf(s2.s)) return { ok: false, why: "Semester break" };
+  } catch (e) {
+  }
+  return { ok: true };
+}
+const attKey = (c, ds) => c.id + "|" + (ds || today), attDone = (c, ds) => (D.attDone || {})[attKey(c, ds)];
+function attMark(on) {
+  const c = C();
+  if (!c) return;
+  D.attDone = D.attDone || {};
+  const k = attKey(c, dt);
+  const d = D.att[k] = D.att[k] || {};
+  withActive(() => stu(c).forEach((s) => {
+    const v = d[s.id] = d[s.id] || {};
+    if (!v.s) v.s = "P";
+  }));
+  if (on) D.attDone[k] = Date.now();
+  else delete D.attDone[k];
+  save();
+  R();
+  pop(on ? "Attendance marked done for " + fd(dt) : "Attendance reopened for " + fd(dt));
+}
+function needGrade(c) {
+  const ss = withActive(() => stu(c).map((s) => s.id));
+  return c.as.filter((a) => !a.draft && a.due && a.due <= today && tm(a) == T && ss.some((sid) => !String(dv(c, sid, a.id)).trim())).length;
+}
+const draftsOf = (c) => Object.values(c.dr || {}).reduce((n, o) => n + Object.keys(o || {}).length, 0);
+const bub = (n, k) => n ? `<i class="bub ${k || ""}">${n > 99 ? "99+" : n}</i>` : "";
+const _nt123131 = notes;
+notes = function() {
+  const r = _nt123131.apply(this, arguments) || [];
+  if (U && U.role == "t") {
+    const sd = schoolDay();
+    if (sd.ok) D.classes.forEach((c) => {
+      if (!attDone(c)) r.unshift("Attendance not marked done today: " + esc(c.name));
+    });
+  }
+  return r;
+};
+const _R123131 = R;
+R = function() {
+  _R123131();
+  if (!U || U.role != "t" || PREV) return;
+  const sd = schoolDay();
+  const nav = (k) => [...document.querySelectorAll("nav a")].find((x) => (x.getAttribute("onclick") || "").includes("pg='" + k + "'"));
+  const setB = (k, n, cls) => {
+    const a = nav(k);
+    if (!a) return;
+    let e = a.querySelector(".bub");
+    if (e) e.remove();
+    if (n) a.insertAdjacentHTML("beforeend", bub(n, cls));
+  };
+  setB("att", sd.ok ? D.classes.filter((c) => !attDone(c)).length : 0, "warn");
+  setB("asg", D.classes.reduce((n, c) => n + needGrade(c), 0));
+  setB("gb", D.classes.reduce((n, c) => n + draftsOf(c), 0), "warn");
+  if (pg == "cc") document.querySelectorAll(".tc").forEach((t, i) => {
+    const c = D.classes[i];
+    if (!c || t.querySelector(".tca2")) return;
+    const done = attDone(c);
+    const strip = !sd.ok ? `<div class="tca2 off">${ic("cal", 16, "#777")}<span>${sd.why}</span></div>` : done ? `<div class="tca2 ok">${ic("check", 16, "#2e7d32")}<span>Attendance done at ${new Date(done).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div>` : `<div class="tca2 warn">${ic("clock", 16, "#8d6e00")}<span>Attendance not taken today</span><button class="btn s sm" onclick="cid='${c.id}';pg='att';ATV='list';dt=today;R()">Take attendance</button></div>`;
+    const tca = t.querySelector(".tca");
+    if (tca) tca.insertAdjacentHTML("beforebegin", strip);
+    t.querySelectorAll(".tca button").forEach((b) => {
+      const tt = b.title;
+      let n = 0, k = "";
+      if (tt == "Assignments") n = needGrade(c);
+      else if (tt == "Grade Book") {
+        n = draftsOf(c);
+        k = "warn";
+      } else if (tt == "Attendance" && sd.ok && !done) {
+        n = "!";
+        k = "warn";
+      }
+      if (n) {
+        b.classList.add("hasb");
+        b.insertAdjacentHTML("beforeend", bub(n, k));
+      }
+    });
+  });
+  if (pg == "att") {
+    const c = C(), h = document.querySelector("main h2");
+    if (c && h && !document.querySelector(".atdn")) {
+      const s2 = schoolDay(dt), done = attDone(c, dt), k = attKey(c, dt);
+      h.insertAdjacentHTML("afterend", done ? `<div class="atdn ok">${ic("check", 18, "#2e7d32")}<span><b>Attendance done</b> for ${dLong(dt)} at ${new Date(done).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.</span><button class="btn s sm" onclick="attMark(false)">Undo</button></div>` : !s2.ok ? `<div class="atdn off">${ic("cal", 18, "#777")}<span>${s2.why}. You can still record attendance if needed.</span></div>` : `<div class="atdn warn">${ic("clock", 18, "#8d6e00")}<span><b>Attendance for ${dLong(dt)} is not marked done.</b> Check each student, then mark it done.</span><button class="btn" onclick="attMark(true)">Mark attendance done</button></div>`);
+    }
   }
 };
 load();

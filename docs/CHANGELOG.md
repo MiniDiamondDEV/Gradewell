@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.13.1
+- Daily attendance check on school days (Monday–Friday inside the school year, not during the semester break): each Teaching Center card shows a yellow "Attendance not taken today" with **Take attendance**, or a green "Attendance done at 8:05 AM", or "No school today".
+- Attendance page: **Mark attendance done** (and Undo). Opening the page alone no longer counts as taken.
+- Bubbles: sidebar Attendance (classes not done today, yellow), Assignments (assignments due by today still missing scores, red), Grade Book (unsaved draft grades, yellow); the same bubbles on each card's buttons. The bell lists classes whose attendance is not done.
+
 ## 1.23.12.1
 - Each Teaching Center card has a **Close grading** switch (per semester, so a full-year class closing S1 keeps S2 open). Closing asks twice (Continue, then type CLOSE) and locks every grade and assignment in that class; students still see grades. It can be reopened only after 24 hours.
 - Grading closes **automatically and permanently** 5–7 days (picked at random per class) after the class's semester end date.
