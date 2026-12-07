@@ -438,3 +438,22 @@ gcard2=semWrap(gcard2);stBody=semWrap(stBody);
 const _R12381=R;R=function(){if(U&&U.role=='t'&&D&&D.mode=='p4'){const c=C();if(c&&c.id!==LASTCID){LASTCID=c.id;T=classSem(c)}}_R12381();if(!U||U.role!='t')return;
 if(pg=='cls'){const cr=$('#cr');if(cr&&!$('#csem'))cr.insertAdjacentHTML('afterend',semSel('csem','auto'));document.querySelectorAll('.crow').forEach((row,i)=>{const c=D.classes[i],t=row.querySelector('.ctop');if(c&&t&&!t.querySelector('.semtag'))t.insertAdjacentHTML('beforeend',`<span class="semtag" title="${c.sem=='S1'||c.sem=='S2'?'Set by you':'Automatic from dates'}">${classSem(c)}${c.sem=='S1'||c.sem=='S2'?'':' · Auto'}</span>`)})}
 if(pg=='cc')document.querySelectorAll('.tc').forEach((t,i)=>{const c=D.classes[i],m=t.querySelector('.tb .mt');if(c&&m&&!m.querySelector('.semtag'))m.insertAdjacentHTML('beforeend',` <span class="semtag">${classSem(c)}</span>`)})};
+
+/* ===== 1.23.9.1: cloud writes run one at a time, live updates from other devices, longer update history, score history ===== */
+/* 1. queue: never two cloud writes at once (stops false "Changed on another device" errors) */
+let CWQ=Promise.resolve(),WRITING=0;
+const queued=f=>function(){const a=arguments,self=this,run=()=>{WRITING++;return Promise.resolve(f.apply(self,a)).finally(()=>{WRITING--})};const p=CWQ.then(run,run);CWQ=p.catch(()=>{});return p};
+cloudSave=queued(cloudSave);cloudUp=queued(cloudUp);
+/* 2. live sync: when another device saves a newer version, load it (or warn if this screen has unsaved work) */
+let LIVEREF=null,LIVEUID=null,REMWARN=0;
+function liveSync(){if(typeof FB=='undefined'||!FB||!FBU||FBU.uid===LIVEUID)return;if(LIVEREF)LIVEREF.off();LIVEUID=FBU.uid;LIVEREF=FB.db.ref(cloudPath()+'/version');
+LIVEREF.on('value',snap=>{const v=snap.val()||0;if(WRITING||!U||v<=LASTV)return;if(dirty||NDIRTY||pendN()){if(Date.now()-REMWARN>60000){REMWARN=Date.now();gwWarn('<b>Changed on another device.</b> This screen has unsaved changes. Save them first or reload to get the latest copy.',0)}return}
+FB.db.ref(cloudPath()).once('value').then(s=>{const r=s.val();if(!r||!r.data||(r.version||0)<=LASTV||dirty||NDIRTY||pendN())return;const keepT=D.t;D=JSON.parse(r.data);D.t=Object.assign({},D.t||{},keepT||{});LASTV=r.version||0;markSaved();try{pdSync()}catch(e){}R();pop('Updated with the latest changes from another device')}).catch(()=>{})},()=>{})}
+/* 3. keep more update history so student notifications and Grade Book Updates are not cut off */
+trimUpd=function(){if(D.upd&&D.upd.length>4000)D.upd=D.upd.slice(-4000)};
+/* 4. score history on the assignment page (student) and the student-view side panel (teacher) */
+function histH(c,sid,a){const H=UPD().filter(u=>u.kind=='score'&&u.cid==c.id&&u.sid==sid&&u.aid==a.id).sort((x,y)=>y.t-x.t);if(!H.length)return'';
+return`<div class="ads"><div class="h">Score history</div>${H.slice(0,20).map(u=>`<div class="r"><span class="mt">${whenT(u.t)}</span><span>${esc(scLine(a,u.v))}${u.old?` <span class="mt">(was ${esc(sVal(P(u.old))||u.old)})</span>`:''}</span></div>`).join('')}</div>`}
+const _asd12391=PG.asd;PG.asd=function(){const h=_asd12391();if(pg!='asd'||!AD)return h;const c=clsOf(AD.cid),a=c&&c.as.find(x=>x.id==AD.aid);if(!a||P((c.sc[U.id]||{})[a.id]).f.includes('X'))return h;const x=histH(c,U.id,a);return x?h.replace(/<\/div>$/,x+'</div>'):h};
+const _svA12391=svA;svA=function(aid){_svA12391(aid);const c=C(),a=c&&c.as.find(x=>x.id==aid),e=$('#dr2 .adc');if(a&&e&&SVS)e.insertAdjacentHTML('beforeend',histH(c,SVS,a))};
+const _R12391=R;R=function(){_R12391();if(U&&U.role=='t'&&!PREV)liveSync()};

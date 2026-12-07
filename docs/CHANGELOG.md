@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.9.1
+- Cloud saves now run one at a time. Before, an automatic upload and a Save could overlap and one would fail with "Changed on another device" (SYNC-409) even with one device.
+- Live sync: when your gradebook is saved from another device or tab, this screen loads the newer copy automatically and says so. If this screen has unsaved changes it warns you instead of overwriting them.
+- Grade update history keeps the last 4,000 changes (was 600), so student notifications and Grade Book Updates are not cut off in big classes.
+- Assignment pages (student) and the teacher's student-view panel show a **Score history**: when each score changed, the new value with flags, and what it was before.
+
 ## 1.23.8.1
 - Each class has a semester: **Auto** (S1 or S2 from today's date and your semester dates) or set to S1 / S2 when you create or edit the class. Classes and Teaching Center cards show the semester tag.
 - Opening a class switches the Grade Book to that class's semester; students see each course in its own semester unless they pick S1/S2 themselves.
