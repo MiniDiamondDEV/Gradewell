@@ -134,3 +134,7 @@ nav a[onclick*="pg='set'"]:hover svg{transform:rotate(90deg) scale(1.08)}nav a[o
 /* 1.23.3.2: composer shortcuts */
 .mdks summary{cursor:pointer;color:#3f74d6;font-size:12px;display:inline}.mdks[open]{flex-basis:100%}.mdks div{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:12px;color:#444}
 kbd{font:11px ui-monospace,Consolas,monospace;background:#fff;border:1px solid #c9d1de;border-bottom-width:2px;border-radius:4px;padding:1px 5px}.mdfoot{flex-wrap:wrap;gap:6px}
+/* 1.23.5.1: subject box */
+.sbjw{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:4px 0 10px}.sbjl{grid-column:1/-1;font-size:12.5px;font-weight:500;color:#333}
+#mgsub{grid-column:1/-1;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #c9d1de;border-radius:6px;font:500 15px Roboto,Arial,sans-serif;background:#fff}#mgsub:focus{outline:2px solid #1d5fd655;border-color:#1d5fd6}
+.sbjc{grid-column:1/-1;text-align:right}.sbjc .warn{color:#b26a00}

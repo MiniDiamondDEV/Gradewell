@@ -385,7 +385,7 @@ ${free.length ? `<div class="bar"><select id="ex">${free.map((s) => `<option val
   set() {
     const c = C(), tw = c.cats.reduce((a, k) => a + (+k.weight || 0), 0);
     return `<h2>Class Settings</h2><div class="bar">${csel()}<button class="btn sv" onclick="commit()">Save</button></div>${err ? `<div class="err">${err}</div>` : ""}
-<div class="card"><h3>Grading Periods</h3><div class="bar"><label>Type <select onchange="setMode(this.value)">${Object.keys(MODES).map((m) => `<option value="${m}" ${m == D.mode ? "selected" : ""}>${MODES[m]}</option>`).join("")}</select></label><label>Current period <select onchange="D.cur=this.value;T=D.cur;save();R()">${(D.mode === "p4" ? [["S1"]] : []).concat(per()).map((p) => `<option ${p[0] == D.cur ? "selected" : ""}>${p[0]}</option>`).join("")}</select></label></div>
+<div class="card"><h3>Grading Periods</h3><div class="bar"><label>Type <select onchange="setMode(this.value)">${Object.keys(MODES).map((m) => `<option value="${m}" ${m == D.mode ? "selected" : ""}>${MODES[m]}</option>`).join("")}</select></label><label>Current period <select onchange="D.cur=this.value;T=D.cur;save();R()">${(D.mode === "p4" ? [["S1"], ["S2"]] : per()).map((p) => `<option ${p[0] == D.cur ? "selected" : ""}>${p[0]}</option>`).join("")}</select></label></div>
 ${per().map((p) => `<div class="bar">${p[0]}: <b>${D.closed[p[0]] ? "Closed" : "Open"}</b> <button class="btn s" onclick="cfm('${D.closed[p[0]] ? "Reopen" : "Close"} grading period ${p[0]}?','togP(\\'${p[0]}\\')')">${D.closed[p[0]] ? "Reopen" : "Close"}</button></div>`).join("")}<small class="n">Changing the type resets closed periods. A closed period locks scores and assignments.</small></div>
 <div class="card"><h3>Final Average &amp; Progress Weights</h3><div class="bar"><label><b>Final Avg</b> <select onchange="cSet('fa',this.value)"><option value="current" ${(c.fa || "current") == "current" ? "selected" : ""}>Current Average (default)</option><option value="weighted" ${c.fa == "weighted" ? "selected" : ""}>Weighted (recommended for AP / Honors)</option></select></label></div><div class="bar">${per().map((p) => {
       var _a;
@@ -1607,7 +1607,7 @@ function calc(c, sid, t = T, ids) {
   return { pct: wt > 0 ? ws / wt : Tp > 0 ? E / Tp * 100 : null, r, E, T: Tp };
 }
 function psel() {
-  const o = (D.mode === "p4" ? [["S1", "S1 · Overall (all 4 periods)"]] : []).concat(per().map((p) => [p[0], p[1] + " (" + p[0] + ")"]));
+  const o = (D.mode === "p4" ? [["S1", "S1 · Overall (all 4 periods)"], ["S2", "S2 · Overall (all 4 periods)"]] : []).concat(per().map((p) => [p[0], p[1] + " (" + p[0] + ")"]));
   return `<select onchange="T=this.value;R()">${o.map((p) => `<option value="${p[0]}" ${p[0] == T ? "selected" : ""}>${esc(p[1])}${D.closed[p[0]] ? " (Closed)" : ""}</option>`).join("")}</select>`;
 }
 function askPost() {
@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.4.1";
+const GW_VER = "1.23.5.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4432,7 +4432,7 @@ PG.td = function() {
     return irow({ k: "cmp", t: esc(c.name), s: esc(u.label) + "<br>Updated: " + whenT(u.t), v: u.v == null ? "" : `<b>${gNum(u.v)}</b>`, on: `cid='${c.id}';sel=1;pg='gr';R()` });
   }).join("")], at: [`Attendance (${at.length})`, at.map((x) => irow({ k: "cmp", t: esc(x.c.name), s: fd(x.d), v: `<span class="fch at-${x.s}">${ATN[x.s]}</span>`, on: "pg='at';R()" })).join("")] };
   const box = (t, b) => `<div class="box"><div class="bh">${t}</div>${b}</div>`, ann = nt.filter((n) => n.msg && n.type == "announcement"), inb = nt.filter((n) => n.msg && n.type != "announcement");
-  return `<h2>Student Profile</h2><div class="hgrid"><div><div class="box prof"><div class="av2">${esc(ini(s.name))}</div><div><div class="pn2">${esc(s.name || "")}</div><div class="sub">Student · ${SCHOOL}</div><div class="sub">${dLong(today)} · Term ${esc(D.cur)}</div></div></div>
+  return `<h2>Student Profile</h2><div class="hgrid"><div><div class="box prof"><div class="av2">${esc(ini(s.name))}</div><div><div class="pn2">${esc(s.name || "")}</div><div class="sub">Student · ${SCHOOL}</div><div class="sub">${dLong(today)} · Term ${esc(SEMV())}</div></div></div>
 ${box("Today's Schedule", cls.length ? cls.map((c) => `<div class="srow2"><span class="pc">${esc(/^\d$/.test(c.per) ? "0" + c.per : c.per)}</span><div><a class="lk" onclick="cid='${c.id}';sel=1;pg='gr';R()">${esc(c.name)}</a><div class="sub">${esc(c.time || "")}${c.room ? " · Rm " + esc(c.room) : ""}</div></div></div>`).join("") : '<div class="ne">No schedule information available.</div>')}
 ${box("Assignments: To-Do", tabs(TDT, Object.keys(TT).map((k) => [k, TT[k][0] + (k == "mi" ? ` (${TT[k][1].length})` : "")]), "TDT") + (TT[TDT][1].map((x) => arow2(x, "cmp")).join("") || '<div class="ne">No assignments.</div>'))}
 ${box("Recent Updates: Last Two Weeks", tabs(TDU, Object.keys(UU).map((k) => [k, UU[k][0]]), "TDU") + (UU[TDU][1] || '<div class="ne">No updates in the last two weeks.</div>'))}</div>
@@ -4460,7 +4460,7 @@ let GRH = false, GRX = {}, GRS = false;
 function gcard2(c, sid) {
   const op = GRX[c.id] !== false, top = topK(c), post = c.post || {}, rows = per().map((p) => {
     const hid = (c.pv || {})[p[0]] === false, pv = hid ? null : (post[p[0]] || {})[sid], isT = !hid && p[0] == top;
-    return { l: p[1], v: pv != null ? pv : isT ? calc(c, sid, D.mode == "p4" ? "S1" : p[0]).pct : null, posted: pv != null, top: isT };
+    return { l: p[1], v: pv != null ? pv : isT ? calc(c, sid, D.mode == "p4" ? SEMC() : p[0]).pct : null, posted: pv != null, top: isT };
   });
   let fa = null;
   try {
@@ -4474,13 +4474,13 @@ function gcard2(c, sid) {
 PG.gr = function() {
   const sid = U.id, cls = mine(), c = C();
   if (sel && c && cls.includes(c)) return `<div class="ich">${bk("sel=null;R()")}<h2>${esc(c.name)}</h2><span class="sp"></span></div><div class="box icb">${stBody(c, sid, "openMd")}</div>`;
-  return `<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(D.cur)}</button></div><span class="sp"></span><a class="lk" onclick="GRS=!GRS;R()">Settings ${GRS ? "&#9652;" : "&#9662;"}</a></div><div class="pad2">Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></div>
+  return `<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div><span class="sp"></span><a class="lk" onclick="GRS=!GRS;R()">Settings ${GRS ? "&#9652;" : "&#9662;"}</a></div><div class="pad2">Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></div>
 ${GRS ? `<div class="gset"><b>Grades Settings</b><label><input type="checkbox" ${GRH ? "checked" : ""} onchange="GRH=this.checked;R()"> Hide rows without grades or assignments</label><div class="bar"><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=true);R()">Expand All</button><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=false);R()">Collapse All</button></div></div>` : ""}
 ${cls.map((k) => gcard2(k, sid)).join("") || '<div class="ne">You are not enrolled in any classes yet.</div>'}</div>`;
 };
 stBody = function(c, sid, click) {
   const p4 = D.mode == "p4", top = topK(c), ps = per();
-  const info = `<button class="ib2" title="Grading information" onclick="event.preventDefault();event.stopPropagation();giOpen('${c.id}','${sid}')">i</button>`, hd = (t, v, po) => `<span class="pnt">(${esc(D.cur)}) ${esc(t)}</span><span class="pnv">${gv(v, po)}</span>${info}`;
+  const info = `<button class="ib2" title="Grading information" onclick="event.preventDefault();event.stopPropagation();giOpen('${c.id}','${sid}')">i</button>`, hd = (t, v, po) => `<span class="pnt">(${esc(SEMV())}) ${esc(t)}</span><span class="pnv">${gv(v, po)}</span>${info}`;
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
     return `<div class="grow" onclick="${click}('${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${nc(c, a) ? '<div class="sub">(not included in the grade calculation)</div>' : ""}${mu != 1 && mu != 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0" title="${esc(cm)}">${cm ? CMI + esc(cm) : ""}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
@@ -4488,7 +4488,7 @@ stBody = function(c, sid, click) {
   const h = ps.map((p) => {
     const pv = (c.pv || {})[p[0]] === false ? null : ((c.post || {})[p[0]] || {})[sid];
     if (p[0] != top) return `<div class="pnl"><div class="pnh">${hd(p[1], pv, true)}</div></div>`;
-    const g = calc(c, sid, p4 ? "S1" : p[0]), list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X") && (p4 || tm(a, p[0]) == p[0])).sort(cmpA), pk = "p-" + p[0];
+    const g = calc(c, sid, p4 ? SEMC() : p[0]), list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X") && (p4 || tm(a, p[0]) == p[0])).sort(cmpA), pk = "p-" + p[0];
     const cats = c.cats.map((k) => {
       const as = list.filter((a) => a.cat == k.id);
       if (!as.length) return "";
@@ -4520,7 +4520,7 @@ PG.at = function() {
   });
   rows.sort((x, y) => y.d.localeCompare(x.d));
   const n = (c, s) => rows.filter((r) => (!c || r.c == c) && r.s == s).length, ev = rows.filter((r) => r.s != "P");
-  return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(D.cur)}</button></div></div><div class="pad2">Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;pg='gr';R()">${esc(c.name)}</a></td><td>${n(c, "A")}</td><td>${n(c, "T")}</td><td>${n(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${n(0, "A")}</b></td><td><b>${n(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
+  return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div></div><div class="pad2">Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;pg='gr';R()">${esc(c.name)}</a></td><td>${n(c, "A")}</td><td>${n(c, "T")}</td><td>${n(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${n(0, "A")}</b></td><td><b>${n(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
 <div class="box icb"><div class="bh">Absences, Tardies &amp; Early Releases</div>${ev.map((r) => `<div class="srow2"><div style="flex:1">${esc(r.c.name)}<div class="sub">${dLong(r.d)}${r.cm ? " · " + esc(r.cm) : ""}</div></div><span class="fch at-${r.s}">${r.s == "O" ? "Early Release" : ATN[r.s]}</span></div>`).join("") || '<div class="ne">No absences or tardies.</div>'}</div>`;
 };
 PG.sch = function() {
@@ -4539,7 +4539,7 @@ docOpen = function(k) {
   const sid = U.id, s = D.st.find((x) => x.id == sid) || {}, lb = k == "CUR" ? "Current Progress Report" : k == "TR" ? "Unofficial Transcript" : (per().find((p) => p[0] == k) || [0, k])[1] + " Report";
   const rows = mine().map((c) => {
     let v;
-    if (k == "CUR") v = calc(c, sid, D.cur).pct;
+    if (k == "CUR") v = calc(c, sid, SEMV()).pct;
     else if (k == "TR") {
       try {
         v = finalAvg(c, sid);
@@ -4549,7 +4549,7 @@ docOpen = function(k) {
     } else v = ((c.post || {})[k] || {})[sid];
     return `<tr><td>${esc(c.per)}</td><td>${esc(c.name)}</td><td>${esc(tchr())}</td><td>${v == null ? "—" : gNum(v)}</td></tr>`;
   }).join("");
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc amd" id="prt"><div class="amh"><div><div class="mt">${SCHOOL} · ${esc(lb)}</div><h2>${esc(s.name || "")}</h2><div class="mt">School year ${syLab()} · Term ${esc(D.cur)} · Generated ${fd(today)} · Simulation document, not an official record</div></div><button class="xb" onclick="md()" aria-label="Close">✕</button></div><div class="ov2" style="padding:14px 20px"><table class="al"><thead><tr><th>Period</th><th>Course</th><th>Teacher</th><th>Grade</th></tr></thead><tbody>${rows}</tbody></table></div><div class="mf"><button class="btn" onclick="docPrint()">Print</button><button class="btn s" onclick="md()">Close</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc amd" id="prt"><div class="amh"><div><div class="mt">${SCHOOL} · ${esc(lb)}</div><h2>${esc(s.name || "")}</h2><div class="mt">School year ${syLab()} · Term ${esc(SEMV())} · Generated ${fd(today)} · Simulation document, not an official record</div></div><button class="xb" onclick="md()" aria-label="Close">✕</button></div><div class="ov2" style="padding:14px 20px"><table class="al"><thead><tr><th>Period</th><th>Course</th><th>Teacher</th><th>Grade</th></tr></thead><tbody>${rows}</tbody></table></div><div class="mf"><button class="btn" onclick="docPrint()">Print</button><button class="btn s" onclick="md()">Close</button></div></div></div>`;
 };
 let MCT = "ann";
 function mcDel() {
@@ -5133,7 +5133,7 @@ const GPEND = {}, gpct = (c, sid) => {
     f = finalAvg(c, sid);
   } catch (e) {
   }
-  return [calc(c, sid, D.mode == "p4" ? "S1" : D.cur).pct, f];
+  return [calc(c, sid, D.mode == "p4" ? SEMC() : D.cur).pct, f];
 };
 const _lu1223 = logUpd;
 logUpd = function(c, sid, aid) {
@@ -5404,7 +5404,7 @@ const _gr12202 = PG.gr;
 PG.gr = function() {
   const sid = U.id, c = C();
   if (!(sel && c && mine().includes(c))) return _gr12202();
-  const back = "sel=null;CTB='gr';R()", term = `<span>Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></span>`;
+  const back = "sel=null;CTB='gr';R()", term = `<span>Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></span>`;
   let body;
   if (CTB == "cur") {
     const list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X")).sort((x, y) => (y.due || "").localeCompare(x.due || ""));
@@ -5414,7 +5414,7 @@ PG.gr = function() {
     }).join("") || '<div class="ne">No assignments yet.</div>'}</div>`;
   } else if (CTB == "cls") {
     const ann = MSGS().filter((x) => x.cid == c.id && (x.to == "all" || (x.to || []).includes(sid))).sort((x, y) => y.t - x.t);
-    body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", D.cur + " (" + (PD[D.cur] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
+    body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", D.cur + " (" + (PD[SEMV()] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
 <div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdR(n.t)} · ${esc(n.from || "")}</div><div style="padding:6px 0 0">${mdh(n.body)}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
   } else body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb gdet"><div class="tbar pad">${term}</div>${stBody(c, sid, "openMd")}</div>`;
   return crsHdr(c, CTB, back) + body;
@@ -5994,7 +5994,7 @@ openS = function(sid) {
   dr(`<div class="svh"><div class="av2" style="width:48px;height:48px;font-size:17px">${esc(ini(s.name))}</div><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mt">Student view · ${esc(c.per)} – ${esc(c.name)}${dp ? ' · <span class="dtag">DROPPED</span>' : ""}</div></div><button class="xb" onclick="closeDr()" aria-label="Close">✕</button></div>
 <div class="svg"><div><span>Current grade</span><b>${g == null ? "—" : gNum(g)}</b><small>In-progress</small></div><div><span>Absences</span><b>${at[0]}</b></div><div><span>Tardies</span><b>${at[1]}</b></div></div>
 <div class="bar" style="margin:0 16px 12px"><button class="btn" onclick="closeDr();viewAs('${sid}');cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">Open full student view</button><button class="btn s" onclick="closeDr();pg='ro';R()">Roster</button></div>
-<div class="box gdet" style="margin:0 16px 16px"><div class="tbar pad"><span>Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></span></div>${stBody(c, sid, "openT")}</div>`);
+<div class="box gdet" style="margin:0 16px 16px"><div class="tbar pad"><span>Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></span></div>${stBody(c, sid, "openT")}</div>`);
   $("#dr").classList.add("sv");
 };
 const _dr12311 = dr;
@@ -6203,7 +6203,7 @@ PG.at = function() {
     if (!t || s == "O") return t;
     return `${t}<div class="exb">${["E", "N", "U"].filter((x) => n(c, s, x)).map((x) => `<i class="ex-${x}">${n(c, s, x)} ${EXN[x]}</i>`).join("")}</div>`;
   };
-  return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(D.cur)}</button></div><span class="sp"></span><span class="exk"><i class="ex-E"></i>Excused <i class="ex-N"></i>Unexcused <i class="ex-U"></i>Unknown</span></div><div class="pad2">Term ${esc(D.cur)} <small class="mt">(${esc(PD[D.cur] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">${esc(c.name)}</a></td><td>${cell(c, "A")}</td><td>${cell(c, "T")}</td><td>${cell(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${cell(0, "A")}</b></td><td><b>${cell(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
+  return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div><span class="sp"></span><span class="exk"><i class="ex-E"></i>Excused <i class="ex-N"></i>Unexcused <i class="ex-U"></i>Unknown</span></div><div class="pad2">Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">${esc(c.name)}</a></td><td>${cell(c, "A")}</td><td>${cell(c, "T")}</td><td>${cell(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${cell(0, "A")}</b></td><td><b>${cell(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
 <div class="box icb"><div class="bh">Absences, Tardies &amp; Early Releases</div>${ev.map((r) => `<div class="srow2"><div style="flex:1">${esc(r.c.name)}<div class="sub">${dLong(r.d)}${r.cm ? " · Reason: " + esc(r.cm) : ""}</div></div>${exPill(r.s, r.x)}</div>`).join("") || '<div class="ne">No absences or tardies.</div>'}</div>`;
 };
 function fdR(t) {
@@ -6534,6 +6534,99 @@ R = function() {
   if (PREV && PRDK !== before && asMode() == "off") {
     clearTimeout(AUT);
     AUT = setTimeout(() => cloudUp(), 1200);
+  }
+};
+let VSEM = null;
+function SEMC() {
+  const v = VSEM || (typeof U !== "undefined" && U && U.role == "t" ? T : null) || D && D.cur || "S1";
+  return String(v).slice(0, 2) == "S2" ? "S2" : "S1";
+}
+function SEMV() {
+  return D && D.mode == "p4" ? SEMC() : VSEM || D.cur;
+}
+const P4L = [["4.5", "4 1/2 Week Progress"], ["9", "9 Week Progress"], ["13.5", "13 1/2 Weeks Progress"], ["18", "18 Week Progress"]];
+Object.defineProperty(PER, "p4", { configurable: true, get() {
+  const s = SEMC();
+  return P4L.map((x) => [s + "-" + x[0], x[1]]);
+}, set() {
+} });
+tm = function(a, t) {
+  const tt = t === void 0 ? T : t;
+  if (D.mode === "p4" && (tt === "S1" || tt === "S2")) return String(a.term || "S1").slice(0, 2) == "S2" ? "S2" : "S1";
+  return tm0(a);
+};
+topK = function(c) {
+  const ks = per().filter((p) => {
+    var _a;
+    return (c.pv || {})[p[0]] !== false && +((_a = (c.pw || {})[p[0]]) != null ? _a : 100) !== 0;
+  }).map((p) => p[0]), s = SEMC();
+  return D.mode == "p4" ? ks.includes(s + "-18") ? s + "-18" : ks[ks.length - 1] : ks.includes(D.cur) ? D.cur : ks[ks.length - 1];
+};
+const _pd12351 = pdSync;
+pdSync = function() {
+  _pd12351();
+  if (!D) return;
+  try {
+    const sm = semOf("S2"), st = utcOf(sm.s), en = utcOf(sm.e), total = Math.round((en - st) / 864e5) + 1;
+    Object.keys(PW).forEach((code) => {
+      const L2 = Math.max(1, Math.round(total * PW[code] / 18)), e = /-18$/.test(code) ? en : st + (L2 - 1) * 864e5;
+      PD["S2" + code.slice(2)] = dstr(st) + " - " + dstr(e);
+    });
+  } catch (e) {
+  }
+};
+function semPick(k) {
+  VSEM = k == (D.cur || "S1").slice(0, 2) ? null : k;
+  R();
+}
+const _R12351 = R;
+R = function() {
+  try {
+    pdSync();
+  } catch (e) {
+  }
+  if (U && U.role == "s" && D && D.mode == "p4") {
+    T = SEMC();
+  }
+  _R12351();
+  if (!U) return;
+  if (U.role == "s" && D.mode == "p4" && ["gr", "at"].includes(pg)) {
+    const sg = document.querySelector("main .segi");
+    if (sg && !sg.dataset.sem) {
+      sg.dataset.sem = "1";
+      const cur = SEMC();
+      sg.innerHTML = ["S1", "S2"].map((k) => `<button class="${cur == k ? "on" : ""}" onclick="semPick('${k}')">${k}${k == String(D.cur || "S1").slice(0, 2) ? " · Current" : ""}</button>`).join("");
+    }
+  }
+  if (U.role == "t" && pg == "tmg") {
+    const su = document.querySelector('main input[oninput*="MG.subject"]');
+    if (su && !su.dataset.sbj) {
+      su.dataset.sbj = "1";
+      su.maxLength = 120;
+      su.placeholder = "e.g. Field trip on Friday";
+      su.id = "mgsub";
+      su.removeAttribute("style");
+      su.insertAdjacentHTML("beforebegin", '<label class="sbjl" for="mgsub">Subject <span class="req"></span></label>');
+      su.insertAdjacentHTML("afterend", `<div class="sbjc"><span class="mt" id="mgsc">${su.value.length}/120</span></div>`);
+      su.addEventListener("input", () => {
+        const c = $("#mgsc");
+        if (c) {
+          c.textContent = su.value.length + "/120";
+          c.classList.toggle("warn", su.value.length > 100);
+        }
+      });
+      su.addEventListener("keydown", (e) => {
+        if (e.key == "Enter") {
+          e.preventDefault();
+          const t = $("#mgta");
+          if (t) t.focus();
+        }
+      });
+      const w = document.createElement("div");
+      w.className = "sbjw";
+      su.parentNode.insertBefore(w, su.previousSibling);
+      w.append(su.previousSibling.nextSibling === su ? su.previousSibling : document.querySelector(".sbjl"), su, su.nextSibling);
+    }
   }
 };
 load();

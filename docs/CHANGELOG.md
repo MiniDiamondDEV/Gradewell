@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.5.1
+- Semester 2 for the 4-progress-period setup: S2-4.5, S2-9, S2-13.5 and S2-18 with their own dates (from Class Settings → Semester Dates). Set Class Settings → Current period to S1 or S2; the Grade Book term list has "S1 · Overall" and "S2 · Overall"; new assignments go into the selected semester.
+- Students get an S1 / S2 switch (current semester marked) on Grades and Attendance to look back at last semester.
+- Message composer: new Subject box with label, larger text, 120-character counter and Enter to jump to the message.
+
 ## 1.23.4.1
 - **Fixed: sent and deleted messages were not saved to the cloud.** Since 1.22.21.1 the default "Keep drafts until I press Save" mode skipped every cloud upload, so messages, roster, attendance, class and settings changes only reached the cloud after pressing Save, and reloading could lose them.
 - Now everything except draft grades uploads automatically about a second after each change. Sending or deleting a message uploads immediately and says "…and saved to the cloud".
