@@ -155,3 +155,4 @@ td.c0 input{padding:0!important;min-height:0!important;box-shadow:none!important
 body.t main table:not(.al) input:not([type=checkbox]){min-height:32px;padding:5px 8px}
 input:not([type=checkbox]):not([type=radio]):not([type=file]):disabled,textarea:disabled,select:not(.cdh):disabled{background:#f2f4f7!important;color:#777;cursor:not-allowed}
 .lgex{display:flex;flex-wrap:wrap;gap:6px}.lgex span{border:1px solid #dcdcdc;border-radius:6px;padding:4px 10px;background:#fafbfd;font-size:12.5px}.lgex b{font-weight:500;margin-right:4px}
+.semtag{border:1.5px solid #6b7c99;color:#3b4a63;border-radius:4px;padding:0 7px;font-size:11px;font-weight:500;letter-spacing:.3px}.semsel{min-width:150px}

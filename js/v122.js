@@ -424,3 +424,17 @@ return h+`<div class="box" style="margin-top:16px"><div class="bh">${ic('assess'
 <label class="ck"><input type="radio" name="lpm" ${c.lpm!==false?'checked':''} onchange="lgSet('lpm',true)"> Plus / minus (A+, A, A−, B+ …) based on this class's scale</label><label class="ck"><input type="radio" name="lpm" ${c.lpm===false?'checked':''} onchange="lgSet('lpm',false)"> Plain letters (A, B, C, D, F)</label>
 <label class="ck"><input type="checkbox" ${c.lrnd!==false?'checked':''} onchange="lgSet('lrnd',this.checked)"> Round the percent first, so the letter matches the percent students see (89.6% shows as 90% → ${L(89.6,Object.assign({},c,{lrnd:true}))})</label>
 <p class="mt">Scale: A ${z.A}+, B ${z.B}+, C ${z.C}+, D ${z.D}+, otherwise F. Plus is the top 30% of a letter's range and minus the bottom 30%.</p><div class="lgex">${ex.map(v=>`<span><b>${v}%</b> ${L(v,c)}</span>`).join('')}</div></div></div>`};
+
+/* ===== 1.23.8.1: per-class semester (Auto by date, or set S1 / S2 on create and edit) ===== */
+function autoSem(){try{return utcOf(today)>=utcOf(semOf('S2').s)?'S2':'S1'}catch(e){return'S1'}}
+const classSem=c=>c&&(c.sem=='S1'||c.sem=='S2')?c.sem:autoSem();
+const semSel=(id,v)=>`<select id="${id}" data-cd="1" class="semsel"><option value="auto" ${!v||v=='auto'?'selected':''}>Auto (${autoSem()} now)</option><option value="S1" ${v=='S1'?'selected':''}>S1 – Semester 1</option><option value="S2" ${v=='S2'?'selected':''}>S2 – Semester 2</option></select>`;
+const _addC12381=addC;addC=function(){const v=(($('#csem')||{}).value)||'auto',n=D.classes.length;_addC12381();if(D.classes.length>n){const c=D.classes[D.classes.length-1];c.sem=v;if(D.mode=='p4'&&C()===c){T=classSem(c);LASTCID=c.id}save();R()}};
+const _ce12381=clsEdit;clsEdit=function(id){_ce12381(id);const c=clsOf(id),r=$('#ce_r');if(c&&r)r.closest('label').insertAdjacentHTML('afterend',lab('Semester',semSel('ce_s',c.sem)+'<div class="hint">Auto follows today\'s date and your semester dates.</div>'))};
+const _cs12381=clsSave;clsSave=function(){const c=clsOf(CE),v=(($('#ce_s')||{}).value)||'auto';if(c)c.sem=v;_cs12381();if(c&&c.id==(C()||{}).id&&D.mode=='p4'){T=classSem(c);R()}};
+let LASTCID=null,VSEMP=false;const _sp12381=semPick;semPick=function(k){VSEMP=true;_sp12381(k)};
+const semWrap=f=>function(c){if(U&&U.role=='s'&&!VSEMP&&D.mode=='p4'){const pv=VSEM,pt=T;VSEM=classSem(c);T=VSEM;try{return f.apply(this,arguments)}finally{VSEM=pv;T=pt}}return f.apply(this,arguments)};
+gcard2=semWrap(gcard2);stBody=semWrap(stBody);
+const _R12381=R;R=function(){if(U&&U.role=='t'&&D&&D.mode=='p4'){const c=C();if(c&&c.id!==LASTCID){LASTCID=c.id;T=classSem(c)}}_R12381();if(!U||U.role!='t')return;
+if(pg=='cls'){const cr=$('#cr');if(cr&&!$('#csem'))cr.insertAdjacentHTML('afterend',semSel('csem','auto'));document.querySelectorAll('.crow').forEach((row,i)=>{const c=D.classes[i],t=row.querySelector('.ctop');if(c&&t&&!t.querySelector('.semtag'))t.insertAdjacentHTML('beforeend',`<span class="semtag" title="${c.sem=='S1'||c.sem=='S2'?'Set by you':'Automatic from dates'}">${classSem(c)}${c.sem=='S1'||c.sem=='S2'?'':' · Auto'}</span>`)})}
+if(pg=='cc')document.querySelectorAll('.tc').forEach((t,i)=>{const c=D.classes[i],m=t.querySelector('.tb .mt');if(c&&m&&!m.querySelector('.semtag'))m.insertAdjacentHTML('beforeend',` <span class="semtag">${classSem(c)}</span>`)})};

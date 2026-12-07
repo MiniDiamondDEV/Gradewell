@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.8.1
+- Each class has a semester: **Auto** (S1 or S2 from today's date and your semester dates) or set to S1 / S2 when you create or edit the class. Classes and Teaching Center cards show the semester tag.
+- Opening a class switches the Grade Book to that class's semester; students see each course in its own semester unless they pick S1/S2 themselves.
+
 ## 1.23.7.1
 - Letter grades now use plus/minus (A+, A, A−, B+ …) worked out from each class's scale, and use the rounded percent students see: 89.6% shows as 90% and A− instead of B.
 - Class Settings → Letter grades: choose plus/minus or plain letters, and whether to round first, with live examples.
