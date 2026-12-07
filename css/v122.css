@@ -182,3 +182,6 @@ nav a .bub{margin-left:auto}.tca button.hasb{position:relative}.tca button .bub{
 /* 1.23.14.1: multi-class seating */
 .sgpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}.sgch{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9d1de;border-radius:999px;padding:4px 12px 4px 8px;background:#fff;cursor:pointer;font-size:12.5px}.sgch.on{border-color:#1d5fd6;background:#eef4ff}.sgch input{width:14px;height:14px}
 .sgdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}.desk{position:relative}.desk .sgdot{position:absolute;top:6px;left:6px}.uchip .sgdot{margin-right:5px;vertical-align:1px}
+/* 1.23.15.1: restricted mode */
+.tca2.rm{background:#eef4ff;color:#1d4fb0}.rmb{display:flex;align-items:center;gap:10px;background:#eef4ff;border:1px solid #c5d6f7;color:#1a3d80;border-radius:4px;padding:10px 14px;margin:0 0 14px}.rmb span{flex:1}.rmr{border-top:1px solid #eef0f4}.rmr.on{background:#f5f8ff}.tabs2 button[disabled]{opacity:.45;cursor:not-allowed}
+.rmro button[onclick^="setAll"],.rmro button[onclick^="sgAll"]{opacity:.45;cursor:not-allowed}

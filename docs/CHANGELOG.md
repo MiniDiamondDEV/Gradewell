@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.15.1
+- **Restricted mode** for each class (switch on every class card). It is automatic by default: it turns on until the class's semester starts (for example S2 classes during S1). While it's on you can view the gradebook, assignments and attendance but can't change grades, assignments or attendance. The seating chart can still be arranged. Restricted classes don't count toward attendance reminders. Turn it on or off by hand, or go back to **Use automatic**.
+
 ## 1.23.14.1
 - Seating Chart can combine several classes: tick classes under **Classes on this chart**. Students from every ticked class share one chart, with a colored dot per class; each combination keeps its own seat layout. Attendance taps, Set all and **Mark attendance done** save to each student's own class.
 

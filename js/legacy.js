@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.14.1";
+const GW_VER = "1.23.15.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -7302,6 +7302,146 @@ seatH = function(tg) {
 ${ed ? `<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L2.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L2.c}" style="width:70px" onchange="seatDim('c',this.value)"><button class="btn s sm" onclick="seatAuto()">Auto-fill A–Z</button><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi ? " This layout is saved for this combination of classes." : ""}</span></div>` : `<div class="tbar pad"><span>Set all:</span>${ATC.map((k) => `<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join("")}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi ? " Each student is saved in their own class." : ""}</span></div>`}
 <div class="front">Front of room</div><div class="seatg" style="grid-template-columns:repeat(${L2.c},minmax(0,1fr))">${g}</div>
 ${un.length ? `<div class="bh2">${seated.size ? "Not seated" : "No seats assigned yet. Use Arrange Seats or Auto-fill A–Z."} (${un.length})</div><div class="uns">${un.map((e) => `<span class="uchip s-${st(e)}${SSEL == "u" + e.v ? " pk" : ""}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed ? "" : " · " + ATN[st(e)]}</span>`).join("")}</div>` : ""}</div>`;
+};
+function rmAuto(c) {
+  try {
+    return utcOf(today) < utcOf(semOf(classSem(c)).s);
+  } catch (e) {
+    return false;
+  }
+}
+function rsOn(c) {
+  if (!c) return false;
+  const m = c.rmode || "auto";
+  return m == "on" || m == "auto" && rmAuto(c);
+}
+function rmWhy(c) {
+  const sm = classSem(c);
+  let s = "";
+  try {
+    s = fdt2(utcOf(semOf(sm).s) + 432e5);
+  } catch (e) {
+  }
+  return (c.rmode == "on" ? "Restricted mode is on" : "Restricted mode until " + sm + " starts" + (s ? " (" + s + ")" : "")) + ". You can look at everything, but grades, assignments and attendance can’t be changed. The seating chart can still be arranged.";
+}
+function rmG(c) {
+  c = c || C();
+  if (!rsOn(c)) return false;
+  if (!rmG.t || Date.now() - rmG.t > 2500) {
+    rmG.t = Date.now();
+    roadblock(esc(c.name) + " is in Restricted mode. " + rmWhy(c));
+  }
+  return true;
+}
+function rmTog(id, on) {
+  const c = clsOf(id);
+  if (!c) return;
+  c.rmode = on == rmAuto(c) ? "auto" : on ? "on" : "off";
+  save();
+  R();
+  pop("Restricted mode " + (on ? "on" : "off") + " for " + c.name);
+}
+function rmAutoSet(id) {
+  const c = clsOf(id);
+  if (c) {
+    c.rmode = "auto";
+    save();
+    R();
+  }
+}
+["setAt", "setAc", "setAll", "setLu", "setEx", "attMark"].forEach((f) => {
+  const o = window[f];
+  if (typeof o == "function") window[f] = function() {
+    if (rmG()) return;
+    return o.apply(this, arguments);
+  };
+});
+{
+  const _w = wv;
+  wv = function(c) {
+    if (rmG(c)) return;
+    return _w.apply(this, arguments);
+  };
+}
+{
+  const _o = openA;
+  openA = function() {
+    if (rmG()) return;
+    return _o.apply(this, arguments);
+  };
+}
+{
+  const _c = seatCyc;
+  seatCyc = function(v) {
+    const r = sgRes(v);
+    if (rmG(r.c)) return;
+    return _c.apply(this, arguments);
+  };
+}
+{
+  const _a = sgAll;
+  sgAll = function() {
+    const b = sgIds().map(clsOf).find(rsOn);
+    if (b) return rmG(b);
+    return _a.apply(this, arguments);
+  };
+}
+{
+  const _d = sgDone;
+  sgDone = function() {
+    const b = sgIds().map(clsOf).find(rsOn);
+    if (b) return rmG(b);
+    return _d.apply(this, arguments);
+  };
+}
+{
+  const _n = notes;
+  notes = function() {
+    const r = _n.apply(this, arguments) || [];
+    return U && U.role == "t" ? r.filter((x) => !D.classes.some((c) => rsOn(c) && x == "Attendance not marked done today: " + esc(c.name))) : r;
+  };
+}
+const _R123151 = R;
+R = function() {
+  var _a;
+  if (U && U.role == "t" && !PREV && pg == "att" && ATV == "seat" && SEM != "edit" && sgIds().map(clsOf).some(rsOn)) SEM = "edit";
+  _R123151();
+  if (!U || U.role != "t" || PREV) return;
+  const sd = schoolDay();
+  const na = [...document.querySelectorAll("nav a")].find((x) => (x.getAttribute("onclick") || "").includes("pg='att'"));
+  if (na) {
+    const b = na.querySelector(".bub"), n = sd.ok ? D.classes.filter((c) => !attDone(c) && !rsOn(c)).length : 0;
+    if (b) b.remove();
+    if (n) na.insertAdjacentHTML("beforeend", bub(n, "warn"));
+  }
+  if (pg == "cc") document.querySelectorAll(".tc").forEach((t, i) => {
+    const c = D.classes[i];
+    if (!c || t.querySelector(".rmr")) return;
+    const on = rsOn(c), m = c.rmode || "auto";
+    if (on) {
+      const s = t.querySelector(".tca2");
+      if (s) s.outerHTML = `<div class="tca2 rm">${ic("gear", 16, "#1d5fd6")}<span>Restricted mode · view only</span></div>`;
+      t.querySelectorAll(".tca button[title=Attendance] .bub").forEach((b) => b.remove());
+      t.classList.add("rmc");
+    }
+    t.insertAdjacentHTML("beforeend", `<div class="tcl rmr${on ? " on" : ""}"><label class="swl"><input type="checkbox" class="sw" ${on ? "checked" : ""} onchange="rmTog('${c.id}',this.checked)"><span><b>Restricted mode</b><br><small>${m == "auto" ? on ? "Auto · until " + classSem(c) + " starts" : "Auto · turns on before a semester starts" : `Set manually · <a class="lk" onclick="event.preventDefault();event.stopPropagation();rmAutoSet('` + c.id + `')">Use automatic</a>`}</small></span></label></div>`);
+  });
+  if (["gb", "asg", "att", "tad"].includes(pg)) {
+    const c = C(), h = document.querySelector("main h2");
+    if (!c || !h || document.querySelector(".rmb")) return;
+    const bad = pg == "att" && ATV == "seat" ? sgIds().map(clsOf).filter(rsOn) : rsOn(c) ? [c] : [];
+    if (!bad.length) return;
+    document.querySelectorAll(".atdn").forEach((e) => e.remove());
+    h.insertAdjacentHTML("afterend", `<div class="rmb">${ic("gear", 18, "#1d5fd6")}<span><b>${bad.map((x) => esc(x.name)).join(", ")}: Restricted mode.</b> ${rmWhy(bad[0])}</span><button class="btn s sm" onclick="${bad.map((x) => `rmTog('${x.id}',false)`).join(";")}">Turn off</button></div>`);
+    const mn = document.querySelector("main");
+    mn.classList.add("rmro");
+    if (pg == "att" && ATV == "seat") (_a = mn.querySelectorAll(".tabs2 button")[0]) == null ? void 0 : _a.setAttribute("disabled", "");
+    else mn.querySelectorAll("td.c0 input,.att input,.att select,.att button,.atb-P,.atb-A,.atb-T,.atb-O").forEach((e) => {
+      e.readOnly = true;
+      if (e.tagName != "INPUT") e.disabled = true;
+      (e.closest("td") || e).classList.add("lkd");
+    });
+  }
 };
 load();
 R();
