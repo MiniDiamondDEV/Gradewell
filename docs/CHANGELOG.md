@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.6.1
+- Every page uses the same form style: text, number and date boxes, text areas and native drop-downs have rounded borders, hover and a blue focus ring; checkboxes and radio buttons are blue; disabled fields look disabled.
+- Buttons have consistent corners and height; the old green outline on Save buttons is gone.
+- Older side panels (Edit class, Add category…) and pop-ups (My account…) got the new header with a round close button.
+
 ## 1.23.5.1
 - Semester 2 for the 4-progress-period setup: S2-4.5, S2-9, S2-13.5 and S2-18 with their own dates (from Class Settings → Semester Dates). Set Class Settings → Current period to S1 or S2; the Grade Book term list has "S1 · Overall" and "S2 · Overall"; new assignments go into the selected semester.
 - Students get an S1 / S2 switch (current semester marked) on Grades and Attendance to look back at last semester.
