@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.12.1
+- Each Teaching Center card has a **Close grading** switch (per semester, so a full-year class closing S1 keeps S2 open). Closing asks twice (Continue, then type CLOSE) and locks every grade and assignment in that class; students still see grades. It can be reopened only after 24 hours.
+- Grading closes **automatically and permanently** 5–7 days (picked at random per class) after the class's semester end date.
+- Inside the class (Grade Book, Assignments, Attendance, Roster) a yellow reminder appears in the last 14 days before the automatic close, with **Close early**. Closed classes show a grey "read-only" notice and locked cells.
+
 ## 1.23.11.2
 - Fixed: Fill colored score cells showed only a thin colored edge (since 1.23.6.1 the cell text boxes had a white background covering the fill).
 - Letter style presets in Class Settings: **A B C D F (default)**, Plus / minus, A B C D E, Pass / Fail, or No letter. Rounding still applies to every style.

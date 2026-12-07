@@ -170,3 +170,7 @@ body.gbm-line main table td.c0.cerr,body.gbm-none main table td.c0.cerr{box-shad
 /* 1.23.11.1 fix: score-cell text boxes are see-through again so Fill colored shows */
 td.c0 input{background:transparent!important}td.c0.dft input{background:#fff3a8!important}td.c0.cerr input{background:transparent!important}
 body.gbm-fill td.c0.f.fl-L input,body.gbm-fill td.c0.f input{color:#111!important}
+/* 1.23.12.1: close grading */
+.tcl{border-top:1px solid #eee;padding:10px 14px;background:#fafbfc}.tcl.on{background:#fdecea}.tcl small{color:#5f6368;font-size:11.5px}.tcl b{font-weight:500}input.sw.red:checked{background:#d32f2f}input.sw:disabled{opacity:.6;cursor:not-allowed}
+.lkb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:6px;margin:0 0 14px;border:1px solid}.lkb span{flex:1}.lkb.soon{background:#fff8e1;border-color:#ffe082;color:#5d4500}.lkb.closed{background:#f1f3f5;border-color:#d5dbe3;color:#333}
+td.c0.lkd input{cursor:not-allowed;color:#555!important}
