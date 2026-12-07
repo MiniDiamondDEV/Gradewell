@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.4.1
+- **Fixed: sent and deleted messages were not saved to the cloud.** Since 1.22.21.1 the default "Keep drafts until I press Save" mode skipped every cloud upload, so messages, roster, attendance, class and settings changes only reached the cloud after pressing Save, and reloading could lose them.
+- Now everything except draft grades uploads automatically about a second after each change. Sending or deleting a message uploads immediately and says "…and saved to the cloud".
+- If an upload fails, a bar explains why (error code, reason and fix), keeps the change on the device and asks you to press Save. The Sent messages table shows a Cloud column (Saved / Not saved with Retry).
+- Draft grades are still never uploaded until you press Save and confirm; automatic uploads leave them out.
+
 ## 1.23.3.3
 - Added `firebase/database.rules.json` (each teacher can only read and write their own gradebook) and `docs/SECURITY.md` with steps to lock down the database, API key and sign-in domains.
 - Added a Content-Security-Policy tag (no plug-ins, no foreign base URL or form targets).

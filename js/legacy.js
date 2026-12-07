@@ -3614,7 +3614,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.3.3";
+const GW_VER = "1.23.4.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -6405,6 +6405,136 @@ R = function() {
   });
   const f = document.querySelector(".mdfoot");
   if (f && !f.querySelector(".mdks")) f.insertAdjacentHTML("afterbegin", `<details class="mdks"><summary>Keyboard shortcuts</summary><div>${MDK.map((k) => `<span><kbd>${kTxt(k)}</kbd> ${k[4]}</span>`).join("")}<span><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> Indent</span><span><kbd>Enter</kbd> Continue list</span><span><kbd>${MOD}+Enter</kbd> Send</span></div></details>`);
+};
+let SAVEDM = null, AUT = null;
+const markSaved = () => {
+  SAVEDM = new Set(MSGS().map((m) => m.id));
+};
+const _cl12341 = cloudLoad;
+cloudLoad = function() {
+  return _cl12341.apply(this, arguments).then((r) => {
+    markSaved();
+    return r;
+  });
+};
+const _cs12341 = cloudSave;
+cloudSave = function() {
+  return _cs12341.apply(this, arguments).then((r) => {
+    if (/^✓/.test(CLOUDST || "")) {
+      markSaved();
+      NDIRTY = false;
+    }
+    if (U && pg == "tmg") R();
+    return r;
+  });
+};
+function cloudUp() {
+  if (typeof FB == "undefined" || !FB || !FBU || NOSAVE) return Promise.resolve("local");
+  clearTimeout(AUT);
+  const ref = FB.db.ref(cloudPath());
+  CLOUDST = "Saving to cloud…";
+  try {
+    stat();
+  } catch (e) {
+  }
+  return ref.once("value").then((snap) => {
+    const r = snap.val() || {};
+    if ((r.version || 0) !== LASTV) throw { code: "SYNC-409" };
+    const copy = JSON.parse(JSON.stringify(D));
+    (copy.classes || []).forEach((c) => delete c.dr);
+    const next = LASTV + 1;
+    return ref.set({ name: D.t && D.t.name || FBU.email || "Teacher", email: FBU.email || "", provider: ((FBU.providerData || [])[0] || {}).providerId || "password", emailVerified: true, version: next, updatedAt: Date.now(), data: JSON.stringify(copy) }).then(() => {
+      LASTV = next;
+      NDIRTY = false;
+      if (!pendN()) dirty = false;
+      CLOUDST = "✓ Saved to cloud " + (/* @__PURE__ */ new Date()).toLocaleTimeString();
+      markSaved();
+      return true;
+    });
+  }).catch((e) => {
+    const f = fbMap(e);
+    CLOUDST = "● Not saved · " + f.code;
+    return f;
+  }).then((r) => {
+    try {
+      stat();
+      const t = $("#sv");
+      if (t) t.innerHTML = svh();
+    } catch (e) {
+    }
+    if (U && pg == "tmg") R();
+    return r;
+  });
+}
+function cloudFail(f, what) {
+  gwWarn(`<b>${esc(what)} not saved to the cloud.</b> ${esc(f.title || f.code || "Error")} (${esc(f.code || "")}). ${esc(f.fix || "Check your connection.")} Your changes are kept on this device; press <b>Save</b> to try again.`, 0);
+}
+const _sv12341 = save;
+save = function() {
+  const r = _sv12341.apply(this, arguments);
+  if (U && U.role == "t" && !PREV && asMode() == "off") {
+    clearTimeout(AUT);
+    AUT = setTimeout(() => cloudUp().then((x) => {
+      if (x && x !== true && x !== "local") cloudFail(x, "Your changes were");
+    }), 1200);
+  }
+  return r;
+};
+const _mg12341 = mgSend;
+mgSend = function() {
+  const n = MSGS().length;
+  _mg12341.apply(this, arguments);
+  if (MSGS().length === n) return;
+  const m = MSGS()[MSGS().length - 1], who = (m.n || 0) + " student" + (m.n == 1 ? "" : "s");
+  cloudUp().then((x) => {
+    if (x === true) pop("Message sent to " + who + " and saved to the cloud");
+    else if (x === "local") pop("Message sent to " + who);
+    else cloudFail(x, "The message “" + m.subject + "” was sent here but is");
+  });
+};
+askDelMsg = function(id) {
+  MDEL = id;
+  const m = MSGS().find((x) => x.id == id);
+  cfm("Delete the message <b>" + esc(m ? m.subject : "") + "</b>? Students will no longer see it.", "msgDelGo()");
+};
+function msgDelGo() {
+  const m = MSGS().find((x) => x.id == MDEL);
+  D.msgs = MSGS().filter((x) => x.id != MDEL);
+  _sv12341();
+  R();
+  cloudUp().then((x) => {
+    if (x === true) pop("Message deleted and saved to the cloud");
+    else if (x === "local") pop("Message deleted");
+    else cloudFail(x, "Deleting “" + (m ? m.subject : "message") + "” was");
+  });
+}
+function cloudRetry() {
+  cloudUp().then((x) => {
+    if (x === true) pop("Saved to the cloud");
+    else if (x !== "local") cloudFail(x, "Your messages were");
+  });
+}
+const _R12341 = R;
+R = function() {
+  _R12341();
+  if (!U || U.role != "t" || pg != "tmg" || !SAVEDM || typeof FB == "undefined" || !FB) return;
+  const th = document.querySelector("main .card table.al thead tr");
+  if (th && !th.querySelector(".csh")) th.insertAdjacentHTML("beforeend", '<th class="csh">Cloud</th>');
+  document.querySelectorAll('main button[onclick^="askDelMsg("]').forEach((b) => {
+    const id = (b.getAttribute("onclick").match(/askDelMsg\('([^']+)'/) || [])[1], tr = b.closest("tr");
+    if (!tr || tr.querySelector(".csc")) return;
+    const ok = SAVEDM.has(id);
+    tr.insertAdjacentHTML("beforeend", `<td class="csc">${ok ? '<span class="fch f-T">Saved</span>' : `<span class="fch ex-U">Not saved</span> <button class="btn s sm" onclick="cloudRetry()">Retry</button>`}</td>`);
+  });
+};
+const _R12341b = R;
+R = function() {
+  const before = PRDK;
+  _R12341b();
+  if (PREV && PRDK !== before && asMode() == "off") {
+    clearTimeout(AUT);
+    AUT = setTimeout(() => cloudUp(), 1200);
+  }
 };
 load();
 R();
