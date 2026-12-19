@@ -543,15 +543,15 @@ function postG() {
 PG.gb = function() {
   const c = C(), as = gbAssignments(c), cl = closed(), po = (c.post || {})[T] || {};
   return `<h2>Grade Book</h2><div class="bar">${csel()}<label>Term ${psel()}</label>${cl ? '<b style="color:#c00">CLOSED</b>' : ""}<label>Preset <select onchange="cSet('preset',this.value)"><option value="classic" ${c.preset == "classic" ? "selected" : ""}>Default Classic</option><option value="colored" ${c.preset == "colored" ? "selected" : ""}>Colored</option></select></label><button class="btn s" title="Scroll left" onclick="gScroll(-300)">◀</button> <button class="btn s" title="Scroll right" onclick="gScroll(300)">▶</button> <label>Order <select class="gb-order" onchange="gbSetOrder(this.value)">${Object.entries(GB_ORDERS).map(([value, label]) => `<option value="${value}" ${gbOrder(c) == value ? "selected" : ""}>${label}</option>`).join("")}</select></label> <button class="btn s" id="gb-attendance" onclick="gbAttendanceOpen()">Attendance</button> <button class="btn s" onclick="draftsOpen()">Drafts (${draftCount()})</button> <button class="btn s" onclick="rdAsk()">Rounding</button> <button class="btn" onclick="gbFill()">Fill Grades</button> <button class="btn" onclick="openA()">+ Add</button><button class="btn s" onclick="cfm('${cl ? "Reopen" : "Close"} grading period ${T}?','togP(\\'${T}\\')')">${cl ? "Reopen" : "Close"} Period</button><button class="btn sv" onclick="commit()">Save</button></div>
-<div class="ov gb-grid" data-grid-key="${esc(c.id + "|" + T)}" tabindex="0" role="region" aria-label="Grade Book scores"><table><tr><th rowspan="2" class="gh gb-pinned">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th><th colspan="${c.cats.length || 1}" class="gh">Categories</th>${as.length ? `<th colspan="${as.length}" class="gh">Assignments</th>` : ""}</tr>
-<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map((k) => `<th>${esc(k.name)}${c.show && k.weight ? `<br><small>${k.weight}%</small>` : ""}${(k.mult == null ? 1 : +k.mult) != 1 ? ` ×${k.mult}` : ""}</th>`).join("")}${as.map((a, i) => gbAssignmentHeader(c, a, i, as.length)).join("")}</tr>
+<div class="ov gb-grid" data-grid-key="${esc(c.id + "|" + T)}" tabindex="0" role="region" aria-label="Grade Book scores"><table><thead><tr><th rowspan="2" class="gh gb-pinned">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th>${c.cats.length ? `<th colspan="${c.cats.length}" class="gh">Categories</th>` : ""}${as.length ? `<th colspan="${as.length}" class="gh">Assignments</th>` : ""}</tr>
+<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map((k) => `<th>${esc(k.name)}${c.show && k.weight ? `<br><small>${k.weight}%</small>` : ""}${(k.mult == null ? 1 : +k.mult) != 1 ? ` ×${k.mult}` : ""}</th>`).join("")}${as.map((a, i) => gbAssignmentHeader(c, a, i, as.length)).join("")}</tr></thead><tbody>
 ${stu(c).map((s) => {
     const g = calc(c, s.id), pp = po[s.id];
     return `<tr><td class="gb-pinned"><div class="gb-student"><button type="button" class="hv" title="${esc(s.name)}" onclick="openS('${s.id}')">${esc(s.name)}</button><span class="nmg" id="gb-grade-${esc(s.id)}" aria-label="Current grade ${esc(F(g.pct))}">${gNum(g.pct)}</span></div></td><td id="sp${s.id}" style="padding:2px">${spark(c, s.id)}</td><td class="${colr(c, pp)}"><b>${F(pp)}</b></td><td class="${colr(c, pp)}">${pp == null ? "—" : L(pp, c)}</td><td id="t${s.id}">${+g.E.toFixed(2)}</td><td id="u${s.id}">${g.T}</td><td id="p${s.id}" class="${colr(c, g.pct)}">${F(g.pct)}</td><td id="l${s.id}" class="${colr(c, g.pct)}">${L(g.pct, c)}</td>${c.cats.map((k) => `<td id="k${k.id}_${s.id}">${FU(g.r[k.id].pct)}</td>`).join("")}${as.map((a) => {
       const v = (c.sc[s.id] || {})[a.id] || "";
       return `<td class="c0 ${cellCls(c, a, v)}"><input aria-label="${esc(s.name + " · " + a.name)}" inputmode="text" value="${esc(v)}" ${cl ? "readonly" : ""} onchange="setSc('${a.id}','${s.id}',this)"></td>`;
     }).join("")}</tr>`;
-  }).join("")}</table></div>
+  }).join("")}</tbody></table></div>
 <p><small class="n"><b>Scores &amp; flags</b>: type a number, a flag, or both (e.g. <b>85T</b> = 85 and Turned In). <b>M</b> Missing=0 · <b>X</b> Exempt · <b>L</b> Late · <b>T</b> Turned in · <b>I</b> Incomplete · <b>CH</b> Cheated=0. /0 = extra credit; multiplier 0 = not counted. The Trend graph shows the running grade over time. Press <b>Post</b> to post current grades, <b>Save</b> to store changes.</small></p>`;
 };
 const genPw = () => [1 + Math.floor(Math.random() * 12), 1 + Math.floor(Math.random() * 31), Math.floor(Math.random() * 100)].map((x) => String(x).padStart(2, "0")).join("");
@@ -1003,7 +1003,7 @@ function ctApply(f) {
 }
 document.addEventListener("contextmenu", (e) => {
   const inp = e.target.closest && e.target.closest("td.c0 input");
-  if (!inp) return;
+  if (!inp || inp.readOnly || inp.disabled) return;
   const m = parseOn(inp);
   if (!m) return;
   e.preventDefault();
@@ -1018,36 +1018,39 @@ document.addEventListener("contextmenu", (e) => {
 });
 document.addEventListener("dblclick", (e) => {
   const inp = e.target.closest && e.target.closest("td.c0 input");
-  if (!inp) return;
+  if (!inp || inp.readOnly || inp.disabled) return;
   const m = parseOn(inp);
   if (m) fgOpen(m.sid, m.aid);
 });
 document.addEventListener("click", (e) => {
   if (!e.target.closest || !e.target.closest("#cx")) ctHide();
 });
+const GB_DIRECTIONS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
 document.addEventListener("keydown", (e) => {
   if (e.key == "Escape") {
     ctHide();
     if (FG) fgClose();
     return;
   }
-  const el = document.activeElement;
-  if (!el || el.tagName != "INPUT" || !el.closest("td.c0") || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = e.key;
-  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(k)) return;
-  const td = el.closest("td"), tbl = td.closest("table");
-  let nr = td.parentNode.rowIndex, nc2 = td.cellIndex;
-  if (k == "ArrowUp") nr--;
-  else if (k == "ArrowDown" || k == "Enter") nr++;
-  else if (k == "ArrowLeft") nc2--;
-  else nc2++;
-  const row = tbl.rows[nr];
-  if (!row) return;
-  const ni = row.cells[nc2] && row.cells[nc2].querySelector("input");
-  if (!ni) return;
-  e.preventDefault();
-  ni.focus();
-  ni.select();
+  const el = document.activeElement, td = el == null ? void 0 : el.closest("td.c0");
+  if (!td || el.tagName != "INPUT" || el.readOnly || el.disabled || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!Object.prototype.hasOwnProperty.call(GB_DIRECTIONS, e.key)) return;
+  const [dy, dx] = GB_DIRECTIONS[e.key], rows = td.closest("table").rows;
+  let row = td.parentNode.rowIndex + dy, col = td.cellIndex + dx;
+  while (rows[row] && rows[row].cells[col]) {
+    const cell = rows[row].cells[col];
+    if (!cell.classList.contains("c0")) return;
+    const target = cell.querySelector("input");
+    if (target && !target.readOnly && !target.disabled) {
+      e.preventDefault();
+      target.focus({ preventScroll: true });
+      target.select();
+      gbRevealScore(cell);
+      return;
+    }
+    row += dy;
+    col += dx;
+  }
 });
 const _att = PG.att;
 PG.att = function() {
@@ -1283,7 +1286,7 @@ function P(v) {
 }
 function cellCls(c, a, v) {
   const q = P(v);
-  if (q.f.includes("DR")) return "dr";
+  if (q.f.includes("DR")) return "score-dropped";
   if (q.x) return "x";
   if (q.z) return c.preset == "colored" ? "f" : "m";
   return c.preset == "colored" && q.n != null && a.pts > 0 ? L(q.n / a.pts * 100, c) == "F" ? "f" : "p" : "";
@@ -2402,7 +2405,9 @@ function fgOpen(sid, aid) {
   if (closed()) return pop("Grading period is closed");
   const ss = stu(c), as = pg == "gb" ? gbAssignments(c) : c.as.filter((a) => tm(a) == T).sort(cmpA);
   if (!ss.length || !as.length) return pop("Add students and assignments first");
-  FG = { sid: ss.some((s) => s.id == sid) ? sid : ss[0].id, aid: as.some((a) => a.id == aid) ? aid : as[0].id };
+  if (sid && !ss.some((s) => s.id == sid)) return pop("This student is not available for grading");
+  if (aid && !as.some((a) => a.id == aid)) return pop("This assignment is outside the current grading view");
+  FG = { sid: sid || ss[0].id, aid: aid || as[0].id };
   FGS = /* @__PURE__ */ new Set([FG.sid]);
   FGA = /* @__PURE__ */ new Set([FG.aid]);
   fgDraw();
@@ -3680,7 +3685,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.18.1";
+const GW_VER = "1.23.19.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4378,10 +4383,8 @@ function aeDue(d) {
   document.querySelectorAll('[id^="ad_"]').forEach((e) => e.value = v);
 }
 function aeScore(aid) {
-  const c = C();
   saveA();
-  const ss = stu(c);
-  if (ss.length && !$("#dr").classList.contains("open")) fgOpen(ss[0].id, aid);
+  if (!$("#dr").classList.contains("open")) fgOpen(null, aid);
 }
 (function() {
   const f = $("#ft");
@@ -5089,7 +5092,7 @@ R = function() {
   }
 };
 function wnOpen() {
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Student names and current grades stay visible while you scroll through assignments</li><li>Grade Book keeps its position after grading and posting</li><li>Assignment abbreviations and six ways to order columns</li><li>Assignment details and Grade Book attendance open in right-side drawers</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Assignment headers stay visible while you scroll down</li><li>Student names and current grades stay pinned on the left</li><li>Dropped scores stay in their columns, and keyboard navigation skips locked rows</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
 }
 (function() {
   const f = $("#ft");
@@ -6023,6 +6026,7 @@ document.addEventListener("mousedown", (e) => {
   if (!td) return;
   const inp = td.querySelector("input"), m = inp && parseOn(inp), c = C();
   if (m && isDrop(c, m.sid)) {
+    e.preventDefault();
     const s = D.st.find((x) => x.id == m.sid);
     roadblock((s ? s.name : "This student") + " was dropped on " + fd(c.drop[m.sid].d) + ". Grades for former students are locked. Re-enroll them on the Roster to change grades.");
   }
@@ -7506,6 +7510,36 @@ R = function() {
   }
 };
 const GB_POSITIONS = /* @__PURE__ */ new Map();
+function gbSyncHeader() {
+  var _a;
+  const table = $(".gb-grid table"), head = table == null ? void 0 : table.tHead;
+  if (!head) return;
+  const top = ((_a = $(".top.hdr")) == null ? void 0 : _a.getBoundingClientRect().bottom) || 0;
+  const bounds = table.getBoundingClientRect();
+  const shift = Math.max(0, Math.min(top - bounds.top, bounds.height - head.offsetHeight));
+  head.style.transform = shift ? `translateY(${shift}px)` : "";
+}
+let GB_HEADER_FRAME = 0;
+function gbQueueHeader() {
+  if (!GB_HEADER_FRAME) GB_HEADER_FRAME = requestAnimationFrame(() => {
+    GB_HEADER_FRAME = 0;
+    gbSyncHeader();
+  });
+}
+window.addEventListener("scroll", gbQueueHeader, { passive: true });
+window.addEventListener("resize", gbQueueHeader);
+function gbRevealScore(cell) {
+  const grid = cell.closest(".gb-grid");
+  if (!grid) return;
+  const bounds = cell.getBoundingClientRect(), viewport = grid.getBoundingClientRect(), head = grid.querySelector("thead");
+  const left = cell.parentNode.querySelector(".gb-pinned").getBoundingClientRect().right;
+  if (bounds.left < left) grid.scrollLeft += bounds.left - left;
+  else if (bounds.right > viewport.right) grid.scrollLeft += bounds.right - viewport.right;
+  gbSyncHeader();
+  const top = head.getBoundingClientRect().bottom;
+  if (bounds.top < top) window.scrollBy(0, bounds.top - top);
+  else if (bounds.bottom > innerHeight) window.scrollBy(0, bounds.bottom - innerHeight);
+}
 const renderBeforeGradeBook = R;
 R = function() {
   var _a;
@@ -7518,6 +7552,7 @@ R = function() {
     hsync();
     window.scrollTo(0, position.y);
   }
+  if (grid) gbSyncHeader();
   const drawer = $("#dr");
   if (!(drawer == null ? void 0 : drawer.classList.contains("open")) || !drawer.querySelector(".gb-attendance")) return;
   if (!grid || drawer.querySelector(".gb-attendance").dataset.classId != ((_a = C()) == null ? void 0 : _a.id)) {

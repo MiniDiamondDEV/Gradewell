@@ -36,7 +36,7 @@ e.innerHTML=`<div class="ebox"><div class="eic wa">${ic('clock',28,'#1d5fd6')}</
 const _um122=umOpen;umOpen=function(){_um122();const d=document.getElementById('hdd');if(!d)return;const m=idleMin(),f=d.querySelector('.umr');if(f)f.insertAdjacentHTML('beforebegin',`<a class="uml" href="help.html" target="_blank" rel="noopener">Help</a><a class="uml" href="whats-new.html" target="_blank" rel="noopener">What's New</a><div class="umr"><span>Auto log out</span><select onchange="idleSet(this.value)" onclick="event.stopPropagation()">${[[0,'Off'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hour'],[120,'2 hours']].map(o=>`<option value="${o[0]}" ${o[0]==m?'selected':''}>${o[1]}</option>`).join('')}</select></div>`)};
 const _R122=R;R=function(){_R122();const n=document.querySelector('#app nav');if(n&&!n.querySelector('.nvf'))n.insertAdjacentHTML('beforeend',`<div class="nvf"><a href="help.html" target="_blank" rel="noopener">Help</a><a href="whats-new.html" target="_blank" rel="noopener">What's New</a><span>v${GW_VER}</span></div>`);
 if(U&&!PREV&&lsGet('gw_seen_ver')!==GW_VER){lsSet('gw_seen_ver',GW_VER);setTimeout(wnOpen,600)}};
-function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Student names and current grades stay visible while you scroll through assignments</li><li>Grade Book keeps its position after grading and posting</li><li>Assignment abbreviations and six ways to order columns</li><li>Assignment details and Grade Book attendance open in right-side drawers</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
+function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Assignment headers stay visible while you scroll down</li><li>Student names and current grades stay pinned on the left</li><li>Dropped scores stay in their columns, and keyboard navigation skips locked rows</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
 (function(){const f=$('#ft');if(f)f.innerHTML='Gradewell '+GW_VER+' · a simulated gradebook for practice · <a href="help.html" target="_blank" rel="noopener">Help</a> · <a href="whats-new.html" target="_blank" rel="noopener">What\'s New</a>'})();
 
 /* ---- 1.22.2.1: opening the bell marks every notification as read ---- */
@@ -294,7 +294,7 @@ function eoyOpen(){if(pendN())return roadblock('Save or discard your draft grade
 function eoyGo(){const keep=$('#eoy_k').checked,y=syLab();D.tr=D.tr||{};let n=0;D.classes.forEach(c=>c.stu.forEach(sid=>{const t={};per().forEach(p=>{const v=((c.post||{})[p[0]]||{})[sid];if(v!=null)t[p[0]]=Math.round(v)});let f=null;try{f=finalAvg(c,sid)}catch(e){}(D.tr[sid]=D.tr[sid]||[]).push({y,course:c.name,per:c.per,teacher:tchr(),terms:t,final:f==null?null:Math.round(f),drop:isDrop(c,sid)?c.drop[sid].d:null});n++}));
 if(keep)D.classes.forEach(c=>{c.as=[];c.sc={};c.cm2={};c.post={};delete c.dr;c.drop={};c.stu=[];if(c.seat)c.seat.m={}});else{D.classes=[];cid=null}D.att={};D.upd=[];D.closed={};md();save();commit();pop(n+' transcript entr'+(n==1?'y':'ies')+' saved for '+y)}
 const _set12301=PG.set;PG.set=function(){return _set12301()+`<div class="box" style="margin-top:16px"><div class="bh">${ic('school',18,'#1d5fd6')} End of school year</div><div class="pad2"><p>At the end of the year, save every student's term grades and final averages to their transcript, then start fresh. Students keep last year's grades on their Unofficial Transcript (Documents).</p><button class="btn r" onclick="eoyOpen()">End school year…</button></div></div>`};
-document.addEventListener('mousedown',e=>{const td=e.target.closest&&e.target.closest('td.c0.dlock');if(!td)return;const inp=td.querySelector('input'),m=inp&&parseOn(inp),c=C();if(m&&isDrop(c,m.sid)){const s=D.st.find(x=>x.id==m.sid);roadblock((s?s.name:'This student')+' was dropped on '+fd(c.drop[m.sid].d)+'. Grades for former students are locked. Re-enroll them on the Roster to change grades.')}},true);
+document.addEventListener('mousedown',e=>{const td=e.target.closest&&e.target.closest('td.c0.dlock');if(!td)return;const inp=td.querySelector('input'),m=inp&&parseOn(inp),c=C();if(m&&isDrop(c,m.sid)){e.preventDefault();const s=D.st.find(x=>x.id==m.sid);roadblock((s?s.name:'This student')+' was dropped on '+fd(c.drop[m.sid].d)+'. Grades for former students are locked. Re-enroll them on the Roster to change grades.')}},true);
 
 /* ===== 1.23.0.2: row preview updates the moment a draft grade is typed or reverted ===== */
 function projRow(c,sid){if(!c)return;const d=(c.dr||{})[sid]||{},has=Object.keys(d).length>0,cp=has?Object.assign({},c,{sc:Object.assign({},c.sc,{[sid]:Object.assign({},c.sc[sid]||{},d)})}):c;
@@ -641,6 +641,35 @@ const mn=document.querySelector('main');mn.classList.add('rmro');if(pg=='att'&&A
 
 /* Grade Book viewport and attendance drawer */
 const GB_POSITIONS=new Map();
+function gbSyncHeader(){
+  const table=$('.gb-grid table'),head=table?.tHead;
+  if(!head)return;
+  const top=$('.top.hdr')?.getBoundingClientRect().bottom||0;
+  const bounds=table.getBoundingClientRect();
+  const shift=Math.max(0,Math.min(top-bounds.top,bounds.height-head.offsetHeight));
+  head.style.transform=shift?`translateY(${shift}px)`:'';
+}
+let GB_HEADER_FRAME=0;
+function gbQueueHeader(){
+  if(!GB_HEADER_FRAME)GB_HEADER_FRAME=requestAnimationFrame(()=>{
+    GB_HEADER_FRAME=0;
+    gbSyncHeader();
+  });
+}
+window.addEventListener('scroll',gbQueueHeader,{passive:true});
+window.addEventListener('resize',gbQueueHeader);
+function gbRevealScore(cell){
+  const grid=cell.closest('.gb-grid');
+  if(!grid)return;
+  const bounds=cell.getBoundingClientRect(),viewport=grid.getBoundingClientRect(),head=grid.querySelector('thead');
+  const left=cell.parentNode.querySelector('.gb-pinned').getBoundingClientRect().right;
+  if(bounds.left<left)grid.scrollLeft+=bounds.left-left;
+  else if(bounds.right>viewport.right)grid.scrollLeft+=bounds.right-viewport.right;
+  gbSyncHeader();
+  const top=head.getBoundingClientRect().bottom;
+  if(bounds.top<top)window.scrollBy(0,bounds.top-top);
+  else if(bounds.bottom>innerHeight)window.scrollBy(0,bounds.bottom-innerHeight);
+}
 const renderBeforeGradeBook=R;
 R=function(){
   const oldGrid=$('.gb-grid');
@@ -652,6 +681,7 @@ R=function(){
     hsync();
     window.scrollTo(0,position.y);
   }
+  if(grid)gbSyncHeader();
   const drawer=$('#dr');
   if(!drawer?.classList.contains('open')||!drawer.querySelector('.gb-attendance'))return;
   if(!grid||drawer.querySelector('.gb-attendance').dataset.classId!=C()?.id){closeDr();return}

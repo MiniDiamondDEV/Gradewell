@@ -140,9 +140,9 @@ function setSc(aid,sid,el){if(closed()){R();return}const c=C(),a=c.as.find(x=>x.
 function postG(){const c=C();c.post=c.post||{};c.post[T]={};stu(c).forEach(s=>c.post[T][s.id]=calc(c,s.id).pct);save();R();pop('Grades posted')}
 PG.gb=function(){const c=C(),as=gbAssignments(c),cl=closed(),po=(c.post||{})[T]||{};
 return`<h2>Grade Book</h2><div class="bar">${csel()}<label>Term ${psel()}</label>${cl?'<b style="color:#c00">CLOSED</b>':''}<label>Preset <select onchange="cSet('preset',this.value)"><option value="classic" ${c.preset=='classic'?'selected':''}>Default Classic</option><option value="colored" ${c.preset=='colored'?'selected':''}>Colored</option></select></label><button class="btn s" title="Scroll left" onclick="gScroll(-300)">◀</button> <button class="btn s" title="Scroll right" onclick="gScroll(300)">▶</button> <label>Order <select class="gb-order" onchange="gbSetOrder(this.value)">${Object.entries(GB_ORDERS).map(([value,label])=>`<option value="${value}" ${gbOrder(c)==value?'selected':''}>${label}</option>`).join('')}</select></label> <button class="btn s" id="gb-attendance" onclick="gbAttendanceOpen()">Attendance</button> <button class="btn s" onclick="draftsOpen()">Drafts (${draftCount()})</button> <button class="btn s" onclick="rdAsk()">Rounding</button> <button class="btn" onclick="gbFill()">Fill Grades</button> <button class="btn" onclick="openA()">+ Add</button><button class="btn s" onclick="cfm('${cl?'Reopen':'Close'} grading period ${T}?','togP(\\'${T}\\')')">${cl?'Reopen':'Close'} Period</button><button class="btn sv" onclick="commit()">Save</button></div>
-<div class="ov gb-grid" data-grid-key="${esc(c.id+'|'+T)}" tabindex="0" role="region" aria-label="Grade Book scores"><table><tr><th rowspan="2" class="gh gb-pinned">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th><th colspan="${c.cats.length||1}" class="gh">Categories</th>${as.length?`<th colspan="${as.length}" class="gh">Assignments</th>`:''}</tr>
-<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map(k=>`<th>${esc(k.name)}${c.show&&k.weight?`<br><small>${k.weight}%</small>`:''}${(k.mult==null?1:+k.mult)!=1?` ×${k.mult}`:''}</th>`).join('')}${as.map((a,i)=>gbAssignmentHeader(c,a,i,as.length)).join('')}</tr>
-${stu(c).map(s=>{const g=calc(c,s.id),pp=po[s.id];return`<tr><td class="gb-pinned"><div class="gb-student"><button type="button" class="hv" title="${esc(s.name)}" onclick="openS('${s.id}')">${esc(s.name)}</button><span class="nmg" id="gb-grade-${esc(s.id)}" aria-label="Current grade ${esc(F(g.pct))}">${gNum(g.pct)}</span></div></td><td id="sp${s.id}" style="padding:2px">${spark(c,s.id)}</td><td class="${colr(c,pp)}"><b>${F(pp)}</b></td><td class="${colr(c,pp)}">${pp==null?'—':L(pp,c)}</td><td id="t${s.id}">${+g.E.toFixed(2)}</td><td id="u${s.id}">${g.T}</td><td id="p${s.id}" class="${colr(c,g.pct)}">${F(g.pct)}</td><td id="l${s.id}" class="${colr(c,g.pct)}">${L(g.pct,c)}</td>${c.cats.map(k=>`<td id="k${k.id}_${s.id}">${FU(g.r[k.id].pct)}</td>`).join('')}${as.map(a=>{const v=(c.sc[s.id]||{})[a.id]||'';return`<td class="c0 ${cellCls(c,a,v)}"><input aria-label="${esc(s.name+' · '+a.name)}" inputmode="text" value="${esc(v)}" ${cl?'readonly':''} onchange="setSc('${a.id}','${s.id}',this)"></td>`}).join('')}</tr>`}).join('')}</table></div>
+<div class="ov gb-grid" data-grid-key="${esc(c.id+'|'+T)}" tabindex="0" role="region" aria-label="Grade Book scores"><table><thead><tr><th rowspan="2" class="gh gb-pinned">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th>${c.cats.length?`<th colspan="${c.cats.length}" class="gh">Categories</th>`:''}${as.length?`<th colspan="${as.length}" class="gh">Assignments</th>`:''}</tr>
+<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map(k=>`<th>${esc(k.name)}${c.show&&k.weight?`<br><small>${k.weight}%</small>`:''}${(k.mult==null?1:+k.mult)!=1?` ×${k.mult}`:''}</th>`).join('')}${as.map((a,i)=>gbAssignmentHeader(c,a,i,as.length)).join('')}</tr></thead><tbody>
+${stu(c).map(s=>{const g=calc(c,s.id),pp=po[s.id];return`<tr><td class="gb-pinned"><div class="gb-student"><button type="button" class="hv" title="${esc(s.name)}" onclick="openS('${s.id}')">${esc(s.name)}</button><span class="nmg" id="gb-grade-${esc(s.id)}" aria-label="Current grade ${esc(F(g.pct))}">${gNum(g.pct)}</span></div></td><td id="sp${s.id}" style="padding:2px">${spark(c,s.id)}</td><td class="${colr(c,pp)}"><b>${F(pp)}</b></td><td class="${colr(c,pp)}">${pp==null?'—':L(pp,c)}</td><td id="t${s.id}">${+g.E.toFixed(2)}</td><td id="u${s.id}">${g.T}</td><td id="p${s.id}" class="${colr(c,g.pct)}">${F(g.pct)}</td><td id="l${s.id}" class="${colr(c,g.pct)}">${L(g.pct,c)}</td>${c.cats.map(k=>`<td id="k${k.id}_${s.id}">${FU(g.r[k.id].pct)}</td>`).join('')}${as.map(a=>{const v=(c.sc[s.id]||{})[a.id]||'';return`<td class="c0 ${cellCls(c,a,v)}"><input aria-label="${esc(s.name+' · '+a.name)}" inputmode="text" value="${esc(v)}" ${cl?'readonly':''} onchange="setSc('${a.id}','${s.id}',this)"></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>
 <p><small class="n"><b>Scores &amp; flags</b>: type a number, a flag, or both (e.g. <b>85T</b> = 85 and Turned In). <b>M</b> Missing=0 · <b>X</b> Exempt · <b>L</b> Late · <b>T</b> Turned in · <b>I</b> Incomplete · <b>CH</b> Cheated=0. /0 = extra credit; multiplier 0 = not counted. The Trend graph shows the running grade over time. Press <b>Post</b> to post current grades, <b>Save</b> to store changes.</small></p>`};
 const genPw=()=>[1+Math.floor(Math.random()*12),1+Math.floor(Math.random()*31),Math.floor(Math.random()*100)].map(x=>String(x).padStart(2,'0')).join('');
 function mkU(n){let b=n.toLowerCase().replace(/[^a-z ]/g,'').trim().split(/\s+/);b=b.length>1?b[0]+'.'+b[b.length-1]:b[0]||'student';let u=b,i=1;while(D.st.some(s=>s.user.toLowerCase()==u))u=b+(++i);return u}
@@ -284,19 +284,35 @@ function fgClose(){FG=null;$('#md').innerHTML='';R()}
 function ctHide(){const e=$('#cx');if(e)e.style.display='none'}
 function ctApply(f){if(!CT||!CTI)return;const q=P(CTI.value.trim()),base=q.n!=null?String(q.n):'';
 CTI.value=f===''?'':['M','X','CH'].includes(f)?f:base+f;setSc(CT.aid,CT.sid,CTI);ctHide()}
-document.addEventListener('contextmenu',e=>{const inp=e.target.closest&&e.target.closest('td.c0 input');if(!inp)return;const m=parseOn(inp);if(!m)return;e.preventDefault();CT=m;CTI=inp;
+document.addEventListener('contextmenu',e=>{const inp=e.target.closest&&e.target.closest('td.c0 input');if(!inp||inp.readOnly||inp.disabled)return;const m=parseOn(inp);if(!m)return;e.preventDefault();CT=m;CTI=inp;
 const it=[['M','Missing (M)'],['X','Exempt (X)'],['L','Late (L)'],['T','Turned In (T)'],['I','Incomplete (I)'],['CH','Cheated (CH)'],['DR','Dropped (DR)'],['-'],['','Clear score'],['-'],['OPEN','Fill Grades window…']];
 const cx=$('#cx');cx.innerHTML=it.map(x=>x[0]=='-'?'<div class="sep"></div>':x[0]=='OPEN'?`<div onclick="ctHide();fgOpen(CT.sid,CT.aid)">${x[1]}</div>`:`<div onclick="ctApply('${x[0]}')">${x[1]}</div>`).join('');
 cx.style.left=Math.min(e.clientX,innerWidth-200)+'px';cx.style.top=Math.min(e.clientY,innerHeight-240)+'px';cx.style.display='block'});
-document.addEventListener('dblclick',e=>{const inp=e.target.closest&&e.target.closest('td.c0 input');if(!inp)return;const m=parseOn(inp);if(m)fgOpen(m.sid,m.aid)});
+document.addEventListener('dblclick',e=>{const inp=e.target.closest&&e.target.closest('td.c0 input');if(!inp||inp.readOnly||inp.disabled)return;const m=parseOn(inp);if(m)fgOpen(m.sid,m.aid)});
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#cx'))ctHide()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){ctHide();if(FG)fgClose();return}
-const el=document.activeElement;if(!el||el.tagName!='INPUT'||!el.closest('td.c0')||e.ctrlKey||e.metaKey||e.altKey)return;
-const k=e.key;if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))return;
-const td=el.closest('td'),tbl=td.closest('table');let nr=td.parentNode.rowIndex,nc2=td.cellIndex;
-if(k=='ArrowUp')nr--;else if(k=='ArrowDown'||k=='Enter')nr++;else if(k=='ArrowLeft')nc2--;else nc2++;
-const row=tbl.rows[nr];if(!row)return;const ni=row.cells[nc2]&&row.cells[nc2].querySelector('input');if(!ni)return;
-e.preventDefault();ni.focus();ni.select()});
+const GB_DIRECTIONS={ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+document.addEventListener('keydown',e=>{
+  if(e.key=='Escape'){ctHide();if(FG)fgClose();return}
+  const el=document.activeElement,td=el?.closest('td.c0');
+  if(!td||el.tagName!='INPUT'||el.readOnly||el.disabled||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!Object.prototype.hasOwnProperty.call(GB_DIRECTIONS,e.key))return;
+  const [dy,dx]=GB_DIRECTIONS[e.key],rows=td.closest('table').rows;
+  let row=td.parentNode.rowIndex+dy,col=td.cellIndex+dx;
+  while(rows[row]&&rows[row].cells[col]){
+    const cell=rows[row].cells[col];
+    if(!cell.classList.contains('c0'))return;
+    const target=cell.querySelector('input');
+    if(target&&!target.readOnly&&!target.disabled){
+      e.preventDefault();
+      target.focus({preventScroll:true});
+      target.select();
+      gbRevealScore(cell);
+      return;
+    }
+    row+=dy;
+    col+=dx;
+  }
+});
 
 /* ---- v14: attendance defaults to P; Assignments Teacher | Student switch ---- */
 const _att=PG.att;
@@ -377,7 +393,7 @@ return ps.map(p=>{const g=calc(c,sid,p[0]);return`<details class="pn" ${(p[0]==T
 /* ---- v24: Infinite Campus style cell indicators, Dr flag, C alias, classic = transparent ---- */
 function P(v){v=String(v==null?'':v).toUpperCase();const f=(v.match(/[A-Z]+/g)||[]).map(x=>x==='C'?'CH':x);const n=parseFloat(v.replace(/[A-Z]+/g,' '));
 return{f,n:isNaN(n)?null:n,z:f.includes('M')||f.includes('CH'),x:f.includes('X')||f.includes('DR')}}
-function cellCls(c,a,v){const q=P(v);if(q.f.includes('DR'))return'dr';if(q.x)return'x';if(q.z)return c.preset=='colored'?'f':'m';
+function cellCls(c,a,v){const q=P(v);if(q.f.includes('DR'))return'score-dropped';if(q.x)return'x';if(q.z)return c.preset=='colored'?'f':'m';
 return c.preset=='colored'&&q.n!=null&&a.pts>0?(L(q.n/a.pts*100,c)=='F'?'f':'p'):''}
 function paint1(inp){const td=inp.parentNode;if(!td||!td.classList)return;const m=parseOn(inp),c=C(),q=P(inp.value);
 td.querySelectorAll('i.ind').forEach(e=>e.remove());
@@ -863,7 +879,9 @@ const FGFLAGS=[['','None'],['M','M · Missing'],['X','X · Exempt'],['L','L · L
 function fgOpen(sid,aid){const c=C();if(!c)return pop('Create a class first');if(closed())return pop('Grading period is closed');
 const ss=stu(c),as=pg=='gb'?gbAssignments(c):c.as.filter(a=>tm(a)==T).sort(cmpA);
 if(!ss.length||!as.length)return pop('Add students and assignments first');
-FG={sid:ss.some(s=>s.id==sid)?sid:ss[0].id,aid:as.some(a=>a.id==aid)?aid:as[0].id};FGS=new Set([FG.sid]);FGA=new Set([FG.aid]);fgDraw()}
+if(sid&&!ss.some(s=>s.id==sid))return pop('This student is not available for grading');
+if(aid&&!as.some(a=>a.id==aid))return pop('This assignment is outside the current grading view');
+FG={sid:sid||ss[0].id,aid:aid||as[0].id};FGS=new Set([FG.sid]);FGA=new Set([FG.aid]);fgDraw()}
 function fgTog(kind,id,on){const set=kind=='S'?FGS:FGA;if(on)set.add(id);else set.delete(id);fgDraw()}
 function fgAllS(on){const c=C();FGS=on?new Set(stu(c).map(x=>x.id)):new Set([FG.sid]);fgDraw()}
 function fgAllA(on){const c=C();FGA=on?new Set(c.as.filter(a=>tm(a)==T).map(a=>a.id)):new Set([FG.aid]);fgDraw()}
@@ -1347,7 +1365,7 @@ function askUnAll(){const n=C().stu.length;if(!n)return pop('No students in this
 function unAllGo(){const c=C();c.stu=[];save();R();pop('All students removed from class')}
 (function(){const _roX=PG.ro;PG.ro=function(){let h=_roX();const n=C().stu.length;return n?h.replace('<button class="btn sv" onclick="commit()">Save</button>','<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students ('+n+')</button>'):h}})();
 /* ===== v1.20.0.1: campus-style student + teacher layout, mobile, flags, notifications, seating chart, assignment editor ===== */
-const GW_VER='1.23.18.1';
+const GW_VER='1.23.19.1';
 Object.assign(IP,{cal:'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z',out:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z'});
 Object.assign(NI,{cal:'cal',doc:'doc',more:'apps'});
 NAV.s.length=0;NAV.s.push(['td','Today'],['cal','Calendar'],['as','Assignments'],['gr','Grades'],['gu','Grade Book Updates'],['at','Attendance'],['sch','Schedule'],['doc','Documents'],['msg','Message Center'],['more','More'],['cl','Classes']);
@@ -1525,7 +1543,7 @@ ${a?`<div class="fsec"><div class="fh">Scoring</div><div class="fb">${stats}<div
 <div class="fsec"><div class="fh">Instructions &amp; Resources</div><div class="fb">${fr('Instructions',`<textarea id="da_ds" rows="4" placeholder="What students should do">${esc(A.desc||'')}</textarea>`)}${fr('Resources',`<textarea id="da_rs" rows="2" placeholder="One link per line (https://…)">${esc(A.res||'')}</textarea>`)}${fr('Comment',`<textarea id="da_cm" rows="2" placeholder="Shown to students">${esc(A.cm||'')}</textarea>`)}</div></div></div>`);
 $('#dr').classList.add('ae');if(!a)setTimeout(()=>{const n=$('#da_n');if(n)n.focus()},60)};
 function aeDue(d){const v=dAdd(today,d);document.querySelectorAll('[id^="ad_"]').forEach(e=>e.value=v)}
-function aeScore(aid){const c=C();saveA();const ss=stu(c);if(ss.length&&!$('#dr').classList.contains('open'))fgOpen(ss[0].id,aid)}
+function aeScore(aid){saveA();if(!$('#dr').classList.contains('open'))fgOpen(null,aid)}
 (function(){const f=$('#ft');if(f)f.textContent='Gradewell '+GW_VER+' · an unofficial fan-made project. It is not owned by, affiliated with, or endorsed by Infinite Campus, Inc.'})();
 /* ===== v1.21.0: blue theme + logo, ordered multi-flags, campus-style student portal, assignment page, teaching center, editor preview, SIS sync ===== */
 const FO=['L','T','I','M','CH','X','DR'];
