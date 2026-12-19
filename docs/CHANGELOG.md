@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.19.1
+- Grade Book assignment headers stay visible during vertical scrolling. Student names and current grades stay pinned on the left during horizontal scrolling.
+- Scores marked Dropped stay in their original assignment column. Keyboard navigation skips locked former-student rows and stays in the same assignment when moving vertically.
+
 ## 1.23.18.1
 - Grade Book keeps each student and their current grade in the pinned column. The grid supports touch panning and restores its position after edits, saves, and posting.
 - Assignment headers show abbreviations with a 12-character limit and retain the full title. The order dropdown offers Automatic, Manual, A–Z, Z–A, and both directions of assignment creation order.

@@ -135,8 +135,14 @@ nav a[onclick*="pg='set'"]:hover svg{transform:rotate(90deg) scale(1.08)}nav a[o
 .mg-student-options{margin-bottom:8px}
 .mg-class-picker summary:focus-visible{outline:2px solid #1d5fd6;outline-offset:1px}
 .gb-grid{overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+.gb-grid table{border-collapse:separate;border-spacing:0}
+.gb-grid th,.gb-grid td{border-width:0 1px 1px 0}
+.gb-grid thead{position:relative;z-index:4;background:#f2f2f2}
+.gb-grid thead th:not(.gh){background:#f2f2f2}
 .gb-grid .gb-pinned{position:sticky;left:0;z-index:3;min-width:132px;box-shadow:1px 0 0 var(--ln)}
+.gb-grid .gb-pinned{border-left-width:1px}
 .gb-grid td.gb-pinned{background:#fff}
+.gb-grid td.dlock input{pointer-events:none}
 .gb-student{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .gb-student .hv,.gb-assignment-name{padding:0;border:0;background:transparent;text-align:left}
 .gb-student .hv{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
