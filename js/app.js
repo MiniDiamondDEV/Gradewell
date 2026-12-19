@@ -135,14 +135,14 @@ function spark(c,sid){const as=c.as.filter(a=>tm(a)==T).sort(cmpA),W=80,H=26,pts
 as.forEach((a,i)=>{const g=calc(c,sid,T,new Set(as.slice(0,i+1).map(x=>x.id)));if(g.pct!=null)pts.push(g.pct)});
 const n=pts.length,xy=pts.map((p,i)=>(n>1?i/(n-1)*W:W/2).toFixed(1)+','+(H-Math.max(0,Math.min(100,p))/100*H).toFixed(1)).join(' ');
 return`<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#cfe6ff"/><rect y="${H*.4}" width="${W}" height="${H*.6}" fill="#ff8f8f"/>${n>1?`<polyline points="${xy}" fill="none" stroke="#0a2fd0" stroke-width="1.6"/>`:''}</svg>`}
-function rowU(c,sid,g){const u=(i,h,cl)=>{const e=$('#'+i+sid);if(e){e.innerHTML=h;if(cl!=null)e.className=cl}};u('p',F(g.pct),colr(c,g.pct));u('l',L(g.pct,c),colr(c,g.pct));u('t',+g.E.toFixed(2));u('u',g.T);u('sp',spark(c,sid));c.cats.forEach(k=>u('k'+k.id+'_',FU(g.r[k.id].pct)))}
+function rowU(c,sid,g){const pinned=document.getElementById('gb-grade-'+sid);if(pinned){pinned.textContent=gNum(g.pct);pinned.setAttribute('aria-label','Current grade '+F(g.pct))}const u=(i,h,cl)=>{const e=$('#'+i+sid);if(e){e.innerHTML=h;if(cl!=null)e.className=cl}};u('p',F(g.pct),colr(c,g.pct));u('l',L(g.pct,c),colr(c,g.pct));u('t',+g.E.toFixed(2));u('u',g.T);u('sp',spark(c,sid));c.cats.forEach(k=>u('k'+k.id+'_',FU(g.r[k.id].pct)))}
 function setSc(aid,sid,el){if(closed()){R();return}const c=C(),a=c.as.find(x=>x.id==aid);(c.sc[sid]=c.sc[sid]||{})[aid]=el.value.trim();el.parentNode.className='c0 '+cellCls(c,a,el.value);save();rowU(c,sid,calc(c,sid))}
 function postG(){const c=C();c.post=c.post||{};c.post[T]={};stu(c).forEach(s=>c.post[T][s.id]=calc(c,s.id).pct);save();R();pop('Grades posted')}
-PG.gb=function(){const c=C(),as=c.as.filter(a=>tm(a)==T).sort(cmpA),cl=closed(),po=(c.post||{})[T]||{};
-return`<h2>Grade Book</h2><div class="bar">${csel()}<label>Term ${psel()}</label>${cl?'<b style="color:#c00">CLOSED</b>':''}<label>Preset <select onchange="cSet('preset',this.value)"><option value="classic" ${c.preset=='classic'?'selected':''}>Default Classic</option><option value="colored" ${c.preset=='colored'?'selected':''}>Colored</option></select></label><button class="btn s" title="Scroll left" onclick="gScroll(-300)">◀</button> <button class="btn s" title="Scroll right" onclick="gScroll(300)">▶</button> <button class="btn s" title="Automatic keeps the order sorted; Manual keeps the order you set and new assignments go to the end" onclick="aoToggle()">Order: ${(C()&&C().ao=='manual')?'Manual':'Automatic'}</button> <button class="btn s" onclick="draftsOpen()">Drafts (${draftCount()})</button> <button class="btn s" onclick="rdAsk()">Rounding</button> <button class="btn" onclick="fgOpen()">Fill Grades</button> <button class="btn" onclick="openA()">+ Add</button><button class="btn s" onclick="cfm('${cl?'Reopen':'Close'} grading period ${T}?','togP(\\'${T}\\')')">${cl?'Reopen':'Close'} Period</button><button class="btn sv" onclick="commit()">Save</button></div>
-<div class="ov"><table><tr><th rowspan="2" class="gh">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th><th colspan="${c.cats.length||1}" class="gh">Categories</th>${as.length?`<th colspan="${as.length}" class="gh">Assignments</th>`:''}</tr>
-<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map(k=>`<th>${esc(k.name)}${c.show&&k.weight?`<br><small>${k.weight}%</small>`:''}${(k.mult==null?1:+k.mult)!=1?` ×${k.mult}`:''}</th>`).join('')}${as.map(a=>{const k=kof(c,a);return`<th style="cursor:pointer" onclick="openA('${a.id}')"><span class="lnk">${esc(a.name)}</span><br><small>${esc(k.name)}${c.show&&k.weight?' ('+k.weight+'%)':''} ×${am(a)}<br>Due ${fd(a.due)} · ${a.pts} pts${a.pts==0?' (EC)':''}${nc(c,a)?'<br><b>Not counted</b>':''}</small></th>`}).join('')}</tr>
-${stu(c).map(s=>{const g=calc(c,s.id),at=aCount(c,s.id),pp=po[s.id];return`<tr><td><span class="hv" onclick="openS('${s.id}')">${esc(s.name)}<div class="pop">Grade: <b>${F(g.pct)} ${L(g.pct)}</b><br>Absences: ${at[0]} · Tardies: ${at[1]}<br><small class="n">Click for full student view</small></div></span></td><td id="sp${s.id}" style="padding:2px">${spark(c,s.id)}</td><td class="${colr(c,pp)}"><b>${F(pp)}</b></td><td class="${colr(c,pp)}">${pp==null?'—':L(pp,c)}</td><td id="t${s.id}">${+g.E.toFixed(2)}</td><td id="u${s.id}">${g.T}</td><td id="p${s.id}" class="${colr(c,g.pct)}">${F(g.pct)}</td><td id="l${s.id}" class="${colr(c,g.pct)}">${L(g.pct,c)}</td>${c.cats.map(k=>`<td id="k${k.id}_${s.id}">${FU(g.r[k.id].pct)}</td>`).join('')}${as.map(a=>{const v=(c.sc[s.id]||{})[a.id]||'';return`<td class="c0 ${cellCls(c,a,v)}"><input value="${esc(v)}" ${cl?'readonly':''} onchange="setSc('${a.id}','${s.id}',this)"></td>`}).join('')}</tr>`}).join('')}</table></div>
+PG.gb=function(){const c=C(),as=gbAssignments(c),cl=closed(),po=(c.post||{})[T]||{};
+return`<h2>Grade Book</h2><div class="bar">${csel()}<label>Term ${psel()}</label>${cl?'<b style="color:#c00">CLOSED</b>':''}<label>Preset <select onchange="cSet('preset',this.value)"><option value="classic" ${c.preset=='classic'?'selected':''}>Default Classic</option><option value="colored" ${c.preset=='colored'?'selected':''}>Colored</option></select></label><button class="btn s" title="Scroll left" onclick="gScroll(-300)">◀</button> <button class="btn s" title="Scroll right" onclick="gScroll(300)">▶</button> <label>Order <select class="gb-order" onchange="gbSetOrder(this.value)">${Object.entries(GB_ORDERS).map(([value,label])=>`<option value="${value}" ${gbOrder(c)==value?'selected':''}>${label}</option>`).join('')}</select></label> <button class="btn s" id="gb-attendance" onclick="gbAttendanceOpen()">Attendance</button> <button class="btn s" onclick="draftsOpen()">Drafts (${draftCount()})</button> <button class="btn s" onclick="rdAsk()">Rounding</button> <button class="btn" onclick="gbFill()">Fill Grades</button> <button class="btn" onclick="openA()">+ Add</button><button class="btn s" onclick="cfm('${cl?'Reopen':'Close'} grading period ${T}?','togP(\\'${T}\\')')">${cl?'Reopen':'Close'} Period</button><button class="btn sv" onclick="commit()">Save</button></div>
+<div class="ov gb-grid" data-grid-key="${esc(c.id+'|'+T)}" tabindex="0" role="region" aria-label="Grade Book scores"><table><tr><th rowspan="2" class="gh gb-pinned">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th><th colspan="${c.cats.length||1}" class="gh">Categories</th>${as.length?`<th colspan="${as.length}" class="gh">Assignments</th>`:''}</tr>
+<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map(k=>`<th>${esc(k.name)}${c.show&&k.weight?`<br><small>${k.weight}%</small>`:''}${(k.mult==null?1:+k.mult)!=1?` ×${k.mult}`:''}</th>`).join('')}${as.map((a,i)=>gbAssignmentHeader(c,a,i,as.length)).join('')}</tr>
+${stu(c).map(s=>{const g=calc(c,s.id),pp=po[s.id];return`<tr><td class="gb-pinned"><div class="gb-student"><button type="button" class="hv" title="${esc(s.name)}" onclick="openS('${s.id}')">${esc(s.name)}</button><span class="nmg" id="gb-grade-${esc(s.id)}" aria-label="Current grade ${esc(F(g.pct))}">${gNum(g.pct)}</span></div></td><td id="sp${s.id}" style="padding:2px">${spark(c,s.id)}</td><td class="${colr(c,pp)}"><b>${F(pp)}</b></td><td class="${colr(c,pp)}">${pp==null?'—':L(pp,c)}</td><td id="t${s.id}">${+g.E.toFixed(2)}</td><td id="u${s.id}">${g.T}</td><td id="p${s.id}" class="${colr(c,g.pct)}">${F(g.pct)}</td><td id="l${s.id}" class="${colr(c,g.pct)}">${L(g.pct,c)}</td>${c.cats.map(k=>`<td id="k${k.id}_${s.id}">${FU(g.r[k.id].pct)}</td>`).join('')}${as.map(a=>{const v=(c.sc[s.id]||{})[a.id]||'';return`<td class="c0 ${cellCls(c,a,v)}"><input aria-label="${esc(s.name+' · '+a.name)}" inputmode="text" value="${esc(v)}" ${cl?'readonly':''} onchange="setSc('${a.id}','${s.id}',this)"></td>`}).join('')}</tr>`}).join('')}</table></div>
 <p><small class="n"><b>Scores &amp; flags</b>: type a number, a flag, or both (e.g. <b>85T</b> = 85 and Turned In). <b>M</b> Missing=0 · <b>X</b> Exempt · <b>L</b> Late · <b>T</b> Turned in · <b>I</b> Incomplete · <b>CH</b> Cheated=0. /0 = extra credit; multiplier 0 = not counted. The Trend graph shows the running grade over time. Press <b>Post</b> to post current grades, <b>Save</b> to store changes.</small></p>`};
 const genPw=()=>[1+Math.floor(Math.random()*12),1+Math.floor(Math.random()*31),Math.floor(Math.random()*100)].map(x=>String(x).padStart(2,'0')).join('');
 function mkU(n){let b=n.toLowerCase().replace(/[^a-z ]/g,'').trim().split(/\s+/);b=b.length>1?b[0]+'.'+b[b.length-1]:b[0]||'student';let u=b,i=1;while(D.st.some(s=>s.user.toLowerCase()==u))u=b+(++i);return u}
@@ -311,10 +311,7 @@ const rows=as.map(a=>{const v=(c.sc[AS]||{})[a.id]||'',q=P(v),cm=((c.cm2||{})[AS
 return`<tr style="cursor:pointer" onclick="asPop('${a.id}')"><td><span class="lnk">${esc(a.name)}</span>${nc(c,a)?' <small class="n">(not counted)</small>':''}</td><td>${esc(kof(c,a).name)}</td><td>${fd(a.due)}</td><td>${q.z?'0/'+a.pts:(q.n!=null?q.n+'/'+a.pts:'')}</td><td>${chips(v)||'—'}</td><td>${cm?esc(cm.length>50?cm.slice(0,50)+'…':cm):'<span class="n">—</span>'}</td></tr>`}).join('');
 return`<h2>Assignments</h2><div class="bar">${csel()}${seg}<label>Student <select onchange="AS=this.value;R()">${ss.map(x=>`<option value="${x.id}" ${x.id==AS?'selected':''}>${esc(x.name)}  —  ${gNum(calc(c,x.id).pct)}</option>`).join('')}</select></label><label>Term ${psel()}</label></div>
 ${ss.length?`<div class="card">${esc(c.name)} · Class score for ${esc((D.st.find(x=>x.id==AS)||{}).name||'')}: <b>${RG(calc(c,AS).pct)}</b></div><div class="ov"><table class="al"><thead><tr><th>Assignment</th><th>Category</th><th>Due</th><th>Score</th><th>Flags</th><th>Comment</th></tr></thead><tbody>${rows||'<tr><td colspan=6>No assignments this term</td></tr>'}</tbody></table></div>`:'<div class="card">No students in this class.</div>'}`};
-function asPop(aid){const c=C(),a=c.as.find(x=>x.id==aid),st=D.st.find(x=>x.id==AS),v=(c.sc[AS]||{})[aid]||'',q=P(v),cm=((c.cm2||{})[AS]||{})[aid]||'';if(!a)return;
-$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc"><div style="display:flex;justify-content:space-between"><span class="lnk">Curriculum › ${esc(a.name)}</span><span class="lnk" onclick="md()">✕</span></div><h2 style="font-weight:700;margin-top:12px">${esc(a.name)}</h2><small>${esc(st?st.name:'')} · Due: ${fd(a.due)}</small>
-<div class="sec" style="margin-top:12px"><div class="hh">Section Settings</div><div class="rr"><b>Class:</b><span>${esc(c.name)}</span></div><div class="rr"><b>Category:</b><span>${esc(kof(c,a).name)}</span></div><div class="rr"><b>Due Date:</b><span>${fd(a.due)}</span></div></div>
-<div class="sec"><div class="hh">Grading</div>${flagsH(v)?`<div class="rr"><b>Flags:</b><span>${flagsH(v)}</span></div>`:''}${nc(c,a)?'<div class="nb">This assignment is not included in the grade calculation</div>':''}<div class="rr"><span><b>Score:</b><br>${scTxt(v)}</span><span><b>Total Points:</b><br>${a.pts==0?'Not Set':a.pts}</span><span></span></div>${cm?`<div class="rr"><b>Teacher comment:</b><span style="white-space:pre-wrap">${esc(cm)}</span></div>`:''}</div><button class="btn w" onclick="md()">Close</button></div></div>`}
+function asPop(aid){studentAssignmentDrawer(aid,AS,false)}
 
 /* ---- v15: category section grades shown unrounded ---- */
 function FU(p){return p==null?'—':p.toFixed(2)+'%'}
@@ -451,6 +448,12 @@ return`<div class="pn"><div class="ps"><span>(S1) Final Avg</span><span style="d
 
 /* ---- v29: grade book horizontal scroll, period labels ---- */
 function gScroll(d){const o=document.querySelector('#app .ov');if(o)o.scrollBy({left:d,behavior:'smooth'})}
+function gbFill(){
+  const grid=$('.gb-grid');
+  const edge=grid?.querySelector('.gb-pinned')?.getBoundingClientRect().right;
+  const header=grid?.scrollLeft>0?[...grid.querySelectorAll('.gb-assignment')].find(th=>th.getBoundingClientRect().right>edge+2):null;
+  fgOpen(null,header?.dataset.aid);
+}
 
 /* ---- v31: gradebook shows no corner shapes; only text colour for late / dropped ---- */
 function paint1(inp){const td=inp.parentNode;if(!td||!td.classList)return;const q=P(inp.value);
@@ -507,7 +510,7 @@ const vals=stu(c).map(s=>{const q=P((c.sc[s.id]||{})[a.id]);return q.x||q.z||q.n
 if(!vals.length){el.innerHTML='<div class="card"><small class="n">No scores yet.</small></div>';return}
 const mn=Math.min(...vals),mx=Math.max(...vals),av=vals.reduce((x,y)=>x+y,0)/vals.length,pass=vals.filter(v=>a.pts&&v/a.pts*100>=60).length/vals.length*100,pos=a.pts?Math.min(100,Math.max(0,av/a.pts*100)):0;
 el.innerHTML=`<div class="card"><div>Min <b>${mn}</b> · Average <b>${av.toFixed(1)}</b> · Max <b>${mx}</b> · Passed <b>${pass.toFixed(0)}%</b> <small class="n">(of ${a.pts} pts, pass = 60%)</small></div><div style="position:relative;height:14px;margin-top:12px;border-radius:7px;background:linear-gradient(90deg,#e53935,#fbc02d,#43a047)"><div style="position:absolute;left:calc(${pos}% - 2px);top:-4px;width:4px;height:22px;background:#000;border-radius:2px"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>0</span><span>${a.pts}</span></div></div>`}
-function gbFinal(){const tb=document.querySelector('#app .ov table');if(!tb||!tb.rows||tb.rows.length<3||!C())return;const c=C();
+function gbFinal(){const tb=document.querySelector('.gb-grid table');if(!tb||!tb.rows||tb.rows.length<3||!C())return;const c=C();
 const h0=tb.rows[0],h1=tb.rows[1];let ip=[...h0.cells].find(x=>/In Progress/.test(x.textContent));if(!ip)return;ip.colSpan=(+ip.colSpan||1)+1;
 const pct=[...h1.cells].filter(x=>x.textContent.trim()=='%');if(pct.length<2)return;const th=document.createElement('th');th.innerHTML='Final<br>Avg';pct[1].insertAdjacentElement('afterend',th);
 for(let i=2;i<tb.rows.length;i++){const r=tb.rows[i],hv=r.querySelector('.hv'),m=hv&&(hv.getAttribute('onclick')||'').match(/openS\('([^']+)'/);if(!m||r.cells.length<7)continue;
@@ -597,11 +600,12 @@ ${hasT?`<div title="Target" style="position:absolute;left:calc(${pct(+tg)}% - 8p
 </div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px"><span>0</span><span>${sc}</span></div></div>`}
 
 /* ---- v37: gradebook assignment columns shrink to fit instead of stretching the grid ---- */
-function gbFit(){const tb=document.querySelector('#app .ov table');if(!tb||!tb.rows||tb.rows.length<3||!C())return;
+function gbFit(){const tb=document.querySelector('.gb-grid table');if(!tb||!tb.rows||tb.rows.length<3||!C())return;
 const cells=[...tb.rows[2].cells];const asg=cells.map((c,i)=>c.classList.contains('c0')?i:-1).filter(i=>i>=0);if(!asg.length)return;
 const avail=tb.parentNode.clientWidth;const ws=cells.map(c=>c.getBoundingClientRect().width);
+ws[0]=avail<560?132:170;
 const fixed=ws.reduce((x,w,i)=>asg.includes(i)?x:x+w,0);
-const wa=Math.max(56,(avail-fixed)/asg.length);
+const wa=Math.max(84,(avail-fixed)/asg.length);
 const widths=ws.map((w,i)=>asg.includes(i)?wa:w);const total=widths.reduce((x,y)=>x+y,0);
 let cg=tb.querySelector('colgroup');if(cg)cg.remove();cg=document.createElement('colgroup');
 widths.forEach(w=>{const col=document.createElement('col');col.style.width=Math.floor(w)+'px';cg.appendChild(col)});
@@ -709,29 +713,62 @@ function dfDiscard(sid,aid){const c=C();if(c.dr&&c.dr[sid]){delete c.dr[sid][aid
 function dfDiscardAll(){const c=C();if(c)c.dr={};persistNow();md();R();pop('Drafts discarded')}
 
 /* ---- v41: assignments sorted newest (top) to oldest; same date goes Z-A ---- */
-function autoCmp(x,y){const dx=x.due||'',dy=y.due||'',nx=x.name||'',ny=y.name||'';
-if(D.so=='old')return dx.localeCompare(dy)||nx.localeCompare(ny);
+function autoCmp(x,y,ascending=D.so=='old'){const dx=x.due||'',dy=y.due||'',nx=x.name||'',ny=y.name||'';
+if(ascending)return dx.localeCompare(dy)||nx.localeCompare(ny);
 return dy.localeCompare(dx)||ny.localeCompare(nx)}
 function soToggle(){D.so=D.so=='old'?'new':'old';save();R();pop('Order: '+(D.so=='old'?'oldest first':'newest first'))}
 
 /* ---- v42: Automatic / Manual assignment order; manual order does not move by itself ---- */
-function ordEnsure(c){c.ord=(c.ord||[]).filter(id=>c.as.some(a=>a.id==id));c.as.forEach(a=>{if(!c.ord.includes(a.id))c.ord.push(a.id)})}
-function cmpA(x,y){const c=C();if(c&&c.ao=='manual'){ordEnsure(c);return c.ord.indexOf(x.id)-c.ord.indexOf(y.id)}return autoCmp(x,y)}
-function aoToggle(){const c=C();if(!c)return;if(c.ao=='manual'){c.ao='auto'}else{{const o=D.so;D.so='old';c.ord=c.as.slice().sort(autoCmp).map(a=>a.id);D.so=o}c.ao='manual'}save();R();pop('Order: '+(c.ao=='manual'?'manual':'automatic'))}
-function moveCol(aid,d){const c=C();if(!c)return;ordEnsure(c);const vis=c.as.filter(a=>tm(a)==T).sort(cmpA);const i=vis.findIndex(a=>a.id==aid),j=i+d;
-if(i<0||j<0||j>=vis.length)return;const p=c.ord.indexOf(vis[i].id),q=c.ord.indexOf(vis[j].id);[c.ord[p],c.ord[q]]=[c.ord[q],c.ord[p]];save();R()}
-function gbArrows(){const c=C();if(!c||c.ao!='manual')return;const tb=document.querySelector('#app .ov table');if(!tb||tb.rows.length<2)return;
-const vis=c.as.filter(a=>tm(a)==T).sort(cmpA);
-[...tb.rows[1].cells].forEach(th=>{const m=(th.getAttribute('onclick')||'').match(/openA\('([^']+)'\)/);if(!m)return;const i=vis.findIndex(a=>a.id==m[1]);
-const box=document.createElement('div');box.style.marginBottom='3px';
-box.innerHTML=`<button class="btn s" style="padding:0 6px" ${i<=0?'disabled':''} onclick="event.stopPropagation();moveCol('${m[1]}',-1)">◀</button> <button class="btn s" style="padding:0 6px" ${i>=vis.length-1?'disabled':''} onclick="event.stopPropagation();moveCol('${m[1]}',1)">▶</button>`;
-th.insertBefore(box,th.firstChild)})}
-const RBu=R;
-R=function(){RBu();gbArrows()};
-
-/* ---- v43: Grade Book columns always run oldest to newest (automatic order) ---- */
-const _gb43=PG.gb;
-PG.gb=function(){const o=D.so;D.so='old';try{return _gb43()}finally{D.so=o}};
+const GB_ORDERS={auto:'Automatic',manual:'Manual',az:'A–Z',za:'Z–A',addedFirst:'Assignment Added First to Last',addedLast:'Assignment Added Last to First'};
+const GB_ABBR_LIMIT=12;
+function gbOrder(c){return c&&Object.prototype.hasOwnProperty.call(GB_ORDERS,c.ao)?c.ao:'auto'}
+function ordEnsure(c){
+  const ids=new Set(c.as.map(a=>a.id));
+  c.ord=[...new Set((c.ord||[]).filter(id=>ids.has(id)).concat([...ids]))];
+}
+function compareAssignments(c,x,y,oldest){
+  const order=gbOrder(c);
+  if(order=='auto')return autoCmp(x,y,oldest);
+  if(order=='manual'){
+    const left=(c.ord||[]).indexOf(x.id),right=(c.ord||[]).indexOf(y.id);
+    const leftPos=left<0?(c.ord||[]).length+c.as.indexOf(x):left;
+    const rightPos=right<0?(c.ord||[]).length+c.as.indexOf(y):right;
+    return leftPos-rightPos;
+  }
+  const cmp=order=='az'||order=='za'
+    ?x.name.localeCompare(y.name,undefined,{sensitivity:'base',numeric:true})
+    :c.as.indexOf(x)-c.as.indexOf(y);
+  return order=='za'||order=='addedLast'?-cmp:cmp;
+}
+function cmpA(x,y){return compareAssignments(C(),x,y)}
+function gbAssignments(c){return c.as.filter(a=>tm(a)==T).sort((x,y)=>compareAssignments(c,x,y,true))}
+function gbSetOrder(order){
+  const c=C();
+  if(!c||!Object.prototype.hasOwnProperty.call(GB_ORDERS,order))return;
+  if(order=='manual'&&!c.ord?.length)c.ord=c.as.slice().sort((x,y)=>compareAssignments(c,x,y,true)).map(a=>a.id);
+  c.ao=order;save();R();
+  $('.gb-order')?.focus({preventScroll:true});
+}
+function moveCol(aid,d){
+  const c=C();if(gbOrder(c)!='manual')return;
+  ordEnsure(c);
+  const visible=gbAssignments(c),i=visible.findIndex(a=>a.id==aid),target=visible[i+d];
+  if(i<0||!target)return;
+  const p=c.ord.indexOf(aid),q=c.ord.indexOf(target.id);
+  [c.ord[p],c.ord[q]]=[c.ord[q],c.ord[p]];save();R();
+  const header=[...document.querySelectorAll('.gb-assignment')].find(th=>th.dataset.aid==aid);
+  const button=header?.querySelector('[data-move="'+d+'"]:not(:disabled)')||header?.querySelector('.gb-assignment-name');
+  button?.focus({preventScroll:true});
+}
+function gbAssignmentHeader(c,a,index,count){
+  const category=kof(c,a),abbr=Array.from(String(a.abbr||'').trim()||a.name);
+  const text=abbr.length>GB_ABBR_LIMIT?abbr.slice(0,GB_ABBR_LIMIT-1).join('')+'…':abbr.join('');
+  const moves=gbOrder(c)=='manual'?`<div class="gb-move">
+    <button type="button" class="btn s" data-move="-1" aria-label="Move ${esc(a.name)} left" ${index==0?'disabled':''} onclick="moveCol('${a.id}',-1)">◀</button>
+    <button type="button" class="btn s" data-move="1" aria-label="Move ${esc(a.name)} right" ${index==count-1?'disabled':''} onclick="moveCol('${a.id}',1)">▶</button></div>`:'';
+  return `<th class="gb-assignment" data-aid="${esc(a.id)}">${moves}<button type="button" class="gb-assignment-name lnk" title="${esc(a.name)}" aria-label="${esc(a.name)}" onclick="openA('${a.id}')">${esc(text)}</button>
+<small><span title="${esc(category.name)}">${esc(category.name)}</span> ${c.show&&category.weight?'('+category.weight+'%) ':''}×${am(a)}<br><time datetime="${esc(a.due||'')}">${fd(a.due)}</time><br>${a.pts} pts${a.pts==0?' (EC)':''}${nc(c,a)?'<br><b>Not counted</b>':''}</small></th>`;
+}
 
 /* ---- v44: posted grades strip; 18 Week panel lists the whole semester; other periods collapsed; empty and zero-weight periods hidden ---- */
 function stBody(c,sid,click){const ps=per().filter(p=>(c.pv||{})[p[0]]!==false);
@@ -820,25 +857,17 @@ return`<details class="cd" data-k="${ck}" ${DST[ck]?'open':''} ontoggle="dtog(th
 return`<details class="pn" data-k="${pk}" ${pOpen?'open':''} ontoggle="dtog(this)"><summary class="ps">${hr('(S1) '+esc(p[1]),num,true)}</summary>${cats}</details>`}).join('');
 return strip+body}
 
-/* ---- v49: rounded grade shown on the right of each student's name in the gradebook ---- */
-function nameGrades(){const c=C();if(!c)return;const tb=document.querySelector('#app .ov table');if(!tb)return;
-for(let i=2;i<tb.rows.length;i++){const r=tb.rows[i],hv=r.querySelector('.hv');if(!hv)continue;const m=(hv.getAttribute('onclick')||'').match(/openS\('([^']+)'/);if(!m)continue;
-const td=hv.parentNode;if(td.querySelector('.nmg'))continue;td.classList.add('nmc');
-const b=document.createElement('span');b.className='nmg';b.textContent=gNum(calc(c,m[1]).pct);td.appendChild(b)}}
-const RBv=R;
-R=function(){RBv();nameGrades()};
-
 /* ---- v50: Fill Grades with multi-select students and assignments ---- */
 let FGS=new Set(),FGA=new Set();
 const FGFLAGS=[['','None'],['M','M · Missing'],['X','X · Exempt'],['L','L · Late'],['T','T · Turned in'],['I','I · Incomplete'],['CH','CH · Cheated'],['DR','DR · Dropped']];
 function fgOpen(sid,aid){const c=C();if(!c)return pop('Create a class first');if(closed())return pop('Grading period is closed');
-const ss=stu(c),as=c.as.filter(a=>tm(a)==T).sort(cmpA);
+const ss=stu(c),as=pg=='gb'?gbAssignments(c):c.as.filter(a=>tm(a)==T).sort(cmpA);
 if(!ss.length||!as.length)return pop('Add students and assignments first');
-FG={sid:sid||ss[0].id,aid:aid||as[0].id};FGS=new Set([FG.sid]);FGA=new Set([FG.aid]);fgDraw()}
+FG={sid:ss.some(s=>s.id==sid)?sid:ss[0].id,aid:as.some(a=>a.id==aid)?aid:as[0].id};FGS=new Set([FG.sid]);FGA=new Set([FG.aid]);fgDraw()}
 function fgTog(kind,id,on){const set=kind=='S'?FGS:FGA;if(on)set.add(id);else set.delete(id);fgDraw()}
 function fgAllS(on){const c=C();FGS=on?new Set(stu(c).map(x=>x.id)):new Set([FG.sid]);fgDraw()}
 function fgAllA(on){const c=C();FGA=on?new Set(c.as.filter(a=>tm(a)==T).map(a=>a.id)):new Set([FG.aid]);fgDraw()}
-function fgDraw(){const c=C(),ss=stu(c),as=c.as.filter(a=>tm(a)==T).sort(cmpA);
+function fgDraw(){const c=C(),ss=stu(c),as=pg=='gb'?gbAssignments(c):c.as.filter(a=>tm(a)==T).sort(cmpA);
 if(!ss.length||!as.length)return fgClose();
 if(!FG||!ss.find(x=>x.id==FG.sid)||!as.find(x=>x.id==FG.aid))FG={sid:ss[0].id,aid:as[0].id};
 FGS=new Set([...FGS].filter(id=>ss.some(x=>x.id==id)));FGA=new Set([...FGA].filter(id=>as.some(x=>x.id==id)));
@@ -1318,7 +1347,7 @@ function askUnAll(){const n=C().stu.length;if(!n)return pop('No students in this
 function unAllGo(){const c=C();c.stu=[];save();R();pop('All students removed from class')}
 (function(){const _roX=PG.ro;PG.ro=function(){let h=_roX();const n=C().stu.length;return n?h.replace('<button class="btn sv" onclick="commit()">Save</button>','<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students ('+n+')</button>'):h}})();
 /* ===== v1.20.0.1: campus-style student + teacher layout, mobile, flags, notifications, seating chart, assignment editor ===== */
-const GW_VER='1.23.17.1';
+const GW_VER='1.23.18.1';
 Object.assign(IP,{cal:'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z',out:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z'});
 Object.assign(NI,{cal:'cal',doc:'doc',more:'apps'});
 NAV.s.length=0;NAV.s.push(['td','Today'],['cal','Calendar'],['as','Assignments'],['gr','Grades'],['gu','Grade Book Updates'],['at','Attendance'],['sch','Schedule'],['doc','Documents'],['msg','Message Center'],['more','More'],['cl','Classes']);

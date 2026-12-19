@@ -36,7 +36,7 @@ e.innerHTML=`<div class="ebox"><div class="eic wa">${ic('clock',28,'#1d5fd6')}</
 const _um122=umOpen;umOpen=function(){_um122();const d=document.getElementById('hdd');if(!d)return;const m=idleMin(),f=d.querySelector('.umr');if(f)f.insertAdjacentHTML('beforebegin',`<a class="uml" href="help.html" target="_blank" rel="noopener">Help</a><a class="uml" href="whats-new.html" target="_blank" rel="noopener">What's New</a><div class="umr"><span>Auto log out</span><select onchange="idleSet(this.value)" onclick="event.stopPropagation()">${[[0,'Off'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hour'],[120,'2 hours']].map(o=>`<option value="${o[0]}" ${o[0]==m?'selected':''}>${o[1]}</option>`).join('')}</select></div>`)};
 const _R122=R;R=function(){_R122();const n=document.querySelector('#app nav');if(n&&!n.querySelector('.nvf'))n.insertAdjacentHTML('beforeend',`<div class="nvf"><a href="help.html" target="_blank" rel="noopener">Help</a><a href="whats-new.html" target="_blank" rel="noopener">What's New</a><span>v${GW_VER}</span></div>`);
 if(U&&!PREV&&lsGet('gw_seen_ver')!==GW_VER){lsSet('gw_seen_ver',GW_VER);setTimeout(wnOpen,600)}};
-function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Send one message to selected classes, starting in the current semester</li><li>Student Grades and Attendance show relevant semesters</li><li>Switching Final Avg modes updates the displayed grade</li><li>Student assignment details keep the current score and grading information</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
+function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Student names and current grades stay visible while you scroll through assignments</li><li>Grade Book keeps its position after grading and posting</li><li>Assignment abbreviations and six ways to order columns</li><li>Assignment details and Grade Book attendance open in right-side drawers</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
 (function(){const f=$('#ft');if(f)f.innerHTML='Gradewell '+GW_VER+' · a simulated gradebook for practice · <a href="help.html" target="_blank" rel="noopener">Help</a> · <a href="whats-new.html" target="_blank" rel="noopener">What\'s New</a>'})();
 
 /* ---- 1.22.2.1: opening the bell marks every notification as read ---- */
@@ -158,7 +158,7 @@ const ADT=(d,end)=>d?fd(d)+(end?' 11:59 PM':' 12:00 AM'):'—';
 const kvc=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
 adCard=function(c,a,grading,extra,flags,cls){const links=(a.res||'').split('\n').map(x=>x.trim()).filter(x=>/^https?:\/\//.test(x)),pl=(per().find(p=>p[0]==(D.mode=='p4'?topK(c):tm(a,a.term)))||[0,'Progress'])[1];
 return`<div class="adc"><div class="adh">${aic()}<div style="flex:1"><div class="adt">${esc(a.name)}</div><div class="sub">Start: ${ADT(a.start)} &nbsp; End: ${ADT(a.due,1)}</div></div>${extra||''}</div>
-<div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls||`<span>${esc(c.name)}</span>`}</div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due,1)}</span></div></div>
+<div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls||`<span>${esc(c.name)}</span>`}</div><div class="r"><span>Category:</span><span>${esc(kof(c,a).name)}</span></div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due,1)}</span></div></div>
 <div class="ads"><div class="h">Grading</div>${nc(c,a)?'<div class="nb4">This assignment is not included in the grade calculation</div>':''}${flags?`<div class="gfr2">${flags}</div>`:''}<div class="h2">${esc(pl)}</div>${grading}</div>
 ${a.desc||a.cm?`<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc||'')}${a.desc&&a.cm?'\n\n':''}${esc(a.cm||'')}</div></div>`:''}${links.length?`<div class="ads"><div class="h">Resources</div><div class="pw">${links.map(l=>`<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('\n')}</div></div>`:''}</div>`};
 const mulC=a=>{const m=+am(a);return m!==1?kvc('Multiplier:',m):''};
@@ -176,17 +176,23 @@ return`<div class="ich">${bk('tadBack()')}<h2>${esc(c.per)} – ${esc(c.name)}</
 let CTB='gr';
 const crsGo=(c,t)=>`CTB='${t}';cid='${c.id}';sel=1;pg='gr';R()`;
 function crsHdr(c,act,back){return`<div class="ich">${bk(back)}<h2>${esc(c.name)}</h2></div><div class="ctabs">${[['cls','Classroom'],['cur','Curriculum'],['gr','Grades']].map(t=>`<button class="${act==t[0]?'on':''}" onclick="${crsGo(c,t[0])}">${t[1]}</button>`).join('')}</div>`}
-adCard=function(c,a,grading,extra,pre,cls){const links=(a.res||'').split('\n').map(x=>x.trim()).filter(x=>/^https?:\/\//.test(x)),pl=(per().find(p=>p[0]==(D.mode=='p4'?topK(c):tm(a,a.term)))||[0,'Progress'])[1];
+adCard=function(c,a,grading,extra,pre,cls){
+const links=(a.res||'').split('\n').map(x=>x.trim()).filter(x=>/^https?:\/\//.test(x));
+const term=D.mode=='p4'?semOfA(a):tm(a,a.term),code=D.mode=='p4'?topK(c,term):term;
+const pl=gradePeriods(term).find(p=>p[0]==code)?.[1]||'Progress';
 return`<div class="adc"><div class="adh">${aic()}<div style="flex:1"><div class="adt">${esc(a.name)}</div><div class="sub">Start: ${ADT(a.start)} &nbsp; End: ${ADT(a.due,1)}</div></div>${extra||''}</div>
 <div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls||`<span>${esc(c.name)}</span>`}</div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due,1)}</span></div></div>
 <div class="ads"><div class="h">Grading</div>${nc(c,a)?'<div class="nb4">This assignment is not included in the grade calculation</div>':''}${pre||''}<div class="h2">${esc(pl)}</div>${grading}</div>
 ${a.desc||a.cm?`<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc||'')}${a.desc&&a.cm?'\n\n':''}${esc(a.cm||'')}</div></div>`:''}${links.length?`<div class="ads"><div class="h">Resources</div><div class="pw">${links.map(l=>`<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('\n')}</div></div>`:''}</div>`};
 const kv2=(l,v,k)=>`<div class="${k||''}"><span>${l}</span><b>${v}</b></div>`;
-PG.asd=function(){const c=AD&&clsOf(AD.cid),a=c&&c.as.find(x=>x.id==AD.aid);if(!a||!mine().includes(c)){AD=null;pg='td';return PG.td()}
-const sid=U.id,v=(c.sc[sid]||{})[a.id]||'',q=P(v),cm=((c.cm2||{})[sid]||{})[a.id]||'',s=sVal(q),avg=clsAvg(c,a),m=+am(a);
+function studentAssignmentCard(c,a,sid,cls){
+const v=(c.sc[sid]||{})[a.id]||'',q=P(v),cm=((c.cm2||{})[sid]||{})[a.id]||'',s=sVal(q),avg=clsAvg(c,a,false),m=+am(a);
 const pre=(q.f.length?`<div class="gfr2">${flagsH(v)}</div>`:'')+(cm?`<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>`:'');
 const g=`<div class="gg2">${kv2('Score:',String(v).trim()?(s===''?'—':esc(s)):'Not scored yet')}${kv2('Total Points:',ptsTxt(a))}${m!==1?kv2('Multiplier:',m):''}${avg!=null?kv2('Average Score:',avg,'r2'):''}</div>`;
-return crsHdr(c,'cur','adBack()')+`<div class="bc2"><a class="lk" onclick="${crsGo(c,'cur')}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${adCard(c,a,g,'',pre,`<a class="lk" onclick="${crsGo(c,'cls')}">${esc(c.name)}</a>`)}`};
+return adCard(c,a,g,'',pre,cls);
+}
+PG.asd=function(){const c=AD&&clsOf(AD.cid),a=c&&c.as.find(x=>x.id==AD.aid);if(!a||!mine().includes(c)){AD=null;pg='td';return PG.td()}
+return crsHdr(c,'cur','adBack()')+`<div class="bc2"><a class="lk" onclick="${crsGo(c,'cur')}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${studentAssignmentCard(c,a,U.id,`<a class="lk" onclick="${crsGo(c,'cls')}">${esc(c.name)}</a>`)}`};
 const _gr12202=PG.gr;PG.gr=function(){const sid=U.id,c=C();if(!(sel&&c&&mine().includes(c)))return _gr12202();const back="sel=null;CTB='gr';R()",session=studentGradeTerm(c),term=`<span>Term ${esc(session)} <small class="mt">(${esc(PD[session]||'')})</small></span>`;let body;
 if(CTB=='cur'){const list=courseAssignments(c,sid,session);
 body=`<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad">${term}</div>${list.map(a=>{const v=(c.sc[sid]||{})[a.id]||'',mu=+am(a);return`<div class="grow" onclick="goA('${c.id}','${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${mu!==1&&mu!==0?`<div class="sub">Multiplier: ${mu}</div>`:''}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0">${esc(kof(c,a).name)}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a,v))}</div><span class="cv">${chv()}</span></div>`}).join('')||'<div class="ne">No assignments yet.</div>'}</div>`}
@@ -325,15 +331,23 @@ const _cd12311=closeDr;closeDr=function(){_cd12311();$('#dr').classList.remove('
 /* ===== 1.23.2.1: email-style inbox, district announcements, excused attendance, second slide-out panel ===== */
 NTT.district=['District Announcement','#163fa3'];
 /* second panel that slides out beside the drawer */
-function dr2(h){let e=$('#dr2');if(!e){e=document.createElement('div');e.id='dr2';e.setAttribute('role','dialog');document.body.appendChild(e)}const d=$('#dr'),w=d&&d.classList.contains('open')&&innerWidth>d.offsetWidth+420?d.offsetWidth:0;e.style.right=w+'px';e.innerHTML=h;requestAnimationFrame(()=>e.classList.add('open'));$('#bk').classList.add('open')}
+function dr2(h,label){let e=$('#dr2');if(!e){e=document.createElement('div');e.id='dr2';e.setAttribute('role','dialog');document.body.appendChild(e)}const d=$('#dr'),w=d&&d.classList.contains('open')&&innerWidth>d.offsetWidth+420?d.offsetWidth:0;e.style.right=w+'px';e.innerHTML=h;if(label)e.setAttribute('aria-label',label);else e.removeAttribute('aria-label');requestAnimationFrame(()=>e.classList.add('open'));$('#bk').classList.add('open')}
 function dr2X(){const e=$('#dr2');if(e){e.classList.remove('open');e.style.right='0px'}if(!$('#dr').classList.contains('open'))$('#bk').classList.remove('open')}
 const _cd12321=closeDr;closeDr=function(){dr2X();_cd12321()};document.addEventListener('keydown',e=>{if(e.key=='Escape')dr2X()});
 /* teacher student-view drawer: assignments open in the second panel */
 let SVS=null;const _oS12321=openS;openS=function(sid){SVS=sid;_oS12321(sid)};
-function svA(aid){const c=C(),a=c&&c.as.find(x=>x.id==aid),sid=SVS;if(!a||!sid)return;const v=(c.sc[sid]||{})[a.id]||'',q=P(v),cm=((c.cm2||{})[sid]||{})[a.id]||'',s=sVal(q),avg=clsAvg(c,a,false),m=+am(a),st=D.st.find(x=>x.id==sid)||{};
-const pre=(q.f.length?`<div class="gfr2">${flagsH(v)}</div>`:'')+(cm?`<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>`:'');
-const g=`<div class="gg2">${kv2('Score:',String(v).trim()?(s===''?'—':esc(s)):'Not scored yet')}${kv2('Total Points:',ptsTxt(a))}${m!==1?kv2('Multiplier:',m):''}${avg!=null?kv2('Average Score:',avg,'r2'):''}</div>`;
-dr2(`<div class="svh"><span class="aic">${ic('list',16,'#3f74d6')}</span><div style="flex:1"><h3>${esc(a.name)}</h3><div class="mt">${esc(st.name||'')} · ${esc(c.name)}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div style="padding:14px">${adCard(c,a,g,'',pre)}<div class="bar" style="margin-top:12px"><button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button><button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button></div></div>`)}
+function svA(aid){studentAssignmentDrawer(aid,SVS,true)}
+function studentAssignmentDrawer(aid,sid,actions){
+  const c=C(),a=c&&c.as.find(x=>x.id==aid),student=D.st.find(s=>s.id==sid);
+  if(!a||!student||!c.stu.includes(sid))return;
+  const canScore=actions&&!closed()&&!lockOf(c,semOfA(a))&&!rsOn(c)&&!isDrop(c,sid);
+  const score=canScore?`<button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button>`:'';
+  const link=actions?`<button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button>`:'';
+  dr2(`<div class="svh"><span class="aic">${ic('list',16,'#3f74d6')}</span><div style="flex:1"><h3>${esc(a.name)}</h3><div class="mt">${esc(student.name)} · ${esc(c.name)}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div class="gb-drawer-body">${studentAssignmentCard(c,a,sid)}${actions?`<div class="bar">${score}${link}</div>`:''}</div>`,'Assignment details');
+  const drawer=$('#dr2');
+  drawer.scrollTop=0;
+  drawer.querySelector('.xb')?.focus({preventScroll:true});
+}
 /* messages: inbox is email-style; the bell is for notifications only */
 const isMsg=n=>!!n.msg,isDist=n=>n.msg&&n.type=='district';
 function msgUnread(sid){const r=RDS(sid);return notifFor(sid).filter(n=>n.msg&&!r[n.id]&&!r['x:'+n.id]).length}
@@ -624,3 +638,61 @@ t.insertAdjacentHTML('beforeend',`<div class="tcl rmr${on?' on':''}"><label clas
 if(['gb','asg','att','tad'].includes(pg)){const c=C(),h=document.querySelector('main h2');if(!c||!h||document.querySelector('.rmb'))return;const bad=pg=='att'&&ATV=='seat'?sgIds().map(clsOf).filter(rsOn):rsOn(c)?[c]:[];if(!bad.length)return;
 document.querySelectorAll('.atdn').forEach(e=>e.remove());h.insertAdjacentHTML('afterend',`<div class="rmb">${ic('gear',18,'#1d5fd6')}<span><b>${bad.map(x=>esc(x.name)).join(', ')}: Restricted mode.</b> ${rmWhy(bad[0])}</span><button class="btn s sm" onclick="${bad.map(x=>`rmTog('${x.id}',false)`).join(';')}">Turn off</button></div>`);
 const mn=document.querySelector('main');mn.classList.add('rmro');if(pg=='att'&&ATV=='seat')mn.querySelectorAll('.tabs2 button')[0]?.setAttribute('disabled','');else mn.querySelectorAll('td.c0 input,.att input,.att select,.att button,.atb-P,.atb-A,.atb-T,.atb-O').forEach(e=>{e.readOnly=true;if(e.tagName!='INPUT')e.disabled=true;(e.closest('td')||e).classList.add('lkd')})}};
+
+/* Grade Book viewport and attendance drawer */
+const GB_POSITIONS=new Map();
+const renderBeforeGradeBook=R;
+R=function(){
+  const oldGrid=$('.gb-grid');
+  if(oldGrid)GB_POSITIONS.set(oldGrid.dataset.gridKey,{x:oldGrid.scrollLeft,y:window.pageYOffset});
+  renderBeforeGradeBook();
+  const grid=$('.gb-grid'),position=grid&&GB_POSITIONS.get(grid.dataset.gridKey);
+  if(position){
+    grid.scrollLeft=position.x;
+    hsync();
+    window.scrollTo(0,position.y);
+  }
+  const drawer=$('#dr');
+  if(!drawer?.classList.contains('open')||!drawer.querySelector('.gb-attendance'))return;
+  if(!grid||drawer.querySelector('.gb-attendance').dataset.classId!=C()?.id){closeDr();return}
+  gbAttendanceOpen(true);
+};
+const drawBeforeGradeBook=fgDraw;
+fgDraw=function(){
+  const scroll=[...document.querySelectorAll('#md .fgc')].map(pane=>pane.scrollTop);
+  drawBeforeGradeBook();
+  document.querySelectorAll('#md .fgc').forEach((pane,i)=>{
+    pane.scrollTop=scroll[i]||0;
+    const item=pane.querySelector('.fgi.on');
+    if(!item)return;
+    const bounds=pane.getBoundingClientRect(),row=item.getBoundingClientRect();
+    if(row.top<bounds.top)pane.scrollTop+=row.top-bounds.top;
+    else if(row.bottom>bounds.bottom)pane.scrollTop+=row.bottom-bounds.bottom;
+  });
+};
+const GB_ATTENDANCE={P:'Present',A:'Absent',T:'Tardy',O:'Early release'};
+function gbAttendancePick(date){if(!date)return;dt=date;R()}
+function gbAttendanceClose(){closeDr();$('#gb-attendance')?.focus({preventScroll:true})}
+function gbAttendanceOpen(refresh=false){
+  const c=C();
+  if(!c||!U||U.role!='t'||pg!='gb')return;
+  const drawer=$('#dr'),scroll=refresh?drawer.scrollTop:0,focused=refresh?document.activeElement?.dataset.attControl:null;
+  const records=D.att[attKey(c,dt)]||{},done=attDone(c,dt),readonly=rsOn(c),disabled=readonly?' disabled':'';
+  const students=stu(c).filter(s=>!isDrop(c,s.id));
+  const rows=students.map(s=>{
+    const v=records[s.id]||{};
+    const status=Object.entries(GB_ATTENDANCE).map(([key,label])=>`<button type="button" class="btn s sm" aria-label="${esc(s.name+' · '+label)}" aria-pressed="${v.s==key}" data-att-control="${esc(s.id+'-'+key)}" onclick="setAt('${s.id}','${key}')"${disabled}>${label}</button>`).join('');
+    return `<div class="gb-att-row"><b>${esc(s.name)}</b><div class="gb-att-status" role="group" aria-label="${esc(s.name+' attendance')}">${status}</div>
+<label class="mt">Comment<input aria-label="${esc(s.name+' attendance comment')}" value="${esc(v.c||'')}" onchange="setAc('${s.id}',this.value)"${disabled}></label>
+${['A','T'].includes(v.s)?`<label class="mt">Excuse status <select data-att-control="${esc(s.id+'-excuse')}" onchange="setEx('${s.id}',this.value)"${disabled}><option value="">Automatic</option><option value="E" ${v.ex=='E'?'selected':''}>Excused</option><option value="N" ${v.ex=='N'?'selected':''}>Unexcused</option></select></label>`:''}</div>`;
+  }).join('');
+  dr(`<section class="gb-attendance" data-class-id="${esc(c.id)}" role="dialog" aria-labelledby="gb-att-title">
+<div class="svh"><span class="aic">${ic('check',16,'#3f74d6')}</span><div class="f1"><h3 id="gb-att-title">Attendance</h3><div class="mt">${esc(c.name)}</div></div><button class="xb" type="button" onclick="gbAttendanceClose()" aria-label="Close attendance">✕</button></div>
+<div class="gb-drawer-body"><div class="bar"><button class="btn s sm" data-att-control="previous" aria-label="Previous attendance day" onclick="gbAttendancePick(dAdd(dt,-1))">‹</button><input type="date" aria-label="Attendance date" data-att-control="date" value="${esc(dt)}" onchange="gbAttendancePick(this.value)"><button class="btn s sm" data-att-control="next" aria-label="Next attendance day" onclick="gbAttendancePick(dAdd(dt,1))">›</button></div>
+${readonly?'<div class="ne">Restricted mode · view only</div>':''}
+<div class="bar"><button class="btn s" onclick="setAll('P')"${disabled||(!students.length?' disabled':'')}>Set all present</button><button class="btn" data-att-control="complete" onclick="attMark(${!done})"${disabled||(!students.length?' disabled':'')}>${done?'Reopen attendance':'Mark attendance done'}</button></div>
+<div class="box">${rows||'<div class="ne">No active students in this class.</div>'}</div></div></section>`);
+  drawer.scrollTop=scroll;
+  const target=focused?[...drawer.querySelectorAll('[data-att-control]')].find(e=>e.dataset.attControl==focused):null;
+  (target||(!refresh?drawer.querySelector('.xb'):null))?.focus({preventScroll:true});
+}
