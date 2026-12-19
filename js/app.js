@@ -63,7 +63,16 @@ if(D.st.some(s=>s.user.toLowerCase()==u.toLowerCase())){err='Username already ex
 function enr(){const v=$('#ex').value;if(v)C().stu.push(v);save();R()}
 function unenr(id){const c=C();c.stu=c.stu.filter(i=>i!=id);save();R()}
 function stSet(id,f,v){D.st.find(s=>s.id==id)[f]=v;save()}
-function cSet(f,v){C()[f]=v;save();if(f!='name'&&f!='per')R()}
+function cSet(f,v){
+  const c=C();
+  if(f=='fa'&&finalMode(c)!=v){
+    c.finalModes=c.finalModes||{};
+    Object.keys(c.post||{}).filter(code=>/^(?:S[12]-)?FINAL$/.test(code)).forEach(code=>{
+      if(!c.finalModes[code])c.finalModes[code]=finalMode(c);
+    });
+  }
+  c[f]=v;save();if(f!='name'&&f!='per')R();
+}
 function kSet(id,f,v){const k=C().cats.find(x=>x.id==id);k[f]=f=='name'?v:(v===''?0:+v);save();R()}
 function addK(){C().cats.push({id:uid(),name:'New Category',weight:0,mult:1});save();R()}
 function delK(id){const c=C();if(c.as.some(a=>a.cat==id)){err='Delete or move that category’s assignments first.';R();return}c.cats=c.cats.filter(k=>k.id!=id);err='';save();R()}
@@ -397,6 +406,7 @@ function gradeTerm(term=T){return D.mode=='p4'?(String(term||D.cur).startsWith('
 function gradePeriods(term){return D.mode=='p4'?P4L.map(([week,label])=>[gradeTerm(term)+'-'+week,label]):per()}
 function progressWeight(c,code){return Number((c.pw||{})[code]??100)}
 function postedGrade(c,sid,code){return ((c.post||{})[code]||{})[sid]}
+const finalMode=c=>c.fa=='weighted'?'weighted':'current';
 function legacyFinalTerm(c){
   if(c.sem=='S1'||c.sem=='S2')return c.sem;
   const terms=new Set(c.as.map(semOfA));
@@ -404,8 +414,9 @@ function legacyFinalTerm(c){
 }
 function finalGrade(c,sid,term=T){
   const code=gradeTerm(term),post=c.post||{};
-  const saved=D.mode=='p4'?(post[code+'-FINAL']||(legacyFinalTerm(c)==code?post.FINAL:null)):post.FINAL;
-  const value=saved&&saved[sid];
+  const key=D.mode!='p4'?'FINAL':post[code+'-FINAL']?code+'-FINAL':legacyFinalTerm(c)==code?'FINAL':null;
+  const mode=key&&(c.finalModes||{})[key];
+  const value=key&&(!mode||mode==finalMode(c))?(post[key]||{})[sid]:null;
   return {value:value??finalAvg(c,sid,term),submitted:value!=null};
 }
 function finalAvg(c,sid,term=T){
@@ -921,7 +932,12 @@ function postSel(classId,term){
     });
   };
   options.forEach(([code,label])=>submit(code,label,id=>postCalc(c,id,code).pct));
-  if(fin)submit(D.mode=='p4'?gradeTerm(term)+'-FINAL':'FINAL','Final Avg',id=>finalAvg(c,id,term));
+  if(fin){
+    const code=D.mode=='p4'?gradeTerm(term)+'-FINAL':'FINAL';
+    c.finalModes=c.finalModes||{};
+    c.finalModes[code]=finalMode(c);
+    submit(code,'Final Avg',id=>finalAvg(c,id,term));
+  }
   trimUpd();save();md();R();pop('Grades submitted');
 }
 
@@ -1063,7 +1079,7 @@ Object.assign(IP,{mail:'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2
 NAV.t.length=0;NAV.t.push(['cc','Control Center'],['cls','Classes'],['gb','Grade Book'],['asg','Assignments'],['att','Attendance'],['ro','Roster'],['rep','Progress Reports'],['tmg','Messages'],['set','Class Settings']);
 NAV.s.length=0;NAV.s.push(['td','Today'],['cl','Classes'],['as','Assignments'],['gr','Grades'],['gu','Grade Updates'],['at','Attendance'],['sch','Schedule'],['msg','Message Center']);
 Object.assign(NI,{cls:'school',tmg:'mail',cl:'school',gu:'trend',sch:'clock',msg:'mail',as:'list'});
-let AF='all',AC='*',NF='all',NC='*',GC='*',SCH='S1',PREV=false,PRD={},PCID=null,PT=null,CE=null,CDUP=null,CDEL=null,MDEL=null,MG={cid:'',scope:'all',sel:new Set(),type:'announcement',subject:'',body:''};
+let AF='all',AC='*',NF='all',NC='*',GC='*',SCH='S1',PREV=false,PRD={},PCID=null,PT=null,CE=null,CDUP=null,CDEL=null,MDEL=null,MG={classIds:null,semester:null,scope:'all',sel:new Set(),type:'announcement',subject:'',body:''};
 let RESTORING=!!FB,ENTERING=false,NOSAVE=false;
 const CTYPES=['Core','Elective','AP / Honors','Advisory','Lab','Other'];
 const NTT={announcement:['Announcement','#1565c0'],class:['Class','#2e7d32'],reminder:['Reminder','#e08600'],assignment:['Assignment','#00838f'],grade:['Grade update','#6a1b9a'],missing:['Missing','#d32f2f'],attendance:['Attendance','#555'],general:['General','#555']};
@@ -1083,7 +1099,12 @@ const _sa59=saveA;saveA=function(){const seen=new Set();D.classes.forEach(c=>c.a
 
 /* ---- notifications ---- */
 function notifFor(sid){const o=[],cls=mine(),ids=new Set(cls.map(c=>c.id));
-MSGS().forEach(m=>{if(m.cid){if(!ids.has(m.cid))return}else if(!cls.length)return;if(m.to!='all'&&!(m.to||[]).includes(sid))return;o.push({id:m.id,t:m.t,type:m.type||'general',title:m.subject,body:m.body,cid:m.cid,from:m.from,msg:1})});
+MSGS().forEach(m=>{
+  const scope=messageClassIds(m),match=scope?.filter(id=>ids.has(id));
+  if(scope?!match.length:!cls.length)return;
+  if(m.to!='all'&&!(m.to||[]).includes(sid))return;
+  o.push({id:m.id,t:m.t,type:m.type||'general',title:m.subject,body:m.body,cid:m.cid||match?.[0],cids:match,from:m.from,msg:1});
+});
 UPD().forEach(u=>{if(u.sid!=sid||!ids.has(u.cid))return;const c=clsOf(u.cid);
 if(u.kind=='post'){o.push({id:'u'+u.id,t:u.t,type:'grade',title:'Grade submitted: '+u.label,body:(u.v==null?'—':Math.round(u.v)+'%')+' in '+c.name,cid:c.id});return}
 const a=c.as.find(x=>x.id==u.aid);if(!a||a.portal===false||a.draft)return;o.push({id:'u'+u.id,t:u.t,type:'grade',title:a.name+' was graded',body:scLine(a,u.v)+(u.old?' (was '+u.old+')':''),cid:c.id,aid:a.id})});
@@ -1159,22 +1180,72 @@ function askDelC(id){CDEL=id;const c=clsOf(id);cfm('Remove <b>'+esc(c?c.name:'th
 function delClass(id){D.classes=D.classes.filter(c=>c.id!=id);Object.keys(D.att).forEach(k=>{if(k.split('|')[0]==id)delete D.att[k]});D.msgs=MSGS().filter(m=>m.cid!=id);D.upd=UPD().filter(u=>u.cid!=id);if(cid==id)cid=null;save();R();pop('Class removed')}
 PG.cls=function(){const cur=C()&&C().id,n=D.classes.length;
 const rows=D.classes.map((c,i)=>{const ss=stu(c),ps=ss.map(s=>calc(c,s.id).pct).filter(x=>x!=null),av=ps.length?ps.reduce((x,y)=>x+y)/ps.length:null,na=c.as.filter(a=>tm(a)==T).length,b=(t,f,x)=>`<button class="btn s sm" ${x||''} onclick="${f}">${t}</button>`;
-return`<tr><td style="white-space:normal;min-width:240px"><span class="lnk" onclick="cid='${c.id}';R()"><b>${esc(c.name)}</b></span> ${c.id==cur?'<span class="tg" style="color:#2e7d32;border-color:#2e7d32">Current</span>':''}<br><small class="n">${esc(c.per)}${c.room?' · Rm '+esc(c.room):''}${c.time?' · '+esc(c.time):''}</small>${c.type?`<br><span class="tg2">${esc(c.type)}</span>`:''}</td><td>${ss.length}</td><td>${c.as.length}<br><small class="n">${na} this term</small></td><td>${av==null?'—':Math.round(av)+'%'}</td><td style="text-align:left;white-space:normal;min-width:300px"><div class="bar" style="margin:0;gap:4px">${b('Grade Book',`cid='${c.id}';pg='gb';R()`)}${b('Attendance',`cid='${c.id}';pg='att';R()`)}${b('Roster',`cid='${c.id}';pg='ro';R()`)}${b('Message',`MG.cid='${c.id}';MG.sel=new Set();pg='tmg';R()`)}${b('Edit',`clsEdit('${c.id}')`)}${b('Duplicate',`clsDup('${c.id}')`)}${b('▲',`mvC('${c.id}',-1)`,i==0?'disabled':'')}${b('▼',`mvC('${c.id}',1)`,i==n-1?'disabled':'')}${b('Remove',`askDelC('${c.id}')`)}</div></td></tr>`}).join('');
+return`<tr><td style="white-space:normal;min-width:240px"><span class="lnk" onclick="cid='${c.id}';R()"><b>${esc(c.name)}</b></span> ${c.id==cur?'<span class="tg" style="color:#2e7d32;border-color:#2e7d32">Current</span>':''}<br><small class="n">${esc(c.per)}${c.room?' · Rm '+esc(c.room):''}${c.time?' · '+esc(c.time):''}</small>${c.type?`<br><span class="tg2">${esc(c.type)}</span>`:''}</td><td>${ss.length}</td><td>${c.as.length}<br><small class="n">${na} this term</small></td><td>${av==null?'—':Math.round(av)+'%'}</td><td style="text-align:left;white-space:normal;min-width:300px"><div class="bar" style="margin:0;gap:4px">${b('Grade Book',`cid='${c.id}';pg='gb';R()`)}${b('Attendance',`cid='${c.id}';pg='att';R()`)}${b('Roster',`cid='${c.id}';pg='ro';R()`)}${b('Message',`mgComposeFrom('${c.id}')`)}${b('Edit',`clsEdit('${c.id}')`)}${b('Duplicate',`clsDup('${c.id}')`)}${b('▲',`mvC('${c.id}',-1)`,i==0?'disabled':'')}${b('▼',`mvC('${c.id}',1)`,i==n-1?'disabled':'')}${b('Remove',`askDelC('${c.id}')`)}</div></td></tr>`}).join('');
 return`<h2>Classes</h2><div class="card"><h3>Add a class</h3><div class="bar"><input id="cn" placeholder="Class name (e.g. Algebra II)" style="min-width:220px"><input id="cp" placeholder="Block / period" style="width:130px"><select id="ct">${CTYPES.map(t=>`<option>${t}</option>`).join('')}</select><input id="cr" placeholder="Room" style="width:90px"><input id="ctm" placeholder="Time (7:30 AM - 10:30 AM)" style="width:210px"></div><div class="bar"><label>Start from <select id="cf"><option value="classic">Classic (Formative 40 · Summative 50 · Final 10)</option><option value="points">Points-based (no weights)</option>${D.classes.map(c=>`<option value="${c.id}">Copy settings from ${esc(c.name)}</option>`).join('')}</select></label><button class="btn" onclick="addC()">Create class</button></div></div>
 ${n?`<div class="ov2"><table class="al"><thead><tr><th>Class</th><th>Students</th><th>Assignments</th><th>Average</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div><p><small class="n">Click a class name to make it current. The current class is the one the Grade Book, Attendance, Roster and Settings pages show; you can also switch it from the sidebar.</small></p>`:'<div class="card">No classes yet. Add your first class above.</div>'}`};
 
 /* ---- teacher: messages to students ---- */
-function msgTargets(m){if(m.to!='all')return m.to;const ids=m.cid?(clsOf(m.cid)||{stu:[]}).stu:[...new Set(D.classes.flatMap(c=>c.stu))];return ids}
-function mgSend(){const sub=MG.subject.trim(),body=MG.body.trim();if(!sub||!body)return pop('Enter a subject and a message');let to='all';const m={id:'g'+uid(),t:Date.now(),cid:MG.cid||null,to,type:MG.type,subject:sub,body,from:tchr()};
-if(MG.scope=='sel'){m.to=[...MG.sel];if(!m.to.length)return pop('Select at least one student')}const n=msgTargets(m).length;if(!n)return pop('No students to message');m.n=n;
-MSGS().push(m);MG.subject='';MG.body='';save();R();pop('Message sent to '+n+' student'+(n>1?'s':''))}
+function messageClassIds(m){return Array.isArray(m.cids)?m.cids:m.cid?[m.cid]:null}
+function messageClassLabel(ids,missing='No class selected'){
+  if(ids==null)return 'All classes';
+  return ids.map(id=>clsOf(id)).filter(Boolean).map(c=>[c.per,c.name].filter(Boolean).join(' – ')).join(', ')||missing;
+}
+function msgTargets(m){
+  if(m.to!='all')return m.to||[];
+  const ids=messageClassIds(m),targets=new Set();
+  D.classes.filter(c=>!ids||ids.includes(c.id)).forEach(c=>c.stu.forEach(id=>targets.add(id)));
+  return [...targets];
+}
+function mgComposeFrom(classId){
+  const c=clsOf(classId);if(!c)return;
+  MG.semester=classSem(c);MG.classIds=new Set([c.id]);MG.sel.clear();pg='tmg';R();
+}
+function mgClassIds(){return D.classes.filter(c=>MG.classIds?.has(c.id)).map(c=>c.id)}
+function mgStudents(){
+  const ids=new Set();
+  mgClassIds().forEach(cid=>{const c=clsOf(cid);c.stu.forEach(id=>{if(!isDrop(c,id))ids.add(id)})});
+  return D.st.filter(s=>ids.has(s.id));
+}
+function mgPickClass(input){
+  if(input.checked)MG.classIds.add(input.value);else MG.classIds.delete(input.value);
+  const pool=mgStudents(),ids=new Set(pool.map(s=>s.id));
+  MG.sel.forEach(id=>{if(!ids.has(id))MG.sel.delete(id)});
+  $('#mg-class-label').textContent=messageClassLabel(mgClassIds(),'Select classes');
+  $('#mg-count').textContent=pool.length;
+  $('#mg-students').innerHTML=mgStudentChoices(pool);
+  mgPrev();
+}
+function mgStudentChoices(pool){
+  if(MG.scope!='sel')return '';
+  return `<div class="mg-student-options">${pool.map(s=>`<label><input type="checkbox" value="${esc(s.id)}" ${MG.sel.has(s.id)?'checked':''} onchange="this.checked?MG.sel.add(this.value):MG.sel.delete(this.value)"> ${esc(s.name)}</label>`).join('')||'No students.'}</div>`;
+}
+function mgSend(){
+  if(!U||U.role!='t')return;
+  const sub=MG.subject.trim(),body=MG.body.trim(),cids=mgClassIds();
+  if(!sub||!body)return pop('Enter a subject and a message');
+  if(!cids.length)return pop('Select at least one class');
+  const to=mgStudents().filter(s=>MG.scope=='all'||MG.sel.has(s.id)).map(s=>s.id);
+  if(!to.length)return pop(MG.scope=='sel'?'Select at least one student':'No students in the selected classes');
+  const m={id:'g'+uid(),t:Date.now(),cids,to,type:MG.type,subject:sub,body,from:tchr(),n:to.length};
+  MSGS().push(m);MG.subject='';MG.body='';MG.sel.clear();save();R();
+  pop('Message sent to '+to.length+' student'+(to.length==1?'':'s'));
+}
 function askDelMsg(id){MDEL=id;cfm('Delete this message? Students will no longer see it.','D.msgs=MSGS().filter(m=>m.id!=MDEL);save();R()')}
-PG.tmg=function(){if(!D.classes.length)return noC();if(MG.cid&&!clsOf(MG.cid))MG.cid='';const mc=clsOf(MG.cid),pool=(mc?stu(mc):[...new Set(D.classes.flatMap(c=>c.stu))].map(i=>D.st.find(s=>s.id==i)).filter(Boolean)),sent=MSGS().slice().sort((x,y)=>y.t-x.t);
-return`<h2>Messages</h2><div class="card"><h3>New message to students</h3><div class="bar"><label>Class <select onchange="MG.cid=this.value;MG.sel=new Set();R()"><option value="">All my classes</option>${D.classes.map(c=>`<option value="${c.id}" ${c.id==MG.cid?'selected':''}>${esc(c.per)} – ${esc(c.name)}</option>`).join('')}</select></label><label>Type <select onchange="MG.type=this.value">${['announcement','class','reminder','assignment','general','district'].map(k=>`<option value="${k}" ${k==MG.type?'selected':''}>${NTT[k][0]}</option>`).join('')}</select></label></div>
-<div class="bar"><label><input type="radio" name="mgs" ${MG.scope=='all'?'checked':''} onchange="MG.scope='all';R()"> All students (${pool.length})</label><label><input type="radio" name="mgs" ${MG.scope=='sel'?'checked':''} onchange="MG.scope='sel';R()"> Selected students</label></div>
-${MG.scope=='sel'?`<div style="max-height:160px;overflow:auto;border:1px solid var(--ln);padding:6px;margin-bottom:8px;background:#fff">${pool.map(s=>`<label style="display:block;padding:2px 0"><input type="checkbox" ${MG.sel.has(s.id)?'checked':''} onchange="this.checked?MG.sel.add('${s.id}'):MG.sel.delete('${s.id}')"> ${esc(s.name)}</label>`).join('')||'No students.'}</div>`:''}
+PG.tmg=function(){
+if(!D.classes.length)return noC();
+if(!MG.semester)MG.semester=autoSem();
+if(!MG.classIds){
+  const c=C();
+  MG.classIds=new Set(c&&classSem(c)==MG.semester?[c.id]:[]);
+}
+const classes=D.classes.filter(c=>classSem(c)==MG.semester),pool=mgStudents(),sent=MSGS().slice().sort((x,y)=>y.t-x.t);
+return`<h2>Messages</h2><div class="card"><h3>New message to students</h3><div class="bar"><label>Semester <select onchange="MG.semester=this.value;R()">${['S1','S2'].map(term=>`<option value="${term}" ${term==MG.semester?'selected':''}>${term}${term==autoSem()?' · Current':''}</option>`).join('')}</select></label>
+<div class="mg-classes"><span id="mg-classes-text">Classes</span><details class="mg-class-picker"><summary aria-labelledby="mg-classes-text mg-class-label"><span id="mg-class-label">${esc(messageClassLabel(mgClassIds(),'Select classes'))}</span></summary><div class="mg-class-options">${classes.map(c=>`<label><input type="checkbox" value="${esc(c.id)}" ${MG.classIds.has(c.id)?'checked':''} onchange="mgPickClass(this)"> ${esc(messageClassLabel([c.id]))}</label>`).join('')||'<div class="ne">No classes in this semester.</div>'}</div></details></div>
+<label>Type <select onchange="MG.type=this.value">${['announcement','class','reminder','assignment','general','district'].map(k=>`<option value="${k}" ${k==MG.type?'selected':''}>${NTT[k][0]}</option>`).join('')}</select></label></div>
+<div class="bar"><label><input type="radio" name="mgs" ${MG.scope=='all'?'checked':''} onchange="MG.scope='all';R()"> All students in selected classes (<span id="mg-count">${pool.length}</span>)</label><label><input type="radio" name="mgs" ${MG.scope=='sel'?'checked':''} onchange="MG.scope='sel';R()"> Selected students</label></div>
+<div id="mg-students">${mgStudentChoices(pool)}</div>
 <input placeholder="Subject" value="${esc(MG.subject)}" oninput="MG.subject=this.value" style="width:100%;margin-bottom:8px"><textarea rows="5" placeholder="Message" oninput="MG.body=this.value" style="width:100%;padding:6px;border:1px solid var(--ln)">${esc(MG.body)}</textarea><div class="bar" style="margin-top:8px"><button class="btn" onclick="mgSend()">Send message</button></div></div>
-<div class="card"><h3>Sent messages</h3>${sent.length?`<div class="ov2"><table class="al"><thead><tr><th>Sent</th><th>Class</th><th>Type</th><th>Subject</th><th>Students</th><th>Read</th><th></th></tr></thead><tbody>${sent.map(m=>{const tg=msgTargets(m),rd=tg.filter(id=>((D.rd||{})[id]||{})[m.id]).length;return`<tr><td>${esc(fdt(m.t))}</td><td>${m.cid?esc(clsTag(m.cid)):'All classes'}</td><td>${ntTag(m.type)}</td><td style="text-align:left;white-space:normal">${esc(m.subject)}</td><td>${tg.length}</td><td>${rd}/${tg.length}</td><td><button class="btn s sm" onclick="askDelMsg('${m.id}')">Delete</button></td></tr>`}).join('')}</tbody></table></div>`:'<small class="n">No messages sent yet. Students see them in their Message Center and bell, tagged with the class and type.</small>'}</div>`};
+<div class="card"><h3>Sent messages</h3>${sent.length?`<div class="ov2"><table class="al"><thead><tr><th>Sent</th><th>Class</th><th>Type</th><th>Subject</th><th>Students</th><th>Read</th><th></th></tr></thead><tbody>${sent.map(m=>{const tg=msgTargets(m),rd=tg.filter(id=>((D.rd||{})[id]||{})[m.id]).length;return`<tr><td>${esc(fdt(m.t))}</td><td>${esc(messageClassLabel(messageClassIds(m),'Removed classes'))}</td><td>${ntTag(m.type)}</td><td style="text-align:left;white-space:normal">${esc(m.subject)}</td><td>${tg.length}</td><td>${rd}/${tg.length}</td><td><button class="btn s sm" onclick="askDelMsg('${m.id}')">Delete</button></td></tr>`}).join('')}</tbody></table></div>`:'<small class="n">No messages sent yet. Students see them in their Message Center and bell, tagged with the class and type.</small>'}</div>`};
 
 /* ---- roster extras, student preview ---- */
 const _ro59=PG.ro;PG.ro=function(){let h=_ro59();const o=D.classes.filter(c=>c.id!=C().id);
@@ -1247,7 +1318,7 @@ function askUnAll(){const n=C().stu.length;if(!n)return pop('No students in this
 function unAllGo(){const c=C();c.stu=[];save();R();pop('All students removed from class')}
 (function(){const _roX=PG.ro;PG.ro=function(){let h=_roX();const n=C().stu.length;return n?h.replace('<button class="btn sv" onclick="commit()">Save</button>','<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students ('+n+')</button>'):h}})();
 /* ===== v1.20.0.1: campus-style student + teacher layout, mobile, flags, notifications, seating chart, assignment editor ===== */
-const GW_VER='1.23.16.1';
+const GW_VER='1.23.17.1';
 Object.assign(IP,{cal:'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z',out:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z'});
 Object.assign(NI,{cal:'cal',doc:'doc',more:'apps'});
 NAV.s.length=0;NAV.s.push(['td','Today'],['cal','Calendar'],['as','Assignments'],['gr','Grades'],['gu','Grade Book Updates'],['at','Attendance'],['sch','Schedule'],['doc','Documents'],['msg','Message Center'],['more','More'],['cl','Classes']);
@@ -1439,7 +1510,7 @@ NAV.s[0][1]='Home';NAV.s.push(['asd','Assignment']);NAV.t.splice(Math.max(0,NAV.
 const SCHOOL='Gradewell Simulation School',aic=()=>`<span class="aic">${ic('list',16,'#3f74d6')}</span>`,chv=()=>ic('chev',18,'#666'),bk=a=>`<button class="bk2" aria-label="Back" onclick="${a}">${ic('back',22,'#333')}</button>`;
 const syLab=()=>{const y=+today.slice(0,4),m=+today.slice(5,7),s=m>=7?y:y-1;return String(s%100).padStart(2,'0')+'-'+String((s+1)%100).padStart(2,'0')};
 function irow(o){return`<div class="irow ${o.k||''}" onclick="${o.on||''}">${o.lead||`<span class="ic0">${aic()}</span>`}<div class="nm0"><div class="nm">${o.t}</div>${o.s?`<div class="sub">${o.s}</div>`:''}</div><div class="co">${o.c||''}</div><div class="fl0">${o.f||''}</div><div class="sc">${o.v||''}</div><span class="cv">${chv()}</span></div>`}
-const gv=(v,submitted)=>v==null?'':`${submitted?`<b>${gNum(v)}</b>`:gNum(v)}<small>${submitted?'Submitted':'In progress'}</small>`;
+const gv=(v,submitted)=>v==null?'':submitted?`<b>${gNum(v)}</b>`:`${gNum(v)}<small>In progress</small>`;
 function topK(c){const ks=per().filter(p=>(c.pv||{})[p[0]]!==false&&+(((c.pw||{})[p[0]])??100)!==0).map(p=>p[0]);return D.mode=='p4'?(ks.includes('S1-18')?'S1-18':ks[ks.length-1]):(ks.includes(D.cur)?D.cur:ks[ks.length-1])}
 /* 9+ badges */
 const _R121=R;R=function(){_R121();if(!U)return;document.querySelectorAll('.hdr .bd,nav .bd2').forEach(e=>{if(parseInt(e.textContent)>9)e.textContent='9+'})};
@@ -1493,15 +1564,15 @@ function courseAssignments(c,sid,code){
   return c.as.filter(a=>a.portal!==false&&!a.draft&&tm(a,code)==code&&!P((c.sc[sid]||{})[a.id]).x).sort(autoCmp);
 }
 function gcard2(c,sid){
-  const term=SEMV(),op=GRX[c.id]!==false,go=crsGo(c,'gr');
+  const term=studentGradeTerm(),op=GRX[c.id]!==false,go=crsGo(c,'gr');
   const rows=courseGradeRows(c,sid,term).filter(r=>!GRH||r.value!=null||(r.current&&courseAssignments(c,sid,r.code).length));
   return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op?'false':'true'};R()"><a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a><span class="pm">${op?'&minus;':'+'}</span></div>${op?rows.map(r=>{
     const link=r.current||r.code=='FINAL';
     return `<div class="tk${link?' cl':''}" ${link?`onclick="${go}"`:''}><span>${esc(r.label)}</span><span class="v2">${gv(r.value,r.submitted)}</span><span class="cv2">${link?chv():''}</span></div>`;
   }).join(''):''}</div>`;
 }
-PG.gr=function(){const sid=U.id,cls=mine(),c=C();if(sel&&c&&cls.includes(c))return`<div class="ich">${bk('sel=null;R()')}<h2>${esc(c.name)}</h2><span class="sp"></span></div><div class="box icb">${stBody(c,sid,'openMd')}</div>`;
-return`<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div><span class="sp"></span><a class="lk" onclick="GRS=!GRS;R()">Settings ${GRS?'&#9652;':'&#9662;'}</a></div><div class="pad2">Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()]||'')})</small></div>
+PG.gr=function(){const sid=U.id,term=studentGradeTerm(),cls=studentClassesFor(term),c=C();if(sel&&c&&cls.includes(c))return`<div class="ich">${bk('sel=null;R()')}<h2>${esc(c.name)}</h2><span class="sp"></span></div><div class="box icb">${stBody(c,sid,'openMd')}</div>`;
+return`<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div><span class="sp"></span><a class="lk" onclick="GRS=!GRS;R()">Settings ${GRS?'&#9652;':'&#9662;'}</a></div><div class="pad2">Term ${esc(term)} <small class="mt">(${esc(PD[term]||'')})</small></div>
 ${GRS?`<div class="gset"><b>Grades Settings</b><label><input type="checkbox" ${GRH?'checked':''} onchange="GRH=this.checked;R()"> Hide rows without grades or assignments</label><div class="bar"><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=true);R()">Expand All</button><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=false);R()">Collapse All</button></div></div>`:''}
 ${cls.map(k=>gcard2(k,sid)).join('')||'<div class="ne">You are not enrolled in any classes yet.</div>'}</div>`};
 stBody=function(c,sid,click,term=SEMV()){
@@ -1557,7 +1628,7 @@ function aboutGW(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target=
 const _cc121=PG.cc;PG.cc=function(){if(!D.classes.length)return _cc121();const cols=['#1d5fd6','#111418','#0f9d58','#f4511e','#8e24aa','#00897b','#e53935','#3949ab'];
 return`<div class="ph"><h2>Teaching Center</h2><span class="mt">${esc(T)} · ${dLong(today)}</span></div><div class="tcg">${D.classes.map((c,i)=>{const ss=stu(c),ps=ss.map(s=>calc(c,s.id).pct).filter(x=>x!=null),av=ps.length?ps.reduce((x,y)=>x+y)/ps.length:null,as=c.as.filter(a=>tm(a)==T),mi=ss.reduce((n,s)=>n+as.filter(a=>P(dv(c,s.id,a.id)).f.includes('M')).length,0),go=p=>`cid='${c.id}';${p}R()`;
 return`<div class="tc"><div class="bar1" style="background:${cols[i%cols.length]}"></div><div class="tb"><div class="tt" onclick="${go("pg='gb';")}">${esc(c.per)} · ${esc(c.name)}</div><div class="mt">${esc(c.type||'Core')}${c.room?' · Rm '+esc(c.room):''}${c.time?' · '+esc(c.time):''}</div><div class="ts"><div><b>${ss.length}</b><span class="mt">Students</span></div><div><b>${av==null?'—':Math.round(av)+'%'}</b><span class="mt">Average</span></div><div><b>${as.length}</b><span class="mt">Assignments</span></div><div><b class="${mi?'red':''}">${mi}</b><span class="mt">Missing</span></div></div></div>
-<div class="tca">${[['doc','Grade Book',"pg='gb';"],['list','Assignments',"pg='asg';"],['check','Attendance',"pg='att';ATV='list';"],['seat','Seating',"pg='att';ATV='seat';"],['group','Roster',"pg='ro';"],['mail','Message',`MG.cid='${c.id}';MG.sel=new Set();pg='tmg';`]].map(b=>`<button onclick="${go(b[2])}" title="${b[1]}">${ic(b[0],20,'#1d5fd6')}<span>${b[1]}</span></button>`).join('')}</div></div>`}).join('')}</div>`};
+<div class="tca">${[['doc','Grade Book',"pg='gb';"],['list','Assignments',"pg='asg';"],['check','Attendance',"pg='att';ATV='list';"],['seat','Seating',"pg='att';ATV='seat';"],['group','Roster',"pg='ro';"],['mail','Message',`mgComposeFrom('${c.id}');`]].map(b=>`<button onclick="${go(b[2])}" title="${b[1]}">${ic(b[0],20,'#1d5fd6')}<span>${b[1]}</span></button>`).join('')}</div></div>`}).join('')}</div>`};
 /* assignment editor: required abbreviation synced from the name, live student preview */
 const abbrOf=n=>String(n||'').trim().replace(/\s+/g,'-').slice(0,40);
 function aePv(){const e=$('#aepv');if(!e)return;const g=i=>(document.getElementById(i)||{}).value||'',c=C(),cs=$('#da_c'),cat=cs&&cs.selectedOptions[0]?cs.selectedOptions[0].textContent.replace(/\s*\([^)]*\)$/,''):'',due=(document.querySelector('[id^="ad_"]')||{}).value,st=(document.querySelector('[id^="as_"]')||{}).value,dr=!!($('#da_dr')||{}).checked,pt=!!($('#da_pt')||{}).checked,links=g('da_rs').split('\n').map(x=>x.trim()).filter(x=>/^https?:\/\//.test(x));

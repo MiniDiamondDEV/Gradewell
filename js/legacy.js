@@ -281,7 +281,14 @@ function stSet(id, f, v) {
   save();
 }
 function cSet(f, v) {
-  C()[f] = v;
+  const c = C();
+  if (f == "fa" && finalMode(c) != v) {
+    c.finalModes = c.finalModes || {};
+    Object.keys(c.post || {}).filter((code) => /^(?:S[12]-)?FINAL$/.test(code)).forEach((code) => {
+      if (!c.finalModes[code]) c.finalModes[code] = finalMode(c);
+    });
+  }
+  c[f] = v;
   save();
   if (f != "name" && f != "per") R();
 }
@@ -1334,6 +1341,7 @@ function progressWeight(c, code) {
 function postedGrade(c, sid, code) {
   return ((c.post || {})[code] || {})[sid];
 }
+const finalMode = (c) => c.fa == "weighted" ? "weighted" : "current";
 function legacyFinalTerm(c) {
   if (c.sem == "S1" || c.sem == "S2") return c.sem;
   const terms = new Set(c.as.map(semOfA));
@@ -1341,8 +1349,9 @@ function legacyFinalTerm(c) {
 }
 function finalGrade(c, sid, term = T) {
   const code = gradeTerm(term), post = c.post || {};
-  const saved = D.mode == "p4" ? post[code + "-FINAL"] || (legacyFinalTerm(c) == code ? post.FINAL : null) : post.FINAL;
-  const value = saved && saved[sid];
+  const key = D.mode != "p4" ? "FINAL" : post[code + "-FINAL"] ? code + "-FINAL" : legacyFinalTerm(c) == code ? "FINAL" : null;
+  const mode = key && (c.finalModes || {})[key];
+  const value = key && (!mode || mode == finalMode(c)) ? (post[key] || {})[sid] : null;
   return { value: value != null ? value : finalAvg(c, sid, term), submitted: value != null };
 }
 function finalAvg(c, sid, term = T) {
@@ -2618,7 +2627,12 @@ function postSel(classId, term) {
     });
   };
   options.forEach(([code, label]) => submit(code, label, (id) => postCalc(c, id, code).pct));
-  if (fin) submit(D.mode == "p4" ? gradeTerm(term) + "-FINAL" : "FINAL", "Final Avg", (id) => finalAvg(c, id, term));
+  if (fin) {
+    const code = D.mode == "p4" ? gradeTerm(term) + "-FINAL" : "FINAL";
+    c.finalModes = c.finalModes || {};
+    c.finalModes[code] = finalMode(c);
+    submit(code, "Final Avg", (id) => finalAvg(c, id, term));
+  }
   trimUpd();
   save();
   md();
@@ -2955,7 +2969,7 @@ NAV.t.push(["cc", "Control Center"], ["cls", "Classes"], ["gb", "Grade Book"], [
 NAV.s.length = 0;
 NAV.s.push(["td", "Today"], ["cl", "Classes"], ["as", "Assignments"], ["gr", "Grades"], ["gu", "Grade Updates"], ["at", "Attendance"], ["sch", "Schedule"], ["msg", "Message Center"]);
 Object.assign(NI, { cls: "school", tmg: "mail", cl: "school", gu: "trend", sch: "clock", msg: "mail", as: "list" });
-let AF = "all", AC = "*", NF = "all", NC = "*", GC = "*", SCH = "S1", PREV = false, PRD = {}, PCID = null, PT = null, CE = null, CDUP = null, CDEL = null, MDEL = null, MG = { cid: "", scope: "all", sel: /* @__PURE__ */ new Set(), type: "announcement", subject: "", body: "" };
+let AF = "all", AC = "*", NF = "all", NC = "*", GC = "*", SCH = "S1", PREV = false, PRD = {}, PCID = null, PT = null, CE = null, CDUP = null, CDEL = null, MDEL = null, MG = { classIds: null, semester: null, scope: "all", sel: /* @__PURE__ */ new Set(), type: "announcement", subject: "", body: "" };
 let RESTORING = !!FB, ENTERING = false, NOSAVE = false;
 const CTYPES = ["Core", "Elective", "AP / Honors", "Advisory", "Lab", "Other"];
 const NTT = { announcement: ["Announcement", "#1565c0"], class: ["Class", "#2e7d32"], reminder: ["Reminder", "#e08600"], assignment: ["Assignment", "#00838f"], grade: ["Grade update", "#6a1b9a"], missing: ["Missing", "#d32f2f"], attendance: ["Attendance", "#555"], general: ["General", "#555"] };
@@ -3042,11 +3056,10 @@ saveA = function() {
 function notifFor(sid) {
   const o = [], cls = mine(), ids = new Set(cls.map((c) => c.id));
   MSGS().forEach((m) => {
-    if (m.cid) {
-      if (!ids.has(m.cid)) return;
-    } else if (!cls.length) return;
+    const scope = messageClassIds(m), match = scope == null ? void 0 : scope.filter((id) => ids.has(id));
+    if (scope ? !match.length : !cls.length) return;
     if (m.to != "all" && !(m.to || []).includes(sid)) return;
-    o.push({ id: m.id, t: m.t, type: m.type || "general", title: m.subject, body: m.body, cid: m.cid, from: m.from, msg: 1 });
+    o.push({ id: m.id, t: m.t, type: m.type || "general", title: m.subject, body: m.body, cid: m.cid || (match == null ? void 0 : match[0]), cids: match, from: m.from, msg: 1 });
   });
   UPD().forEach((u) => {
     if (u.sid != sid || !ids.has(u.cid)) return;
@@ -3305,34 +3318,80 @@ PG.cls = function() {
   const cur = C() && C().id, n = D.classes.length;
   const rows = D.classes.map((c, i) => {
     const ss = stu(c), ps = ss.map((s) => calc(c, s.id).pct).filter((x) => x != null), av = ps.length ? ps.reduce((x, y) => x + y) / ps.length : null, na = c.as.filter((a) => tm(a) == T).length, b = (t, f, x) => `<button class="btn s sm" ${x || ""} onclick="${f}">${t}</button>`;
-    return `<tr><td style="white-space:normal;min-width:240px"><span class="lnk" onclick="cid='${c.id}';R()"><b>${esc(c.name)}</b></span> ${c.id == cur ? '<span class="tg" style="color:#2e7d32;border-color:#2e7d32">Current</span>' : ""}<br><small class="n">${esc(c.per)}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</small>${c.type ? `<br><span class="tg2">${esc(c.type)}</span>` : ""}</td><td>${ss.length}</td><td>${c.as.length}<br><small class="n">${na} this term</small></td><td>${av == null ? "—" : Math.round(av) + "%"}</td><td style="text-align:left;white-space:normal;min-width:300px"><div class="bar" style="margin:0;gap:4px">${b("Grade Book", `cid='${c.id}';pg='gb';R()`)}${b("Attendance", `cid='${c.id}';pg='att';R()`)}${b("Roster", `cid='${c.id}';pg='ro';R()`)}${b("Message", `MG.cid='${c.id}';MG.sel=new Set();pg='tmg';R()`)}${b("Edit", `clsEdit('${c.id}')`)}${b("Duplicate", `clsDup('${c.id}')`)}${b("▲", `mvC('${c.id}',-1)`, i == 0 ? "disabled" : "")}${b("▼", `mvC('${c.id}',1)`, i == n - 1 ? "disabled" : "")}${b("Remove", `askDelC('${c.id}')`)}</div></td></tr>`;
+    return `<tr><td style="white-space:normal;min-width:240px"><span class="lnk" onclick="cid='${c.id}';R()"><b>${esc(c.name)}</b></span> ${c.id == cur ? '<span class="tg" style="color:#2e7d32;border-color:#2e7d32">Current</span>' : ""}<br><small class="n">${esc(c.per)}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</small>${c.type ? `<br><span class="tg2">${esc(c.type)}</span>` : ""}</td><td>${ss.length}</td><td>${c.as.length}<br><small class="n">${na} this term</small></td><td>${av == null ? "—" : Math.round(av) + "%"}</td><td style="text-align:left;white-space:normal;min-width:300px"><div class="bar" style="margin:0;gap:4px">${b("Grade Book", `cid='${c.id}';pg='gb';R()`)}${b("Attendance", `cid='${c.id}';pg='att';R()`)}${b("Roster", `cid='${c.id}';pg='ro';R()`)}${b("Message", `mgComposeFrom('${c.id}')`)}${b("Edit", `clsEdit('${c.id}')`)}${b("Duplicate", `clsDup('${c.id}')`)}${b("▲", `mvC('${c.id}',-1)`, i == 0 ? "disabled" : "")}${b("▼", `mvC('${c.id}',1)`, i == n - 1 ? "disabled" : "")}${b("Remove", `askDelC('${c.id}')`)}</div></td></tr>`;
   }).join("");
   return `<h2>Classes</h2><div class="card"><h3>Add a class</h3><div class="bar"><input id="cn" placeholder="Class name (e.g. Algebra II)" style="min-width:220px"><input id="cp" placeholder="Block / period" style="width:130px"><select id="ct">${CTYPES.map((t) => `<option>${t}</option>`).join("")}</select><input id="cr" placeholder="Room" style="width:90px"><input id="ctm" placeholder="Time (7:30 AM - 10:30 AM)" style="width:210px"></div><div class="bar"><label>Start from <select id="cf"><option value="classic">Classic (Formative 40 · Summative 50 · Final 10)</option><option value="points">Points-based (no weights)</option>${D.classes.map((c) => `<option value="${c.id}">Copy settings from ${esc(c.name)}</option>`).join("")}</select></label><button class="btn" onclick="addC()">Create class</button></div></div>
 ${n ? `<div class="ov2"><table class="al"><thead><tr><th>Class</th><th>Students</th><th>Assignments</th><th>Average</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div><p><small class="n">Click a class name to make it current. The current class is the one the Grade Book, Attendance, Roster and Settings pages show; you can also switch it from the sidebar.</small></p>` : '<div class="card">No classes yet. Add your first class above.</div>'}`;
 };
+function messageClassIds(m) {
+  return Array.isArray(m.cids) ? m.cids : m.cid ? [m.cid] : null;
+}
+function messageClassLabel(ids, missing = "No class selected") {
+  if (ids == null) return "All classes";
+  return ids.map((id) => clsOf(id)).filter(Boolean).map((c) => [c.per, c.name].filter(Boolean).join(" – ")).join(", ") || missing;
+}
 function msgTargets(m) {
-  if (m.to != "all") return m.to;
-  const ids = m.cid ? (clsOf(m.cid) || { stu: [] }).stu : [...new Set(D.classes.flatMap((c) => c.stu))];
-  return ids;
+  if (m.to != "all") return m.to || [];
+  const ids = messageClassIds(m), targets2 = /* @__PURE__ */ new Set();
+  D.classes.filter((c) => !ids || ids.includes(c.id)).forEach((c) => c.stu.forEach((id) => targets2.add(id)));
+  return [...targets2];
+}
+function mgComposeFrom(classId) {
+  const c = clsOf(classId);
+  if (!c) return;
+  MG.semester = classSem(c);
+  MG.classIds = /* @__PURE__ */ new Set([c.id]);
+  MG.sel.clear();
+  pg = "tmg";
+  R();
+}
+function mgClassIds() {
+  return D.classes.filter((c) => {
+    var _a;
+    return (_a = MG.classIds) == null ? void 0 : _a.has(c.id);
+  }).map((c) => c.id);
+}
+function mgStudents() {
+  const ids = /* @__PURE__ */ new Set();
+  mgClassIds().forEach((cid2) => {
+    const c = clsOf(cid2);
+    c.stu.forEach((id) => {
+      if (!isDrop(c, id)) ids.add(id);
+    });
+  });
+  return D.st.filter((s) => ids.has(s.id));
+}
+function mgPickClass(input) {
+  if (input.checked) MG.classIds.add(input.value);
+  else MG.classIds.delete(input.value);
+  const pool = mgStudents(), ids = new Set(pool.map((s) => s.id));
+  MG.sel.forEach((id) => {
+    if (!ids.has(id)) MG.sel.delete(id);
+  });
+  $("#mg-class-label").textContent = messageClassLabel(mgClassIds(), "Select classes");
+  $("#mg-count").textContent = pool.length;
+  $("#mg-students").innerHTML = mgStudentChoices(pool);
+  mgPrev();
+}
+function mgStudentChoices(pool) {
+  if (MG.scope != "sel") return "";
+  return `<div class="mg-student-options">${pool.map((s) => `<label><input type="checkbox" value="${esc(s.id)}" ${MG.sel.has(s.id) ? "checked" : ""} onchange="this.checked?MG.sel.add(this.value):MG.sel.delete(this.value)"> ${esc(s.name)}</label>`).join("") || "No students."}</div>`;
 }
 function mgSend() {
-  const sub = MG.subject.trim(), body = MG.body.trim();
+  if (!U || U.role != "t") return;
+  const sub = MG.subject.trim(), body = MG.body.trim(), cids = mgClassIds();
   if (!sub || !body) return pop("Enter a subject and a message");
-  let to = "all";
-  const m = { id: "g" + uid(), t: Date.now(), cid: MG.cid || null, to, type: MG.type, subject: sub, body, from: tchr() };
-  if (MG.scope == "sel") {
-    m.to = [...MG.sel];
-    if (!m.to.length) return pop("Select at least one student");
-  }
-  const n = msgTargets(m).length;
-  if (!n) return pop("No students to message");
-  m.n = n;
+  if (!cids.length) return pop("Select at least one class");
+  const to = mgStudents().filter((s) => MG.scope == "all" || MG.sel.has(s.id)).map((s) => s.id);
+  if (!to.length) return pop(MG.scope == "sel" ? "Select at least one student" : "No students in the selected classes");
+  const m = { id: "g" + uid(), t: Date.now(), cids, to, type: MG.type, subject: sub, body, from: tchr(), n: to.length };
   MSGS().push(m);
   MG.subject = "";
   MG.body = "";
+  MG.sel.clear();
   save();
   R();
-  pop("Message sent to " + n + " student" + (n > 1 ? "s" : ""));
+  pop("Message sent to " + to.length + " student" + (to.length == 1 ? "" : "s"));
 }
 function askDelMsg(id) {
   MDEL = id;
@@ -3340,15 +3399,21 @@ function askDelMsg(id) {
 }
 PG.tmg = function() {
   if (!D.classes.length) return noC();
-  if (MG.cid && !clsOf(MG.cid)) MG.cid = "";
-  const mc = clsOf(MG.cid), pool = mc ? stu(mc) : [...new Set(D.classes.flatMap((c) => c.stu))].map((i) => D.st.find((s) => s.id == i)).filter(Boolean), sent = MSGS().slice().sort((x, y) => y.t - x.t);
-  return `<h2>Messages</h2><div class="card"><h3>New message to students</h3><div class="bar"><label>Class <select onchange="MG.cid=this.value;MG.sel=new Set();R()"><option value="">All my classes</option>${D.classes.map((c) => `<option value="${c.id}" ${c.id == MG.cid ? "selected" : ""}>${esc(c.per)} – ${esc(c.name)}</option>`).join("")}</select></label><label>Type <select onchange="MG.type=this.value">${["announcement", "class", "reminder", "assignment", "general", "district"].map((k) => `<option value="${k}" ${k == MG.type ? "selected" : ""}>${NTT[k][0]}</option>`).join("")}</select></label></div>
-<div class="bar"><label><input type="radio" name="mgs" ${MG.scope == "all" ? "checked" : ""} onchange="MG.scope='all';R()"> All students (${pool.length})</label><label><input type="radio" name="mgs" ${MG.scope == "sel" ? "checked" : ""} onchange="MG.scope='sel';R()"> Selected students</label></div>
-${MG.scope == "sel" ? `<div style="max-height:160px;overflow:auto;border:1px solid var(--ln);padding:6px;margin-bottom:8px;background:#fff">${pool.map((s) => `<label style="display:block;padding:2px 0"><input type="checkbox" ${MG.sel.has(s.id) ? "checked" : ""} onchange="this.checked?MG.sel.add('${s.id}'):MG.sel.delete('${s.id}')"> ${esc(s.name)}</label>`).join("") || "No students."}</div>` : ""}
+  if (!MG.semester) MG.semester = autoSem();
+  if (!MG.classIds) {
+    const c = C();
+    MG.classIds = new Set(c && classSem(c) == MG.semester ? [c.id] : []);
+  }
+  const classes = D.classes.filter((c) => classSem(c) == MG.semester), pool = mgStudents(), sent = MSGS().slice().sort((x, y) => y.t - x.t);
+  return `<h2>Messages</h2><div class="card"><h3>New message to students</h3><div class="bar"><label>Semester <select onchange="MG.semester=this.value;R()">${["S1", "S2"].map((term) => `<option value="${term}" ${term == MG.semester ? "selected" : ""}>${term}${term == autoSem() ? " · Current" : ""}</option>`).join("")}</select></label>
+<div class="mg-classes"><span id="mg-classes-text">Classes</span><details class="mg-class-picker"><summary aria-labelledby="mg-classes-text mg-class-label"><span id="mg-class-label">${esc(messageClassLabel(mgClassIds(), "Select classes"))}</span></summary><div class="mg-class-options">${classes.map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${MG.classIds.has(c.id) ? "checked" : ""} onchange="mgPickClass(this)"> ${esc(messageClassLabel([c.id]))}</label>`).join("") || '<div class="ne">No classes in this semester.</div>'}</div></details></div>
+<label>Type <select onchange="MG.type=this.value">${["announcement", "class", "reminder", "assignment", "general", "district"].map((k) => `<option value="${k}" ${k == MG.type ? "selected" : ""}>${NTT[k][0]}</option>`).join("")}</select></label></div>
+<div class="bar"><label><input type="radio" name="mgs" ${MG.scope == "all" ? "checked" : ""} onchange="MG.scope='all';R()"> All students in selected classes (<span id="mg-count">${pool.length}</span>)</label><label><input type="radio" name="mgs" ${MG.scope == "sel" ? "checked" : ""} onchange="MG.scope='sel';R()"> Selected students</label></div>
+<div id="mg-students">${mgStudentChoices(pool)}</div>
 <input placeholder="Subject" value="${esc(MG.subject)}" oninput="MG.subject=this.value" style="width:100%;margin-bottom:8px"><textarea rows="5" placeholder="Message" oninput="MG.body=this.value" style="width:100%;padding:6px;border:1px solid var(--ln)">${esc(MG.body)}</textarea><div class="bar" style="margin-top:8px"><button class="btn" onclick="mgSend()">Send message</button></div></div>
 <div class="card"><h3>Sent messages</h3>${sent.length ? `<div class="ov2"><table class="al"><thead><tr><th>Sent</th><th>Class</th><th>Type</th><th>Subject</th><th>Students</th><th>Read</th><th></th></tr></thead><tbody>${sent.map((m) => {
     const tg = msgTargets(m), rd = tg.filter((id) => ((D.rd || {})[id] || {})[m.id]).length;
-    return `<tr><td>${esc(fdt(m.t))}</td><td>${m.cid ? esc(clsTag(m.cid)) : "All classes"}</td><td>${ntTag(m.type)}</td><td style="text-align:left;white-space:normal">${esc(m.subject)}</td><td>${tg.length}</td><td>${rd}/${tg.length}</td><td><button class="btn s sm" onclick="askDelMsg('${m.id}')">Delete</button></td></tr>`;
+    return `<tr><td>${esc(fdt(m.t))}</td><td>${esc(messageClassLabel(messageClassIds(m), "Removed classes"))}</td><td>${ntTag(m.type)}</td><td style="text-align:left;white-space:normal">${esc(m.subject)}</td><td>${tg.length}</td><td>${rd}/${tg.length}</td><td><button class="btn s sm" onclick="askDelMsg('${m.id}')">Delete</button></td></tr>`;
   }).join("")}</tbody></table></div>` : '<small class="n">No messages sent yet. Students see them in their Message Center and bell, tagged with the class and type.</small>'}</div>`;
 };
 const _ro59 = PG.ro;
@@ -3648,7 +3713,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.16.1";
+const GW_VER = "1.23.17.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4385,7 +4450,7 @@ const syLab = () => {
 function irow(o) {
   return `<div class="irow ${o.k || ""}" onclick="${o.on || ""}">${o.lead || `<span class="ic0">${aic()}</span>`}<div class="nm0"><div class="nm">${o.t}</div>${o.s ? `<div class="sub">${o.s}</div>` : ""}</div><div class="co">${o.c || ""}</div><div class="fl0">${o.f || ""}</div><div class="sc">${o.v || ""}</div><span class="cv">${chv()}</span></div>`;
 }
-const gv = (v, submitted) => v == null ? "" : `${submitted ? `<b>${gNum(v)}</b>` : gNum(v)}<small>${submitted ? "Submitted" : "In progress"}</small>`;
+const gv = (v, submitted) => v == null ? "" : submitted ? `<b>${gNum(v)}</b>` : `${gNum(v)}<small>In progress</small>`;
 function topK(c) {
   const ks = per().filter((p) => {
     var _a;
@@ -4506,7 +4571,7 @@ function courseAssignments(c, sid, code) {
   return c.as.filter((a) => a.portal !== false && !a.draft && tm(a, code) == code && !P((c.sc[sid] || {})[a.id]).x).sort(autoCmp);
 }
 function gcard2(c, sid) {
-  const term = SEMV(), op = GRX[c.id] !== false, go = crsGo(c, "gr");
+  const term = studentGradeTerm(), op = GRX[c.id] !== false, go = crsGo(c, "gr");
   const rows = courseGradeRows(c, sid, term).filter((r) => !GRH || r.value != null || r.current && courseAssignments(c, sid, r.code).length);
   return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op ? "false" : "true"};R()"><a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a><span class="pm">${op ? "&minus;" : "+"}</span></div>${op ? rows.map((r) => {
     const link = r.current || r.code == "FINAL";
@@ -4514,9 +4579,9 @@ function gcard2(c, sid) {
   }).join("") : ""}</div>`;
 }
 PG.gr = function() {
-  const sid = U.id, cls = mine(), c = C();
+  const sid = U.id, term = studentGradeTerm(), cls = studentClassesFor(term), c = C();
   if (sel && c && cls.includes(c)) return `<div class="ich">${bk("sel=null;R()")}<h2>${esc(c.name)}</h2><span class="sp"></span></div><div class="box icb">${stBody(c, sid, "openMd")}</div>`;
-  return `<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div><span class="sp"></span><a class="lk" onclick="GRS=!GRS;R()">Settings ${GRS ? "&#9652;" : "&#9662;"}</a></div><div class="pad2">Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></div>
+  return `<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div><span class="sp"></span><a class="lk" onclick="GRS=!GRS;R()">Settings ${GRS ? "&#9652;" : "&#9662;"}</a></div><div class="pad2">Term ${esc(term)} <small class="mt">(${esc(PD[term] || "")})</small></div>
 ${GRS ? `<div class="gset"><b>Grades Settings</b><label><input type="checkbox" ${GRH ? "checked" : ""} onchange="GRH=this.checked;R()"> Hide rows without grades or assignments</label><div class="bar"><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=true);R()">Expand All</button><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=false);R()">Collapse All</button></div></div>` : ""}
 ${cls.map((k) => gcard2(k, sid)).join("") || '<div class="ne">You are not enrolled in any classes yet.</div>'}</div>`;
 };
@@ -4618,7 +4683,7 @@ PG.cc = function() {
   return `<div class="ph"><h2>Teaching Center</h2><span class="mt">${esc(T)} · ${dLong(today)}</span></div><div class="tcg">${D.classes.map((c, i) => {
     const ss = stu(c), ps = ss.map((s) => calc(c, s.id).pct).filter((x) => x != null), av = ps.length ? ps.reduce((x, y) => x + y) / ps.length : null, as = c.as.filter((a) => tm(a) == T), mi = ss.reduce((n, s) => n + as.filter((a) => P(dv(c, s.id, a.id)).f.includes("M")).length, 0), go = (p) => `cid='${c.id}';${p}R()`;
     return `<div class="tc"><div class="bar1" style="background:${cols[i % cols.length]}"></div><div class="tb"><div class="tt" onclick="${go("pg='gb';")}">${esc(c.per)} · ${esc(c.name)}</div><div class="mt">${esc(c.type || "Core")}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</div><div class="ts"><div><b>${ss.length}</b><span class="mt">Students</span></div><div><b>${av == null ? "—" : Math.round(av) + "%"}</b><span class="mt">Average</span></div><div><b>${as.length}</b><span class="mt">Assignments</span></div><div><b class="${mi ? "red" : ""}">${mi}</b><span class="mt">Missing</span></div></div></div>
-<div class="tca">${[["doc", "Grade Book", "pg='gb';"], ["list", "Assignments", "pg='asg';"], ["check", "Attendance", "pg='att';ATV='list';"], ["seat", "Seating", "pg='att';ATV='seat';"], ["group", "Roster", "pg='ro';"], ["mail", "Message", `MG.cid='${c.id}';MG.sel=new Set();pg='tmg';`]].map((b) => `<button onclick="${go(b[2])}" title="${b[1]}">${ic(b[0], 20, "#1d5fd6")}<span>${b[1]}</span></button>`).join("")}</div></div>`;
+<div class="tca">${[["doc", "Grade Book", "pg='gb';"], ["list", "Assignments", "pg='asg';"], ["check", "Attendance", "pg='att';ATV='list';"], ["seat", "Seating", "pg='att';ATV='seat';"], ["group", "Roster", "pg='ro';"], ["mail", "Message", `mgComposeFrom('${c.id}');`]].map((b) => `<button onclick="${go(b[2])}" title="${b[1]}">${ic(b[0], 20, "#1d5fd6")}<span>${b[1]}</span></button>`).join("")}</div></div>`;
   }).join("")}</div>`;
 };
 const abbrOf = (n) => String(n || "").trim().replace(/\s+/g, "-").slice(0, 40);
@@ -5057,7 +5122,7 @@ R = function() {
   }
 };
 function wnOpen() {
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Weighted Final Avg uses progress periods from the selected semester</li><li>Submitted progress grades and final averages show their saved values in Grades</li><li>Teacher Student View shares the class grades panel with the student portal</li><li>Grade Book Updates shows assignment scores and flags</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Send one message to selected classes, starting in the current semester</li><li>Student Grades and Attendance show relevant semesters</li><li>Switching Final Avg modes updates the displayed grade</li><li>Student assignment details keep the current score and grading information</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
 }
 (function() {
   const f = $("#ft");
@@ -5343,7 +5408,7 @@ PG.cls = function() {
     const ss = stu(c), ps = ss.map((s) => calc(c, s.id).pct).filter((x) => x != null), av = ps.length ? ps.reduce((x, y) => x + y) / ps.length : null, na = c.as.filter((a) => tm(a) == T).length, go = (p) => `cid='${c.id}';${p}R()`;
     return `<div class="crow${c.id == cur ? " cur" : ""}"><span class="cbar" style="background:${cols[i % cols.length]}"></span><div class="cmain"><div class="ctop"><a class="lk2" onclick="${go("")}">${esc(c.per)} · ${esc(c.name)}</a>${c.id == cur ? '<span class="ctag">Current</span>' : ""}</div><div class="sub">${esc(c.type || "Core")}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</div></div>
 <div class="cst"><div><b>${ss.length}</b><span>Students</span></div><div><b>${c.as.length}</b><span>Assignments</span><small>${na} this term</small></div><div><b>${av == null ? "—" : Math.round(av) + "%"}</b><span>Average</span></div></div>
-<div class="cact">${B("doc", "Grade Book", go("pg='gb';"))}${B("check", "Attendance", go("pg='att';"))}${B("group", "Roster", go("pg='ro';"))}${B("mail", "Message", `MG.cid='${c.id}';MG.sel=new Set();pg='tmg';R()`)}${B("tune", "Edit", `clsEdit('${c.id}')`)}${B("list", "Duplicate", `clsDup('${c.id}')`)}${c.id != cur ? B("", "Make current", go("")) : ""}</div>
+<div class="cact">${B("doc", "Grade Book", go("pg='gb';"))}${B("check", "Attendance", go("pg='att';"))}${B("group", "Roster", go("pg='ro';"))}${B("mail", "Message", `mgComposeFrom('${c.id}')`)}${B("tune", "Edit", `clsEdit('${c.id}')`)}${B("list", "Duplicate", `clsDup('${c.id}')`)}${c.id != cur ? B("", "Make current", go("")) : ""}</div>
 <div class="cord"><button class="btn s sm" title="Move up" ${i ? "" : "disabled"} onclick="mvC('${c.id}',-1)">&#9650;</button><button class="btn s sm" title="Move down" ${i < n - 1 ? "" : "disabled"} onclick="mvC('${c.id}',1)">&#9660;</button><button class="btn r sm" onclick="askDelC('${c.id}')">Remove</button></div></div>`;
   }).join("");
   return `<h2>Classes</h2>${add}${n ? `<div class="clist">${rows}</div><p class="mt">The current class is the one the Grade Book, Attendance, Roster and Settings pages show. You can also switch it from the sidebar.</p>` : '<div class="box"><div class="ne">No classes yet. Add your first class above.</div></div>'}`;
@@ -5434,7 +5499,7 @@ const _gr12202 = PG.gr;
 PG.gr = function() {
   const sid = U.id, c = C();
   if (!(sel && c && mine().includes(c))) return _gr12202();
-  const back = "sel=null;CTB='gr';R()", session = SEMV(), term = `<span>Term ${esc(session)} <small class="mt">(${esc(PD[session] || "")})</small></span>`;
+  const back = "sel=null;CTB='gr';R()", session = studentGradeTerm(c), term = `<span>Term ${esc(session)} <small class="mt">(${esc(PD[session] || "")})</small></span>`;
   let body;
   if (CTB == "cur") {
     const list = courseAssignments(c, sid, session);
@@ -5443,8 +5508,11 @@ PG.gr = function() {
       return `<div class="grow" onclick="goA('${c.id}','${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${mu !== 1 && mu !== 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0">${esc(kof(c, a).name)}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
     }).join("") || '<div class="ne">No assignments yet.</div>'}</div>`;
   } else if (CTB == "cls") {
-    const ann = MSGS().filter((x) => x.cid == c.id && (x.to == "all" || (x.to || []).includes(sid))).sort((x, y) => y.t - x.t);
-    body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", D.cur + " (" + (PD[SEMV()] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
+    const read = RDS(sid), ann = MSGS().filter((x) => {
+      var _a;
+      return ((_a = messageClassIds(x)) == null ? void 0 : _a.includes(c.id)) && !read["x:" + x.id] && (x.to == "all" || (x.to || []).includes(sid));
+    }).sort((x, y) => y.t - x.t);
+    body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", session + " (" + (PD[session] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
 <div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdR(n.t)} · ${esc(n.from || "")}</div><div style="padding:6px 0 0">${mdh(n.body)}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
   } else body = `<div class="sch0">${syLab()} ${SCHOOL}</div>${courseGradesPanel(c, sid, "openMd", session)}`;
   return crsHdr(c, CTB, back) + body;
@@ -6023,7 +6091,7 @@ openS = function(sid) {
   const term = gradeTerm(), at = aCount(c, sid), dp = isDrop(c, sid);
   const current = courseGradeRows(c, sid, term).find((r) => r.current);
   dr(`<div class="svh"><div class="av2" style="width:48px;height:48px;font-size:17px">${esc(ini(s.name))}</div><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mt">Student view · ${esc(c.per)} – ${esc(c.name)}${dp ? ' · <span class="dtag">DROPPED</span>' : ""}</div></div><button class="xb" onclick="closeDr()" aria-label="Close student view">✕</button></div>
-<div class="svg"><div><span>Current grade</span><b>${current && current.value != null ? gNum(current.value) : "—"}</b>${current && current.value != null ? `<small>${current.submitted ? "Submitted" : "In progress"}</small>` : ""}</div><div><span>Absences</span><b>${at[0]}</b></div><div><span>Tardies</span><b>${at[1]}</b></div></div>
+<div class="svg"><div><span>Current grade</span><b>${current && current.value != null ? gNum(current.value) : "—"}</b>${current && current.value != null && !current.submitted ? "<small>In progress</small>" : ""}</div><div><span>Absences</span><b>${at[0]}</b></div><div><span>Tardies</span><b>${at[1]}</b></div></div>
 <div class="bar" style="margin:0 16px 12px"><button class="btn" onclick="viewClassGrades('${c.id}','${sid}','${esc(term)}')">Open full student view</button><button class="btn s" onclick="closeDr();pg='ro';R()">Roster</button></div>
 <div class="sv-grades">${courseGradesPanel(c, sid, "svA", term)}</div>`);
   $("#dr").classList.add("sv");
@@ -6156,7 +6224,7 @@ function badges() {
   }
 }
 MCT = "inb";
-let MSEL = /* @__PURE__ */ new Set();
+let MSEL = /* @__PURE__ */ new Set(), MSELKEY = "";
 function mcRead(on) {
   const r = RDS(U.id);
   [...MSEL].forEach((id) => {
@@ -6186,17 +6254,18 @@ function mcOpen(id) {
     if (!PREV) save();
     R();
   }
-  const c = n.cid && clsOf(n.cid);
-  dr2(`<div class="svh"><span class="aic">${ic("mail", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(n.title)}</h3><div class="mt">${isDist(n) ? "District Announcement" : c ? esc(c.name) : "All classes"}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div class="mread"><div class="mhd"><div><span class="mt">From</span> ${esc(n.from || tchr())}</div><div><span class="mt">To</span> ${esc((D.st.find((x) => x.id == U.id) || {}).name || "")}</div><div><span class="mt">Sent</span> ${new Date(n.t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div><div>${ntTag(n.type)}</div></div><div class="mbody">${mdh(n.body)}</div><div class="bar"><button class="btn s" onclick="RDS(U.id)['${id}']=0;delete RDS(U.id)['${id}'];${PREV ? "" : "save();"}dr2X();R()">Mark unread</button><button class="btn r" onclick="MSEL=new Set(['${id}']);mcDelSel()">Delete</button><button class="btn s" onclick="dr2X()">Close</button></div></div>`);
+  dr2(`<div class="svh"><span class="aic">${ic("mail", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(n.title)}</h3><div class="mt">${isDist(n) ? "District Announcement · " : ""}${esc(messageClassLabel(messageClassIds(n)))}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div class="mread"><div class="mhd"><div><span class="mt">From</span> ${esc(n.from || tchr())}</div><div><span class="mt">To</span> ${esc((D.st.find((x) => x.id == U.id) || {}).name || "")}</div><div><span class="mt">Sent</span> ${new Date(n.t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div><div>${ntTag(n.type)}</div></div><div class="mbody">${mdh(n.body)}</div><div class="bar"><button class="btn s" onclick="RDS(U.id)['${id}']=0;delete RDS(U.id)['${id}'];${PREV ? "" : "save();"}dr2X();R()">Mark unread</button><button class="btn r" onclick="MSEL=new Set(['${id}']);mcDelSel()">Delete</button><button class="btn s" onclick="dr2X()">Close</button></div></div>`);
 }
 PG.msg = function() {
   const sid = U.id, r = RDS(sid), all = notifFor(sid).filter((n) => n.msg && !r["x:" + n.id]), dist = all.filter(isDist), inb = all.filter((n) => !isDist(n));
   if (!["inb", "ann"].includes(MCT)) MCT = "inb";
+  const key = sid + "|" + MCT;
+  if (key !== MSELKEY) {
+    MSELKEY = key;
+    MSEL.clear();
+  }
   const L2 = MCT == "ann" ? dist : inb, ui = (x) => x.filter((n) => !r[n.id]).length;
-  const row = (n) => {
-    const c = n.cid && clsOf(n.cid);
-    return `<div class="mrow${r[n.id] ? "" : " un"}" onclick="mcOpen('${n.id}')"><input type="checkbox" ${MSEL.has(n.id) ? "checked" : ""} onclick="event.stopPropagation();this.checked?MSEL.add('${n.id}'):MSEL.delete('${n.id}')" aria-label="Select"><span class="nd"></span><div class="mfrom">${esc(n.from || tchr())}<div class="sub">${isDist(n) ? "District" : c ? esc(c.name) : "All classes"}</div></div><div class="msub"><b>${esc(n.title)}</b> <span class="mt">– ${esc(mdPlain(n.body).slice(0, 90))}</span></div><div class="mdate">${fdR(n.t)}</div></div>`;
-  };
+  const row = (n) => `<div class="mrow${r[n.id] ? "" : " un"}" onclick="mcOpen('${n.id}')"><input type="checkbox" ${MSEL.has(n.id) ? "checked" : ""} onclick="event.stopPropagation();this.checked?MSEL.add('${n.id}'):MSEL.delete('${n.id}')" aria-label="Select"><span class="nd"></span><div class="mfrom">${esc(n.from || tchr())}<div class="sub">${esc(messageClassLabel(messageClassIds(n)))}</div></div><div class="msub"><b>${esc(n.title)}</b> <span class="mt">– ${esc(mdPlain(n.body).slice(0, 90))}</span></div><div class="mdate">${fdR(n.t)}</div></div>`;
   return `<h2>Message Center</h2><div class="box icb">${tabs(MCT, [["inb", "Inbox" + (ui(inb) ? " (" + ui(inb) + ")" : "")], ["ann", "Announcements" + (ui(dist) ? " (" + ui(dist) + ")" : "")]], "MCT")}<div class="tbar pad"><button class="btn s sm" onclick="document.querySelectorAll('.mrow input').forEach(e=>e.checked=true);MSEL=new Set([${L2.map((n) => `'${n.id}'`).join(",")}])">Select all</button><button class="btn s sm" onclick="mcRead(true)">Mark read</button><button class="btn s sm" onclick="mcRead(false)">Mark unread</button><button class="btn r sm" onclick="mcDelSel()">Delete</button><span class="sp"></span><span class="mt">${L2.length} message${L2.length == 1 ? "" : "s"}</span></div>${L2.map(row).join("") || `<div class="ne">${MCT == "ann" ? "No district announcements." : "Your inbox is empty."}</div>`}</div>`;
 };
 const EXN = { E: "Excused", N: "Unexcused", U: "Unknown" };
@@ -6230,10 +6299,10 @@ R = function() {
 };
 const exPill = (s, x) => `<span class="fch ex-${x || "P"}">${s == "O" ? "Early Release" : ATN[s]}${x ? " · " + EXN[x] : ""}</span>`;
 PG.at = function() {
-  const sid = U.id, cls = mine(), rows = [];
+  const sid = U.id, term = studentGradeTerm(), cls = studentClassesFor(term), dates = D.mode == "p4" ? semOf(term) : null, rows = [];
   Object.keys(D.att).forEach((k) => {
     const [ci, d] = k.split("|"), c = clsOf(ci), v = D.att[k][sid];
-    if (c && cls.includes(c) && v && v.s) rows.push({ d, c, s: v.s, x: exOf(d, v), cm: v.c || "" });
+    if (c && cls.includes(c) && v && v.s && (!dates || dates.s <= d && d <= dates.e)) rows.push({ d, c, s: v.s, x: exOf(d, v), cm: v.c || "" });
   });
   rows.sort((a, b) => b.d.localeCompare(a.d));
   const n = (c, s, x) => rows.filter((r) => (!c || r.c == c) && r.s == s && (!x || r.x == x)).length, ev = rows.filter((r) => r.s != "P");
@@ -6242,7 +6311,7 @@ PG.at = function() {
     if (!t || s == "O") return t;
     return `${t}<div class="exb">${["E", "N", "U"].filter((x) => n(c, s, x)).map((x) => `<i class="ex-${x}">${n(c, s, x)} ${EXN[x]}</i>`).join("")}</div>`;
   };
-  return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(SEMV())}</button></div><span class="sp"></span><span class="exk"><i class="ex-E"></i>Excused <i class="ex-N"></i>Unexcused <i class="ex-U"></i>Unknown</span></div><div class="pad2">Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">${esc(c.name)}</a></td><td>${cell(c, "A")}</td><td>${cell(c, "T")}</td><td>${cell(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${cell(0, "A")}</b></td><td><b>${cell(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
+  return `<h2>Attendance</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad"><div class="segi"><button class="on">${esc(term)}</button></div><span class="sp"></span><span class="exk"><i class="ex-E"></i>Excused <i class="ex-N"></i>Unexcused <i class="ex-U"></i>Unknown</span></div><div class="pad2">Term ${esc(term)} <small class="mt">(${esc(PD[term] || "")})</small></div><div class="ov2"><table class="al"><thead><tr><th>COURSE</th><th>ABSENT</th><th>TARDY</th><th>EARLY RELEASE</th></tr></thead><tbody>${cls.map((c) => `<tr><td><a class="lk" onclick="cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">${esc(c.name)}</a></td><td>${cell(c, "A")}</td><td>${cell(c, "T")}</td><td>${cell(c, "O")}</td></tr>`).join("")}<tr><td><b>Totals</b></td><td><b>${cell(0, "A")}</b></td><td><b>${cell(0, "T")}</b></td><td><b>${n(0, "O")}</b></td></tr></tbody></table></div></div>
 <div class="box icb"><div class="bh">Absences, Tardies &amp; Early Releases</div>${ev.map((r) => `<div class="srow2"><div style="flex:1">${esc(r.c.name)}<div class="sub">${dLong(r.d)}${r.cm ? " · Reason: " + esc(r.cm) : ""}</div></div>${exPill(r.s, r.x)}</div>`).join("") || '<div class="ne">No absences or tardies.</div>'}</div>`;
 };
 function fdR(t) {
@@ -6362,7 +6431,7 @@ function mgPrev() {
   const p = $("#mgpv");
   if (!p) return;
   const sub = (MG.subject || "").trim(), body = MG.body || "", nt = NTT[MG.type] || NTT.general;
-  p.innerHTML = `<div class="mgph"><span class="tg" style="color:${nt[1]};border-color:${nt[1]}">${nt[0]}</span> <b>${esc(sub || "(No subject)")}</b><div class="mt">From ${esc(tchr())} · ${MG.cid && clsOf(MG.cid) ? esc(clsOf(MG.cid).name) : "All my classes"}</div></div>${body.trim() ? mdh(body) : '<div class="mt">Your message preview appears here.</div>'}`;
+  p.innerHTML = `<div class="mgph"><span class="tg" style="color:${nt[1]};border-color:${nt[1]}">${nt[0]}</span> <b>${esc(sub || "(No subject)")}</b><div class="mt">From ${esc(tchr())} · ${esc(messageClassLabel(mgClassIds()))}</div></div>${body.trim() ? mdh(body) : '<div class="mt">Your message preview appears here.</div>'}`;
   const c = $("#mgcc");
   if (c) c.textContent = body.length + " characters";
 }
@@ -6404,21 +6473,6 @@ document.addEventListener("keydown", (e) => {
       return;
     }
   }
-  if (e.key == "Tab" && !mod) {
-    e.preventDefault();
-    const s = t.selectionStart, ls = t.value.lastIndexOf("\n", s - 1) + 1;
-    if (e.shiftKey) {
-      if (t.value.slice(ls, ls + 2) == "  ") {
-        t.value = t.value.slice(0, ls) + t.value.slice(ls + 2);
-        t.setSelectionRange(Math.max(ls, s - 2), Math.max(ls, s - 2));
-      }
-    } else {
-      t.value = t.value.slice(0, ls) + "  " + t.value.slice(ls);
-      t.setSelectionRange(s + 2, s + 2);
-    }
-    t.dispatchEvent(new Event("input", { bubbles: true }));
-    return;
-  }
   if (e.key == "Enter" && !e.shiftKey && !mod) {
     const s = t.selectionStart, ls = t.value.lastIndexOf("\n", s - 1) + 1, line = t.value.slice(ls, s), m = line.match(/^(\s*)([-*•]|\d+[.)]|>)\s+(.*)$/);
     if (!m) return;
@@ -6446,7 +6500,7 @@ R = function() {
     if (k && !b.title.includes("(")) b.title = k[4] + " (" + kTxt(k) + ")";
   });
   const f = document.querySelector(".mdfoot");
-  if (f && !f.querySelector(".mdks")) f.insertAdjacentHTML("afterbegin", `<details class="mdks"><summary>Keyboard shortcuts</summary><div>${MDK.map((k) => `<span><kbd>${kTxt(k)}</kbd> ${k[4]}</span>`).join("")}<span><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> Indent</span><span><kbd>Enter</kbd> Continue list</span><span><kbd>${MOD}+Enter</kbd> Send</span></div></details>`);
+  if (f && !f.querySelector(".mdks")) f.insertAdjacentHTML("afterbegin", `<details class="mdks"><summary>Keyboard shortcuts</summary><div>${MDK.map((k) => `<span><kbd>${kTxt(k)}</kbd> ${k[4]}</span>`).join("")}<span><kbd>Enter</kbd> Continue list</span><span><kbd>${MOD}+Enter</kbd> Send</span></div></details>`);
 };
 let SAVEDM = null, AUT = null;
 const markSaved = () => {
@@ -6616,8 +6670,34 @@ pdSync = function() {
   } catch (e) {
   }
 };
+function studentClassTerms(c, sid) {
+  const terms = /* @__PURE__ */ new Set();
+  if (c.sem == "S1" || c.sem == "S2") terms.add(c.sem);
+  c.as.forEach((a) => {
+    if (!a.draft && a.portal !== false && !P((c.sc[sid] || {})[a.id]).x) terms.add(semOfA(a));
+  });
+  Object.keys(c.post || {}).forEach((code) => {
+    if (/^S[12](?:$|-)/.test(code) && postedGrade(c, sid, code) != null) terms.add(gradeTerm(code));
+  });
+  if (!terms.size) terms.add(classSem(c));
+  return terms;
+}
+function studentClassesFor(term) {
+  return D.mode == "p4" ? mine().filter((c) => studentClassTerms(c, U.id).has(term)) : mine();
+}
+function studentGradeTerms() {
+  const terms = /* @__PURE__ */ new Set();
+  mine().forEach((c) => studentClassTerms(c, U.id).forEach((term) => terms.add(term)));
+  return ["S1", "S2"].filter((term) => terms.has(term));
+}
+function studentGradeTerm(c) {
+  if (D.mode != "p4") return SEMV();
+  const current = VSEM || autoSem();
+  const terms = c ? [...studentClassTerms(c, U.id)] : studentGradeTerms();
+  return terms.includes(current) ? current : terms[0] || current;
+}
 function semPick(k) {
-  VSEM = k == (D.cur || "S1").slice(0, 2) ? null : k;
+  VSEM = k;
   R();
 }
 const _R12351 = R;
@@ -6635,8 +6715,8 @@ R = function() {
     const sg = document.querySelector("main .segi");
     if (sg && !sg.dataset.sem) {
       sg.dataset.sem = "1";
-      const cur = SEMC();
-      sg.innerHTML = ["S1", "S2"].map((k) => `<button class="${cur == k ? "on" : ""}" onclick="semPick('${k}')">${k}${k == String(D.cur || "S1").slice(0, 2) ? " · Current" : ""}</button>`).join("");
+      const current = autoSem(), selected = studentGradeTerm(), terms = studentGradeTerms();
+      sg.innerHTML = (terms.length ? terms : [selected]).map((k) => `<button class="${selected == k ? "on" : ""}" aria-pressed="${selected == k}" onclick="semPick('${k}')">${k}${k == current ? " · Current" : ""}</button>`).join("");
     }
   }
   if (U.role == "t" && pg == "tmg") {
@@ -6829,26 +6909,6 @@ function liveSync() {
 }
 trimUpd = function() {
   if (D.upd && D.upd.length > 4e3) D.upd = D.upd.slice(-4e3);
-};
-function histH(c, sid, a) {
-  const H = UPD().filter((u) => u.kind == "score" && u.cid == c.id && u.sid == sid && u.aid == a.id).sort((x, y) => y.t - x.t);
-  if (!H.length) return "";
-  return `<div class="ads"><div class="h">Score history</div>${H.slice(0, 20).map((u) => `<div class="r"><span class="mt">${whenT(u.t)}</span><span>${esc(scLine(a, u.v))}${u.old ? ` <span class="mt">(was ${esc(sVal(P(u.old)) || u.old)})</span>` : ""}</span></div>`).join("")}</div>`;
-}
-const _asd12391 = PG.asd;
-PG.asd = function() {
-  const h = _asd12391();
-  if (pg != "asd" || !AD) return h;
-  const c = clsOf(AD.cid), a = c && c.as.find((x2) => x2.id == AD.aid);
-  if (!a || P((c.sc[U.id] || {})[a.id]).f.includes("X")) return h;
-  const x = histH(c, U.id, a);
-  return x ? h.replace(/<\/div>$/, x + "</div>") : h;
-};
-const _svA12391 = svA;
-svA = function(aid) {
-  _svA12391(aid);
-  const c = C(), a = c && c.as.find((x) => x.id == aid), e = $("#dr2 .adc");
-  if (a && e && SVS) e.insertAdjacentHTML("beforeend", histH(c, SVS, a));
 };
 const _R12391 = R;
 R = function() {

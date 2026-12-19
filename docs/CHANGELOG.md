@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.17.1
+- Messages open on the current semester and can target multiple classes. Overlapping rosters receive one copy per student.
+- Student Grades and Attendance show relevant semesters. Switching the Final Avg calculation mode updates the displayed average.
+- Posted grades stay bold without a Submitted label. Student assignment details hide score history.
+
 ## 1.23.16.1
 - Weighted Final Avg uses the submitted grade for each included checkpoint, or the cumulative assignment grade through that checkpoint's cutoff. Blank checkpoints and zero weights are skipped.
 - Final averages are submitted by semester and show a Submitted status in student Grades. Later score edits affect the live calculation until grades are submitted again.
