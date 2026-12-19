@@ -501,6 +501,11 @@ function spark(c, sid) {
   return `<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#cfe6ff"/><rect y="${H * 0.4}" width="${W}" height="${H * 0.6}" fill="#ff8f8f"/>${n > 1 ? `<polyline points="${xy}" fill="none" stroke="#0a2fd0" stroke-width="1.6"/>` : ""}</svg>`;
 }
 function rowU(c, sid, g) {
+  const pinned = document.getElementById("gb-grade-" + sid);
+  if (pinned) {
+    pinned.textContent = gNum(g.pct);
+    pinned.setAttribute("aria-label", "Current grade " + F(g.pct));
+  }
   const u = (i, h, cl) => {
     const e = $("#" + i + sid);
     if (e) {
@@ -536,18 +541,15 @@ function postG() {
   pop("Grades posted");
 }
 PG.gb = function() {
-  const c = C(), as = c.as.filter((a) => tm(a) == T).sort(cmpA), cl = closed(), po = (c.post || {})[T] || {};
-  return `<h2>Grade Book</h2><div class="bar">${csel()}<label>Term ${psel()}</label>${cl ? '<b style="color:#c00">CLOSED</b>' : ""}<label>Preset <select onchange="cSet('preset',this.value)"><option value="classic" ${c.preset == "classic" ? "selected" : ""}>Default Classic</option><option value="colored" ${c.preset == "colored" ? "selected" : ""}>Colored</option></select></label><button class="btn s" title="Scroll left" onclick="gScroll(-300)">◀</button> <button class="btn s" title="Scroll right" onclick="gScroll(300)">▶</button> <button class="btn s" title="Automatic keeps the order sorted; Manual keeps the order you set and new assignments go to the end" onclick="aoToggle()">Order: ${C() && C().ao == "manual" ? "Manual" : "Automatic"}</button> <button class="btn s" onclick="draftsOpen()">Drafts (${draftCount()})</button> <button class="btn s" onclick="rdAsk()">Rounding</button> <button class="btn" onclick="fgOpen()">Fill Grades</button> <button class="btn" onclick="openA()">+ Add</button><button class="btn s" onclick="cfm('${cl ? "Reopen" : "Close"} grading period ${T}?','togP(\\'${T}\\')')">${cl ? "Reopen" : "Close"} Period</button><button class="btn sv" onclick="commit()">Save</button></div>
-<div class="ov"><table><tr><th rowspan="2" class="gh">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th><th colspan="${c.cats.length || 1}" class="gh">Categories</th>${as.length ? `<th colspan="${as.length}" class="gh">Assignments</th>` : ""}</tr>
-<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map((k) => `<th>${esc(k.name)}${c.show && k.weight ? `<br><small>${k.weight}%</small>` : ""}${(k.mult == null ? 1 : +k.mult) != 1 ? ` ×${k.mult}` : ""}</th>`).join("")}${as.map((a) => {
-    const k = kof(c, a);
-    return `<th style="cursor:pointer" onclick="openA('${a.id}')"><span class="lnk">${esc(a.name)}</span><br><small>${esc(k.name)}${c.show && k.weight ? " (" + k.weight + "%)" : ""} ×${am(a)}<br>Due ${fd(a.due)} · ${a.pts} pts${a.pts == 0 ? " (EC)" : ""}${nc(c, a) ? "<br><b>Not counted</b>" : ""}</small></th>`;
-  }).join("")}</tr>
+  const c = C(), as = gbAssignments(c), cl = closed(), po = (c.post || {})[T] || {};
+  return `<h2>Grade Book</h2><div class="bar">${csel()}<label>Term ${psel()}</label>${cl ? '<b style="color:#c00">CLOSED</b>' : ""}<label>Preset <select onchange="cSet('preset',this.value)"><option value="classic" ${c.preset == "classic" ? "selected" : ""}>Default Classic</option><option value="colored" ${c.preset == "colored" ? "selected" : ""}>Colored</option></select></label><button class="btn s" title="Scroll left" onclick="gScroll(-300)">◀</button> <button class="btn s" title="Scroll right" onclick="gScroll(300)">▶</button> <label>Order <select class="gb-order" onchange="gbSetOrder(this.value)">${Object.entries(GB_ORDERS).map(([value, label]) => `<option value="${value}" ${gbOrder(c) == value ? "selected" : ""}>${label}</option>`).join("")}</select></label> <button class="btn s" id="gb-attendance" onclick="gbAttendanceOpen()">Attendance</button> <button class="btn s" onclick="draftsOpen()">Drafts (${draftCount()})</button> <button class="btn s" onclick="rdAsk()">Rounding</button> <button class="btn" onclick="gbFill()">Fill Grades</button> <button class="btn" onclick="openA()">+ Add</button><button class="btn s" onclick="cfm('${cl ? "Reopen" : "Close"} grading period ${T}?','togP(\\'${T}\\')')">${cl ? "Reopen" : "Close"} Period</button><button class="btn sv" onclick="commit()">Save</button></div>
+<div class="ov gb-grid" data-grid-key="${esc(c.id + "|" + T)}" tabindex="0" role="region" aria-label="Grade Book scores"><table><tr><th rowspan="2" class="gh gb-pinned">Students</th><th rowspan="2" class="gh">Trend</th><th colspan="2" class="gh">Posted</th><th colspan="4" class="gh">In Progress</th><th colspan="${c.cats.length || 1}" class="gh">Categories</th>${as.length ? `<th colspan="${as.length}" class="gh">Assignments</th>` : ""}</tr>
+<tr><th>%</th><th>Grade</th><th>Points</th><th>Possible</th><th>%</th><th><button class="btn" style="padding:2px 8px" onclick="askPost()">Post</button><br>Grade</th>${c.cats.map((k) => `<th>${esc(k.name)}${c.show && k.weight ? `<br><small>${k.weight}%</small>` : ""}${(k.mult == null ? 1 : +k.mult) != 1 ? ` ×${k.mult}` : ""}</th>`).join("")}${as.map((a, i) => gbAssignmentHeader(c, a, i, as.length)).join("")}</tr>
 ${stu(c).map((s) => {
-    const g = calc(c, s.id), at = aCount(c, s.id), pp = po[s.id];
-    return `<tr><td><span class="hv" onclick="openS('${s.id}')">${esc(s.name)}<div class="pop">Grade: <b>${F(g.pct)} ${L(g.pct)}</b><br>Absences: ${at[0]} · Tardies: ${at[1]}<br><small class="n">Click for full student view</small></div></span></td><td id="sp${s.id}" style="padding:2px">${spark(c, s.id)}</td><td class="${colr(c, pp)}"><b>${F(pp)}</b></td><td class="${colr(c, pp)}">${pp == null ? "—" : L(pp, c)}</td><td id="t${s.id}">${+g.E.toFixed(2)}</td><td id="u${s.id}">${g.T}</td><td id="p${s.id}" class="${colr(c, g.pct)}">${F(g.pct)}</td><td id="l${s.id}" class="${colr(c, g.pct)}">${L(g.pct, c)}</td>${c.cats.map((k) => `<td id="k${k.id}_${s.id}">${FU(g.r[k.id].pct)}</td>`).join("")}${as.map((a) => {
+    const g = calc(c, s.id), pp = po[s.id];
+    return `<tr><td class="gb-pinned"><div class="gb-student"><button type="button" class="hv" title="${esc(s.name)}" onclick="openS('${s.id}')">${esc(s.name)}</button><span class="nmg" id="gb-grade-${esc(s.id)}" aria-label="Current grade ${esc(F(g.pct))}">${gNum(g.pct)}</span></div></td><td id="sp${s.id}" style="padding:2px">${spark(c, s.id)}</td><td class="${colr(c, pp)}"><b>${F(pp)}</b></td><td class="${colr(c, pp)}">${pp == null ? "—" : L(pp, c)}</td><td id="t${s.id}">${+g.E.toFixed(2)}</td><td id="u${s.id}">${g.T}</td><td id="p${s.id}" class="${colr(c, g.pct)}">${F(g.pct)}</td><td id="l${s.id}" class="${colr(c, g.pct)}">${L(g.pct, c)}</td>${c.cats.map((k) => `<td id="k${k.id}_${s.id}">${FU(g.r[k.id].pct)}</td>`).join("")}${as.map((a) => {
       const v = (c.sc[s.id] || {})[a.id] || "";
-      return `<td class="c0 ${cellCls(c, a, v)}"><input value="${esc(v)}" ${cl ? "readonly" : ""} onchange="setSc('${a.id}','${s.id}',this)"></td>`;
+      return `<td class="c0 ${cellCls(c, a, v)}"><input aria-label="${esc(s.name + " · " + a.name)}" inputmode="text" value="${esc(v)}" ${cl ? "readonly" : ""} onchange="setSc('${a.id}','${s.id}',this)"></td>`;
     }).join("")}</tr>`;
   }).join("")}</table></div>
 <p><small class="n"><b>Scores &amp; flags</b>: type a number, a flag, or both (e.g. <b>85T</b> = 85 and Turned In). <b>M</b> Missing=0 · <b>X</b> Exempt · <b>L</b> Late · <b>T</b> Turned in · <b>I</b> Incomplete · <b>CH</b> Cheated=0. /0 = extra credit; multiplier 0 = not counted. The Trend graph shows the running grade over time. Press <b>Post</b> to post current grades, <b>Save</b> to store changes.</small></p>`;
@@ -1075,11 +1077,7 @@ PG.asg = function() {
 ${ss.length ? `<div class="card">${esc(c.name)} · Class score for ${esc((D.st.find((x) => x.id == AS) || {}).name || "")}: <b>${RG(calc(c, AS).pct)}</b></div><div class="ov"><table class="al"><thead><tr><th>Assignment</th><th>Category</th><th>Due</th><th>Score</th><th>Flags</th><th>Comment</th></tr></thead><tbody>${rows || "<tr><td colspan=6>No assignments this term</td></tr>"}</tbody></table></div>` : '<div class="card">No students in this class.</div>'}`;
 };
 function asPop(aid) {
-  const c = C(), a = c.as.find((x) => x.id == aid), st = D.st.find((x) => x.id == AS), v = (c.sc[AS] || {})[aid] || "", q = P(v), cm = ((c.cm2 || {})[AS] || {})[aid] || "";
-  if (!a) return;
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc"><div style="display:flex;justify-content:space-between"><span class="lnk">Curriculum › ${esc(a.name)}</span><span class="lnk" onclick="md()">✕</span></div><h2 style="font-weight:700;margin-top:12px">${esc(a.name)}</h2><small>${esc(st ? st.name : "")} · Due: ${fd(a.due)}</small>
-<div class="sec" style="margin-top:12px"><div class="hh">Section Settings</div><div class="rr"><b>Class:</b><span>${esc(c.name)}</span></div><div class="rr"><b>Category:</b><span>${esc(kof(c, a).name)}</span></div><div class="rr"><b>Due Date:</b><span>${fd(a.due)}</span></div></div>
-<div class="sec"><div class="hh">Grading</div>${flagsH(v) ? `<div class="rr"><b>Flags:</b><span>${flagsH(v)}</span></div>` : ""}${nc(c, a) ? '<div class="nb">This assignment is not included in the grade calculation</div>' : ""}<div class="rr"><span><b>Score:</b><br>${scTxt(v)}</span><span><b>Total Points:</b><br>${a.pts == 0 ? "Not Set" : a.pts}</span><span></span></div>${cm ? `<div class="rr"><b>Teacher comment:</b><span style="white-space:pre-wrap">${esc(cm)}</span></div>` : ""}</div><button class="btn w" onclick="md()">Close</button></div></div>`;
+  studentAssignmentDrawer(aid, AS, false);
 }
 function FU(p) {
   return p == null ? "—" : p.toFixed(2) + "%";
@@ -1413,6 +1411,13 @@ function gScroll(d) {
   const o = document.querySelector("#app .ov");
   if (o) o.scrollBy({ left: d, behavior: "smooth" });
 }
+function gbFill() {
+  var _a;
+  const grid = $(".gb-grid");
+  const edge = (_a = grid == null ? void 0 : grid.querySelector(".gb-pinned")) == null ? void 0 : _a.getBoundingClientRect().right;
+  const header = (grid == null ? void 0 : grid.scrollLeft) > 0 ? [...grid.querySelectorAll(".gb-assignment")].find((th) => th.getBoundingClientRect().right > edge + 2) : null;
+  fgOpen(null, header == null ? void 0 : header.dataset.aid);
+}
 function paint1(inp) {
   const td = inp.parentNode;
   if (!td || !td.classList) return;
@@ -1578,7 +1583,7 @@ function rndMeter() {
   el.innerHTML = `<div class="card"><div>Min <b>${mn}</b> · Average <b>${av.toFixed(1)}</b> · Max <b>${mx}</b> · Passed <b>${pass.toFixed(0)}%</b> <small class="n">(of ${a.pts} pts, pass = 60%)</small></div><div style="position:relative;height:14px;margin-top:12px;border-radius:7px;background:linear-gradient(90deg,#e53935,#fbc02d,#43a047)"><div style="position:absolute;left:calc(${pos}% - 2px);top:-4px;width:4px;height:22px;background:#000;border-radius:2px"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>0</span><span>${a.pts}</span></div></div>`;
 }
 function gbFinal() {
-  const tb = document.querySelector("#app .ov table");
+  const tb = document.querySelector(".gb-grid table");
   if (!tb || !tb.rows || tb.rows.length < 3 || !C()) return;
   const c = C();
   const h0 = tb.rows[0], h1 = tb.rows[1];
@@ -1815,15 +1820,16 @@ ${hasT ? `<div title="Target" style="position:absolute;left:calc(${pct(+tg)}% - 
 </div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px"><span>0</span><span>${sc}</span></div></div>`;
 }
 function gbFit() {
-  const tb = document.querySelector("#app .ov table");
+  const tb = document.querySelector(".gb-grid table");
   if (!tb || !tb.rows || tb.rows.length < 3 || !C()) return;
   const cells = [...tb.rows[2].cells];
   const asg = cells.map((c, i) => c.classList.contains("c0") ? i : -1).filter((i) => i >= 0);
   if (!asg.length) return;
   const avail = tb.parentNode.clientWidth;
   const ws = cells.map((c) => c.getBoundingClientRect().width);
+  ws[0] = avail < 560 ? 132 : 170;
   const fixed = ws.reduce((x, w, i) => asg.includes(i) ? x : x + w, 0);
-  const wa = Math.max(56, (avail - fixed) / asg.length);
+  const wa = Math.max(84, (avail - fixed) / asg.length);
   const widths = ws.map((w, i) => asg.includes(i) ? wa : w);
   const total = widths.reduce((x, y) => x + y, 0);
   let cg = tb.querySelector("colgroup");
@@ -2167,9 +2173,9 @@ function dfDiscardAll() {
   R();
   pop("Drafts discarded");
 }
-function autoCmp(x, y) {
+function autoCmp(x, y, ascending = D.so == "old") {
   const dx = x.due || "", dy = y.due || "", nx = x.name || "", ny = y.name || "";
-  if (D.so == "old") return dx.localeCompare(dy) || nx.localeCompare(ny);
+  if (ascending) return dx.localeCompare(dy) || nx.localeCompare(ny);
   return dy.localeCompare(dx) || ny.localeCompare(nx);
 }
 function soToggle() {
@@ -2178,81 +2184,66 @@ function soToggle() {
   R();
   pop("Order: " + (D.so == "old" ? "oldest first" : "newest first"));
 }
+const GB_ORDERS = { auto: "Automatic", manual: "Manual", az: "A–Z", za: "Z–A", addedFirst: "Assignment Added First to Last", addedLast: "Assignment Added Last to First" };
+const GB_ABBR_LIMIT = 12;
+function gbOrder(c) {
+  return c && Object.prototype.hasOwnProperty.call(GB_ORDERS, c.ao) ? c.ao : "auto";
+}
 function ordEnsure(c) {
-  c.ord = (c.ord || []).filter((id) => c.as.some((a) => a.id == id));
-  c.as.forEach((a) => {
-    if (!c.ord.includes(a.id)) c.ord.push(a.id);
-  });
+  const ids = new Set(c.as.map((a) => a.id));
+  c.ord = [...new Set((c.ord || []).filter((id) => ids.has(id)).concat([...ids]))];
+}
+function compareAssignments(c, x, y, oldest) {
+  const order = gbOrder(c);
+  if (order == "auto") return autoCmp(x, y, oldest);
+  if (order == "manual") {
+    const left = (c.ord || []).indexOf(x.id), right = (c.ord || []).indexOf(y.id);
+    const leftPos = left < 0 ? (c.ord || []).length + c.as.indexOf(x) : left;
+    const rightPos = right < 0 ? (c.ord || []).length + c.as.indexOf(y) : right;
+    return leftPos - rightPos;
+  }
+  const cmp = order == "az" || order == "za" ? x.name.localeCompare(y.name, void 0, { sensitivity: "base", numeric: true }) : c.as.indexOf(x) - c.as.indexOf(y);
+  return order == "za" || order == "addedLast" ? -cmp : cmp;
 }
 function cmpA(x, y) {
-  const c = C();
-  if (c && c.ao == "manual") {
-    ordEnsure(c);
-    return c.ord.indexOf(x.id) - c.ord.indexOf(y.id);
-  }
-  return autoCmp(x, y);
+  return compareAssignments(C(), x, y);
 }
-function aoToggle() {
+function gbAssignments(c) {
+  return c.as.filter((a) => tm(a) == T).sort((x, y) => compareAssignments(c, x, y, true));
+}
+function gbSetOrder(order) {
+  var _a, _b;
   const c = C();
-  if (!c) return;
-  if (c.ao == "manual") {
-    c.ao = "auto";
-  } else {
-    {
-      const o = D.so;
-      D.so = "old";
-      c.ord = c.as.slice().sort(autoCmp).map((a) => a.id);
-      D.so = o;
-    }
-    c.ao = "manual";
-  }
+  if (!c || !Object.prototype.hasOwnProperty.call(GB_ORDERS, order)) return;
+  if (order == "manual" && !((_a = c.ord) == null ? void 0 : _a.length)) c.ord = c.as.slice().sort((x, y) => compareAssignments(c, x, y, true)).map((a) => a.id);
+  c.ao = order;
   save();
   R();
-  pop("Order: " + (c.ao == "manual" ? "manual" : "automatic"));
+  (_b = $(".gb-order")) == null ? void 0 : _b.focus({ preventScroll: true });
 }
 function moveCol(aid, d) {
   const c = C();
-  if (!c) return;
+  if (gbOrder(c) != "manual") return;
   ordEnsure(c);
-  const vis = c.as.filter((a) => tm(a) == T).sort(cmpA);
-  const i = vis.findIndex((a) => a.id == aid), j = i + d;
-  if (i < 0 || j < 0 || j >= vis.length) return;
-  const p = c.ord.indexOf(vis[i].id), q = c.ord.indexOf(vis[j].id);
+  const visible = gbAssignments(c), i = visible.findIndex((a) => a.id == aid), target = visible[i + d];
+  if (i < 0 || !target) return;
+  const p = c.ord.indexOf(aid), q = c.ord.indexOf(target.id);
   [c.ord[p], c.ord[q]] = [c.ord[q], c.ord[p]];
   save();
   R();
+  const header = [...document.querySelectorAll(".gb-assignment")].find((th) => th.dataset.aid == aid);
+  const button = (header == null ? void 0 : header.querySelector('[data-move="' + d + '"]:not(:disabled)')) || (header == null ? void 0 : header.querySelector(".gb-assignment-name"));
+  button == null ? void 0 : button.focus({ preventScroll: true });
 }
-function gbArrows() {
-  const c = C();
-  if (!c || c.ao != "manual") return;
-  const tb = document.querySelector("#app .ov table");
-  if (!tb || tb.rows.length < 2) return;
-  const vis = c.as.filter((a) => tm(a) == T).sort(cmpA);
-  [...tb.rows[1].cells].forEach((th) => {
-    const m = (th.getAttribute("onclick") || "").match(/openA\('([^']+)'\)/);
-    if (!m) return;
-    const i = vis.findIndex((a) => a.id == m[1]);
-    const box = document.createElement("div");
-    box.style.marginBottom = "3px";
-    box.innerHTML = `<button class="btn s" style="padding:0 6px" ${i <= 0 ? "disabled" : ""} onclick="event.stopPropagation();moveCol('${m[1]}',-1)">◀</button> <button class="btn s" style="padding:0 6px" ${i >= vis.length - 1 ? "disabled" : ""} onclick="event.stopPropagation();moveCol('${m[1]}',1)">▶</button>`;
-    th.insertBefore(box, th.firstChild);
-  });
+function gbAssignmentHeader(c, a, index, count) {
+  const category = kof(c, a), abbr = Array.from(String(a.abbr || "").trim() || a.name);
+  const text = abbr.length > GB_ABBR_LIMIT ? abbr.slice(0, GB_ABBR_LIMIT - 1).join("") + "…" : abbr.join("");
+  const moves = gbOrder(c) == "manual" ? `<div class="gb-move">
+    <button type="button" class="btn s" data-move="-1" aria-label="Move ${esc(a.name)} left" ${index == 0 ? "disabled" : ""} onclick="moveCol('${a.id}',-1)">◀</button>
+    <button type="button" class="btn s" data-move="1" aria-label="Move ${esc(a.name)} right" ${index == count - 1 ? "disabled" : ""} onclick="moveCol('${a.id}',1)">▶</button></div>` : "";
+  return `<th class="gb-assignment" data-aid="${esc(a.id)}">${moves}<button type="button" class="gb-assignment-name lnk" title="${esc(a.name)}" aria-label="${esc(a.name)}" onclick="openA('${a.id}')">${esc(text)}</button>
+<small><span title="${esc(category.name)}">${esc(category.name)}</span> ${c.show && category.weight ? "(" + category.weight + "%) " : ""}×${am(a)}<br><time datetime="${esc(a.due || "")}">${fd(a.due)}</time><br>${a.pts} pts${a.pts == 0 ? " (EC)" : ""}${nc(c, a) ? "<br><b>Not counted</b>" : ""}</small></th>`;
 }
-const RBu = R;
-R = function() {
-  RBu();
-  gbArrows();
-};
-const _gb43 = PG.gb;
-PG.gb = function() {
-  const o = D.so;
-  D.so = "old";
-  try {
-    return _gb43();
-  } finally {
-    D.so = o;
-  }
-};
 function stBody(c, sid, click) {
   const ps = per().filter((p) => (c.pv || {})[p[0]] !== false);
   const row = (a) => {
@@ -2403,39 +2394,15 @@ function stBody(c, sid, click) {
   }).join("");
   return strip + body;
 }
-function nameGrades() {
-  const c = C();
-  if (!c) return;
-  const tb = document.querySelector("#app .ov table");
-  if (!tb) return;
-  for (let i = 2; i < tb.rows.length; i++) {
-    const r = tb.rows[i], hv = r.querySelector(".hv");
-    if (!hv) continue;
-    const m = (hv.getAttribute("onclick") || "").match(/openS\('([^']+)'/);
-    if (!m) continue;
-    const td = hv.parentNode;
-    if (td.querySelector(".nmg")) continue;
-    td.classList.add("nmc");
-    const b = document.createElement("span");
-    b.className = "nmg";
-    b.textContent = gNum(calc(c, m[1]).pct);
-    td.appendChild(b);
-  }
-}
-const RBv = R;
-R = function() {
-  RBv();
-  nameGrades();
-};
 let FGS = /* @__PURE__ */ new Set(), FGA = /* @__PURE__ */ new Set();
 const FGFLAGS = [["", "None"], ["M", "M · Missing"], ["X", "X · Exempt"], ["L", "L · Late"], ["T", "T · Turned in"], ["I", "I · Incomplete"], ["CH", "CH · Cheated"], ["DR", "DR · Dropped"]];
 function fgOpen(sid, aid) {
   const c = C();
   if (!c) return pop("Create a class first");
   if (closed()) return pop("Grading period is closed");
-  const ss = stu(c), as = c.as.filter((a) => tm(a) == T).sort(cmpA);
+  const ss = stu(c), as = pg == "gb" ? gbAssignments(c) : c.as.filter((a) => tm(a) == T).sort(cmpA);
   if (!ss.length || !as.length) return pop("Add students and assignments first");
-  FG = { sid: sid || ss[0].id, aid: aid || as[0].id };
+  FG = { sid: ss.some((s) => s.id == sid) ? sid : ss[0].id, aid: as.some((a) => a.id == aid) ? aid : as[0].id };
   FGS = /* @__PURE__ */ new Set([FG.sid]);
   FGA = /* @__PURE__ */ new Set([FG.aid]);
   fgDraw();
@@ -2457,7 +2424,7 @@ function fgAllA(on) {
   fgDraw();
 }
 function fgDraw() {
-  const c = C(), ss = stu(c), as = c.as.filter((a2) => tm(a2) == T).sort(cmpA);
+  const c = C(), ss = stu(c), as = pg == "gb" ? gbAssignments(c) : c.as.filter((a2) => tm(a2) == T).sort(cmpA);
   if (!ss.length || !as.length) return fgClose();
   if (!FG || !ss.find((x) => x.id == FG.sid) || !as.find((x) => x.id == FG.aid)) FG = { sid: ss[0].id, aid: as[0].id };
   FGS = new Set([...FGS].filter((id) => ss.some((x) => x.id == id)));
@@ -3713,7 +3680,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.17.1";
+const GW_VER = "1.23.18.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -5122,7 +5089,7 @@ R = function() {
   }
 };
 function wnOpen() {
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Send one message to selected classes, starting in the current semester</li><li>Student Grades and Attendance show relevant semesters</li><li>Switching Final Avg modes updates the displayed grade</li><li>Student assignment details keep the current score and grading information</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Student names and current grades stay visible while you scroll through assignments</li><li>Grade Book keeps its position after grading and posting</li><li>Assignment abbreviations and six ways to order columns</li><li>Assignment details and Grade Book attendance open in right-side drawers</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
 }
 (function() {
   const f = $("#ft");
@@ -5435,7 +5402,7 @@ const kvc = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
 adCard = function(c, a, grading, extra, flags, cls) {
   const links = (a.res || "").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x)), pl = (per().find((p) => p[0] == (D.mode == "p4" ? topK(c) : tm(a, a.term))) || [0, "Progress"])[1];
   return `<div class="adc"><div class="adh">${aic()}<div style="flex:1"><div class="adt">${esc(a.name)}</div><div class="sub">Start: ${ADT(a.start)} &nbsp; End: ${ADT(a.due, 1)}</div></div>${extra || ""}</div>
-<div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls || `<span>${esc(c.name)}</span>`}</div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due, 1)}</span></div></div>
+<div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls || `<span>${esc(c.name)}</span>`}</div><div class="r"><span>Category:</span><span>${esc(kof(c, a).name)}</span></div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due, 1)}</span></div></div>
 <div class="ads"><div class="h">Grading</div>${nc(c, a) ? '<div class="nb4">This assignment is not included in the grade calculation</div>' : ""}${flags ? `<div class="gfr2">${flags}</div>` : ""}<div class="h2">${esc(pl)}</div>${grading}</div>
 ${a.desc || a.cm ? `<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc || "")}${a.desc && a.cm ? "\n\n" : ""}${esc(a.cm || "")}</div></div>` : ""}${links.length ? `<div class="ads"><div class="h">Resources</div><div class="pw">${links.map((l) => `<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("\n")}</div></div>` : ""}</div>`;
 };
@@ -5476,13 +5443,22 @@ function crsHdr(c, act, back) {
   return `<div class="ich">${bk(back)}<h2>${esc(c.name)}</h2></div><div class="ctabs">${[["cls", "Classroom"], ["cur", "Curriculum"], ["gr", "Grades"]].map((t) => `<button class="${act == t[0] ? "on" : ""}" onclick="${crsGo(c, t[0])}">${t[1]}</button>`).join("")}</div>`;
 }
 adCard = function(c, a, grading, extra, pre, cls) {
-  const links = (a.res || "").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x)), pl = (per().find((p) => p[0] == (D.mode == "p4" ? topK(c) : tm(a, a.term))) || [0, "Progress"])[1];
+  var _a;
+  const links = (a.res || "").split("\n").map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
+  const term = D.mode == "p4" ? semOfA(a) : tm(a, a.term), code = D.mode == "p4" ? topK(c, term) : term;
+  const pl = ((_a = gradePeriods(term).find((p) => p[0] == code)) == null ? void 0 : _a[1]) || "Progress";
   return `<div class="adc"><div class="adh">${aic()}<div style="flex:1"><div class="adt">${esc(a.name)}</div><div class="sub">Start: ${ADT(a.start)} &nbsp; End: ${ADT(a.due, 1)}</div></div>${extra || ""}</div>
 <div class="ads"><div class="h">Section Settings</div><div class="r"><span>Class:</span>${cls || `<span>${esc(c.name)}</span>`}</div><div class="r"><span>Start Date:</span><span>${ADT(a.start)}</span></div><div class="r"><span>End Date:</span><span>${ADT(a.due, 1)}</span></div></div>
 <div class="ads"><div class="h">Grading</div>${nc(c, a) ? '<div class="nb4">This assignment is not included in the grade calculation</div>' : ""}${pre || ""}<div class="h2">${esc(pl)}</div>${grading}</div>
 ${a.desc || a.cm ? `<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc || "")}${a.desc && a.cm ? "\n\n" : ""}${esc(a.cm || "")}</div></div>` : ""}${links.length ? `<div class="ads"><div class="h">Resources</div><div class="pw">${links.map((l) => `<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("\n")}</div></div>` : ""}</div>`;
 };
 const kv2 = (l, v, k) => `<div class="${k || ""}"><span>${l}</span><b>${v}</b></div>`;
+function studentAssignmentCard(c, a, sid, cls) {
+  const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a, false), m = +am(a);
+  const pre = (q.f.length ? `<div class="gfr2">${flagsH(v)}</div>` : "") + (cm ? `<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>` : "");
+  const g = `<div class="gg2">${kv2("Score:", String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet")}${kv2("Total Points:", ptsTxt(a))}${m !== 1 ? kv2("Multiplier:", m) : ""}${avg != null ? kv2("Average Score:", avg, "r2") : ""}</div>`;
+  return adCard(c, a, g, "", pre, cls);
+}
 PG.asd = function() {
   const c = AD && clsOf(AD.cid), a = c && c.as.find((x) => x.id == AD.aid);
   if (!a || !mine().includes(c)) {
@@ -5490,10 +5466,7 @@ PG.asd = function() {
     pg = "td";
     return PG.td();
   }
-  const sid = U.id, v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a), m = +am(a);
-  const pre = (q.f.length ? `<div class="gfr2">${flagsH(v)}</div>` : "") + (cm ? `<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>` : "");
-  const g = `<div class="gg2">${kv2("Score:", String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet")}${kv2("Total Points:", ptsTxt(a))}${m !== 1 ? kv2("Multiplier:", m) : ""}${avg != null ? kv2("Average Score:", avg, "r2") : ""}</div>`;
-  return crsHdr(c, "cur", "adBack()") + `<div class="bc2"><a class="lk" onclick="${crsGo(c, "cur")}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${adCard(c, a, g, "", pre, `<a class="lk" onclick="${crsGo(c, "cls")}">${esc(c.name)}</a>`)}`;
+  return crsHdr(c, "cur", "adBack()") + `<div class="bc2"><a class="lk" onclick="${crsGo(c, "cur")}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${studentAssignmentCard(c, a, U.id, `<a class="lk" onclick="${crsGo(c, "cls")}">${esc(c.name)}</a>`)}`;
 };
 const _gr12202 = PG.gr;
 PG.gr = function() {
@@ -6117,7 +6090,7 @@ closeDr = function() {
   $("#dr").classList.remove("sv");
 };
 NTT.district = ["District Announcement", "#163fa3"];
-function dr2(h) {
+function dr2(h, label) {
   let e = $("#dr2");
   if (!e) {
     e = document.createElement("div");
@@ -6128,6 +6101,8 @@ function dr2(h) {
   const d = $("#dr"), w = d && d.classList.contains("open") && innerWidth > d.offsetWidth + 420 ? d.offsetWidth : 0;
   e.style.right = w + "px";
   e.innerHTML = h;
+  if (label) e.setAttribute("aria-label", label);
+  else e.removeAttribute("aria-label");
   requestAnimationFrame(() => e.classList.add("open"));
   $("#bk").classList.add("open");
 }
@@ -6154,12 +6129,19 @@ openS = function(sid) {
   _oS12321(sid);
 };
 function svA(aid) {
-  const c = C(), a = c && c.as.find((x) => x.id == aid), sid = SVS;
-  if (!a || !sid) return;
-  const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a, false), m = +am(a), st = D.st.find((x) => x.id == sid) || {};
-  const pre = (q.f.length ? `<div class="gfr2">${flagsH(v)}</div>` : "") + (cm ? `<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>` : "");
-  const g = `<div class="gg2">${kv2("Score:", String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet")}${kv2("Total Points:", ptsTxt(a))}${m !== 1 ? kv2("Multiplier:", m) : ""}${avg != null ? kv2("Average Score:", avg, "r2") : ""}</div>`;
-  dr2(`<div class="svh"><span class="aic">${ic("list", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(a.name)}</h3><div class="mt">${esc(st.name || "")} · ${esc(c.name)}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div style="padding:14px">${adCard(c, a, g, "", pre)}<div class="bar" style="margin-top:12px"><button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button><button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button></div></div>`);
+  studentAssignmentDrawer(aid, SVS, true);
+}
+function studentAssignmentDrawer(aid, sid, actions) {
+  var _a;
+  const c = C(), a = c && c.as.find((x) => x.id == aid), student = D.st.find((s) => s.id == sid);
+  if (!a || !student || !c.stu.includes(sid)) return;
+  const canScore = actions && !closed() && !lockOf(c, semOfA(a)) && !rsOn(c) && !isDrop(c, sid);
+  const score = canScore ? `<button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button>` : "";
+  const link = actions ? `<button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button>` : "";
+  dr2(`<div class="svh"><span class="aic">${ic("list", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(a.name)}</h3><div class="mt">${esc(student.name)} · ${esc(c.name)}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div class="gb-drawer-body">${studentAssignmentCard(c, a, sid)}${actions ? `<div class="bar">${score}${link}</div>` : ""}</div>`, "Assignment details");
+  const drawer = $("#dr2");
+  drawer.scrollTop = 0;
+  (_a = drawer.querySelector(".xb")) == null ? void 0 : _a.focus({ preventScroll: true });
 }
 const isMsg = (n) => !!n.msg, isDist = (n) => n.msg && n.type == "district";
 function msgUnread(sid) {
@@ -7523,6 +7505,75 @@ R = function() {
     });
   }
 };
+const GB_POSITIONS = /* @__PURE__ */ new Map();
+const renderBeforeGradeBook = R;
+R = function() {
+  var _a;
+  const oldGrid = $(".gb-grid");
+  if (oldGrid) GB_POSITIONS.set(oldGrid.dataset.gridKey, { x: oldGrid.scrollLeft, y: window.pageYOffset });
+  renderBeforeGradeBook();
+  const grid = $(".gb-grid"), position = grid && GB_POSITIONS.get(grid.dataset.gridKey);
+  if (position) {
+    grid.scrollLeft = position.x;
+    hsync();
+    window.scrollTo(0, position.y);
+  }
+  const drawer = $("#dr");
+  if (!(drawer == null ? void 0 : drawer.classList.contains("open")) || !drawer.querySelector(".gb-attendance")) return;
+  if (!grid || drawer.querySelector(".gb-attendance").dataset.classId != ((_a = C()) == null ? void 0 : _a.id)) {
+    closeDr();
+    return;
+  }
+  gbAttendanceOpen(true);
+};
+const drawBeforeGradeBook = fgDraw;
+fgDraw = function() {
+  const scroll = [...document.querySelectorAll("#md .fgc")].map((pane) => pane.scrollTop);
+  drawBeforeGradeBook();
+  document.querySelectorAll("#md .fgc").forEach((pane, i) => {
+    pane.scrollTop = scroll[i] || 0;
+    const item = pane.querySelector(".fgi.on");
+    if (!item) return;
+    const bounds = pane.getBoundingClientRect(), row = item.getBoundingClientRect();
+    if (row.top < bounds.top) pane.scrollTop += row.top - bounds.top;
+    else if (row.bottom > bounds.bottom) pane.scrollTop += row.bottom - bounds.bottom;
+  });
+};
+const GB_ATTENDANCE = { P: "Present", A: "Absent", T: "Tardy", O: "Early release" };
+function gbAttendancePick(date) {
+  if (!date) return;
+  dt = date;
+  R();
+}
+function gbAttendanceClose() {
+  var _a;
+  closeDr();
+  (_a = $("#gb-attendance")) == null ? void 0 : _a.focus({ preventScroll: true });
+}
+function gbAttendanceOpen(refresh = false) {
+  var _a, _b;
+  const c = C();
+  if (!c || !U || U.role != "t" || pg != "gb") return;
+  const drawer = $("#dr"), scroll = refresh ? drawer.scrollTop : 0, focused = refresh ? (_a = document.activeElement) == null ? void 0 : _a.dataset.attControl : null;
+  const records = D.att[attKey(c, dt)] || {}, done = attDone(c, dt), readonly = rsOn(c), disabled = readonly ? " disabled" : "";
+  const students = stu(c).filter((s) => !isDrop(c, s.id));
+  const rows = students.map((s) => {
+    const v = records[s.id] || {};
+    const status = Object.entries(GB_ATTENDANCE).map(([key, label]) => `<button type="button" class="btn s sm" aria-label="${esc(s.name + " · " + label)}" aria-pressed="${v.s == key}" data-att-control="${esc(s.id + "-" + key)}" onclick="setAt('${s.id}','${key}')"${disabled}>${label}</button>`).join("");
+    return `<div class="gb-att-row"><b>${esc(s.name)}</b><div class="gb-att-status" role="group" aria-label="${esc(s.name + " attendance")}">${status}</div>
+<label class="mt">Comment<input aria-label="${esc(s.name + " attendance comment")}" value="${esc(v.c || "")}" onchange="setAc('${s.id}',this.value)"${disabled}></label>
+${["A", "T"].includes(v.s) ? `<label class="mt">Excuse status <select data-att-control="${esc(s.id + "-excuse")}" onchange="setEx('${s.id}',this.value)"${disabled}><option value="">Automatic</option><option value="E" ${v.ex == "E" ? "selected" : ""}>Excused</option><option value="N" ${v.ex == "N" ? "selected" : ""}>Unexcused</option></select></label>` : ""}</div>`;
+  }).join("");
+  dr(`<section class="gb-attendance" data-class-id="${esc(c.id)}" role="dialog" aria-labelledby="gb-att-title">
+<div class="svh"><span class="aic">${ic("check", 16, "#3f74d6")}</span><div class="f1"><h3 id="gb-att-title">Attendance</h3><div class="mt">${esc(c.name)}</div></div><button class="xb" type="button" onclick="gbAttendanceClose()" aria-label="Close attendance">✕</button></div>
+<div class="gb-drawer-body"><div class="bar"><button class="btn s sm" data-att-control="previous" aria-label="Previous attendance day" onclick="gbAttendancePick(dAdd(dt,-1))">‹</button><input type="date" aria-label="Attendance date" data-att-control="date" value="${esc(dt)}" onchange="gbAttendancePick(this.value)"><button class="btn s sm" data-att-control="next" aria-label="Next attendance day" onclick="gbAttendancePick(dAdd(dt,1))">›</button></div>
+${readonly ? '<div class="ne">Restricted mode · view only</div>' : ""}
+<div class="bar"><button class="btn s" onclick="setAll('P')"${disabled || (!students.length ? " disabled" : "")}>Set all present</button><button class="btn" data-att-control="complete" onclick="attMark(${!done})"${disabled || (!students.length ? " disabled" : "")}>${done ? "Reopen attendance" : "Mark attendance done"}</button></div>
+<div class="box">${rows || '<div class="ne">No active students in this class.</div>'}</div></div></section>`);
+  drawer.scrollTop = scroll;
+  const target = focused ? [...drawer.querySelectorAll("[data-att-control]")].find((e) => e.dataset.attControl == focused) : null;
+  (_b = target || (!refresh ? drawer.querySelector(".xb") : null)) == null ? void 0 : _b.focus({ preventScroll: true });
+}
 load();
 R();
 let _ok = 0;

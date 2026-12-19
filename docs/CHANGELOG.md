@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.18.1
+- Grade Book keeps each student and their current grade in the pinned column. The grid supports touch panning and restores its position after edits, saves, and posting.
+- Assignment headers show abbreviations with a 12-character limit and retain the full title. The order dropdown offers Automatic, Manual, A–Z, Z–A, and both directions of assignment creation order.
+- Assignment details in teacher Student View use the student assignment layout in a right-side drawer. Attendance can be recorded in a drawer directly from Grade Book.
+
 ## 1.23.17.1
 - Messages open on the current semester and can target multiple classes. Overlapping rosters receive one copy per student.
 - Student Grades and Attendance show relevant semesters. Switching the Final Avg calculation mode updates the displayed average.
