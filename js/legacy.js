@@ -389,8 +389,8 @@ ${free.length ? `<div class="bar"><select id="ex">${free.map((s) => `<option val
 ${per().map((p) => `<div class="bar">${p[0]}: <b>${D.closed[p[0]] ? "Closed" : "Open"}</b> <button class="btn s" onclick="cfm('${D.closed[p[0]] ? "Reopen" : "Close"} grading period ${p[0]}?','togP(\\'${p[0]}\\')')">${D.closed[p[0]] ? "Reopen" : "Close"}</button></div>`).join("")}<small class="n">Changing the type resets closed periods. A closed period locks scores and assignments.</small></div>
 <div class="card"><h3>Final Average &amp; Progress Weights</h3><div class="bar"><label><b>Final Avg</b> <select onchange="cSet('fa',this.value)"><option value="current" ${(c.fa || "current") == "current" ? "selected" : ""}>Current Average (default)</option><option value="weighted" ${c.fa == "weighted" ? "selected" : ""}>Weighted (recommended for AP / Honors)</option></select></label></div><div class="bar">${per().map((p) => {
       var _a;
-      return `<label>${p[0]} <small class="n">${p[1]}</small><br><input type="number" value="${(_a = (c.pw || {})[p[0]]) != null ? _a : 100}" style="width:90px" onchange="pwSet('${p[0]}',this.value)"></label>`;
-    }).join(" &nbsp; ")}</div><small class="n">Weights are used only in Weighted mode. Students see Final Avg under Grading Information.</small></div><div class="card"><h3>Periods: Show &amp; Include</h3>${per().map((p) => `<div class="bar"><b>${p[0]}</b> ${p[1]} &nbsp; <label><input type="checkbox" ${(c.pv || {})[p[0]] === false ? "" : "checked"} onchange="pfSet('${p[0]}','pv',this.checked)"> Show to student</label> &nbsp; <label><input type="checkbox" ${(c.pi || {})[p[0]] === false ? "" : "checked"} onchange="pfSet('${p[0]}','pi',this.checked)"> Include in Weighted Final Avg</label></div>`).join("")}<small class="n">Hidden periods do not appear in the student view. Include controls which periods count in Weighted Final Avg.</small></div><div class="card"><h3>Auto Save</h3><select onchange="asSet(this.value)"><option value="draft" ${asMode() == "draft" ? "selected" : ""}>Save drafts to the cloud automatically (yellow)</option><option value="gb" ${asMode() == "gb" ? "selected" : ""}>Save straight to gradebook</option><option value="off" ${asMode() == "off" ? "selected" : ""}>Keep drafts until I press Save (yellow) — default</option></select><br><small class="n">Yellow cells are draft grades. Drafts are not counted in grades and are not shown to students until you press Save, which saves them to the gradebook.</small></div><div class="card"><h3>Score Rounding</h3><div class="bar"><span>Status: <b>${rdOf(c).on ? "On · " + rdOf(c).dp + " decimal place(s) · " + { nearest: "nearest", up: "round up", down: "round down", half: "nearest 0.5" }[rdOf(c).m] : "Off (default)"}</b></span> <button class="btn" onclick="rdAsk()">Change rounding…</button></div><small class="n">Scores are not rounded unless you turn rounding on. Rounding applies to scores you enter from now on, unless you use Apply to existing scores.</small></div><div class="card"><h3>Semester Dates</h3><div class="bar"><label><b>S1</b> start <input type="date" value="${semOf("S1").s}" onchange="semSet('S1','s',this.value)"></label> <label>end <input type="date" value="${semOf("S1").e}" onchange="semSet('S1','e',this.value)"></label></div><div class="bar"><label><b>S2</b> start <input type="date" value="${semOf("S2").s}" onchange="semSet('S2','s',this.value)"></label> <label>end <input type="date" value="${semOf("S2").e}" onchange="semSet('S2','e',this.value)"></label></div><table class="al" style="width:100%"><thead><tr><th>Progress period</th><th>Ends</th></tr></thead><tbody>${Object.keys(PW).map((k) => `<tr><td>${esc({ "S1-4.5": "4 1/2 Week Progress", "S1-9": "9 Week Progress", "S1-13.5": "13 1/2 Weeks Progress", "S1-18": "18 Week Progress" }[k])}</td><td>${esc((PD[k] || "").split(" - ")[1] || "")}</td></tr>`).join("")}</tbody></table><small class="n">Progress periods adjust automatically from the semester dates, in the same proportions as 4 1/2, 9, 13 1/2 and 18 weeks. Posted grades use these end dates.</small></div><div class="card"><h3>Letter Grade Scale</h3><div class="bar">${["A", "B", "C", "D"].map((k) => `${k} ≥ <input type="number" value="${(c.scale || DSC)[k]}" style="width:70px" onchange="scSet('${k}',this.value)">`).join(" &nbsp; ")} &nbsp; F = below D</div><small class="n">Defaults: A 90 · B 80 · C 71 · D 70 · F 0. Under these defaults D covers 70 to 70.99 because C starts at 71.</small></div>
+      return `<label>${p[0]} <small class="n">${p[1]}</small><br><input type="number" min="0" step="any" value="${(_a = (c.pw || {})[p[0]]) != null ? _a : 100}" style="width:90px" onchange="pwSet('${p[0]}',this.value)"></label>`;
+    }).join(" &nbsp; ")}</div><small class="n">Weighted Final Avg uses submitted checkpoint grades when available. Unsubmitted checkpoints use grades through their cutoff. Blank grades and zero weights are skipped.</small></div><div class="card"><h3>Periods: Show &amp; Include</h3>${per().map((p) => `<div class="bar"><b>${p[0]}</b> ${p[1]} &nbsp; <label><input type="checkbox" ${(c.pv || {})[p[0]] === false ? "" : "checked"} onchange="pfSet('${p[0]}','pv',this.checked)"> Show to student</label> &nbsp; <label><input type="checkbox" ${(c.pi || {})[p[0]] === false ? "" : "checked"} onchange="pfSet('${p[0]}','pi',this.checked)"> Include in Weighted Final Avg</label></div>`).join("")}<small class="n">Hidden periods do not appear in the student view. Include controls which periods count in Weighted Final Avg.</small></div><div class="card"><h3>Auto Save</h3><select onchange="asSet(this.value)"><option value="draft" ${asMode() == "draft" ? "selected" : ""}>Save drafts to the cloud automatically (yellow)</option><option value="gb" ${asMode() == "gb" ? "selected" : ""}>Save straight to gradebook</option><option value="off" ${asMode() == "off" ? "selected" : ""}>Keep drafts until I press Save (yellow) — default</option></select><br><small class="n">Yellow cells are draft grades. Drafts are not counted in grades and are not shown to students until you press Save, which saves them to the gradebook.</small></div><div class="card"><h3>Score Rounding</h3><div class="bar"><span>Status: <b>${rdOf(c).on ? "On · " + rdOf(c).dp + " decimal place(s) · " + { nearest: "nearest", up: "round up", down: "round down", half: "nearest 0.5" }[rdOf(c).m] : "Off (default)"}</b></span> <button class="btn" onclick="rdAsk()">Change rounding…</button></div><small class="n">Scores are not rounded unless you turn rounding on. Rounding applies to scores you enter from now on, unless you use Apply to existing scores.</small></div><div class="card"><h3>Semester Dates</h3><div class="bar"><label><b>S1</b> start <input type="date" value="${semOf("S1").s}" onchange="semSet('S1','s',this.value)"></label> <label>end <input type="date" value="${semOf("S1").e}" onchange="semSet('S1','e',this.value)"></label></div><div class="bar"><label><b>S2</b> start <input type="date" value="${semOf("S2").s}" onchange="semSet('S2','s',this.value)"></label> <label>end <input type="date" value="${semOf("S2").e}" onchange="semSet('S2','e',this.value)"></label></div><table class="al" style="width:100%"><thead><tr><th>Progress period</th><th>Ends</th></tr></thead><tbody>${Object.keys(PW).map((k) => `<tr><td>${esc({ "S1-4.5": "4 1/2 Week Progress", "S1-9": "9 Week Progress", "S1-13.5": "13 1/2 Weeks Progress", "S1-18": "18 Week Progress" }[k])}</td><td>${esc((PD[k] || "").split(" - ")[1] || "")}</td></tr>`).join("")}</tbody></table><small class="n">Progress periods adjust automatically from the semester dates, in the same proportions as 4 1/2, 9, 13 1/2 and 18 weeks. Posted grades use these end dates.</small></div><div class="card"><h3>Letter Grade Scale</h3><div class="bar">${["A", "B", "C", "D"].map((k) => `${k} ≥ <input type="number" value="${(c.scale || DSC)[k]}" style="width:70px" onchange="scSet('${k}',this.value)">`).join(" &nbsp; ")} &nbsp; F = below D</div><small class="n">Defaults: A 90 · B 80 · C 71 · D 70 · F 0. Under these defaults D covers 70 to 70.99 because C starts at 71.</small></div>
 <div class="card"><h3>Attendance</h3><label><input type="checkbox" ${c.lunch ? "checked" : ""} onchange="cSet('lunch',this.checked)"> Enable Lunch Count on Attendance</label></div>
 <div class="card"><h3>Section</h3><div class="bar"><input value="${esc(c.name)}" onchange="cSet('name',this.value)"><input value="${esc(c.per)}" style="width:90px" onchange="cSet('per',this.value)"><label>Default max points <input type="number" value="${c.maxPts || 100}" style="width:90px" onchange="cSet('maxPts',+this.value||100)"></label><label><input type="checkbox" ${c.show ? "checked" : ""} onchange="cSet('show',this.checked)"> Show category weights in the Grade Book (teacher only)</label></div></div>
 <div class="card"><h3>Categories, Weights &amp; Multipliers</h3><table><tr><th>Category</th><th>Weight %</th><th>Multiplier</th><th></th></tr>${c.cats.map((k) => `<tr><td><input value="${esc(k.name)}" onchange="kSet('${k.id}','name',this.value)"></td><td><input type="number" value="${k.weight}" style="width:70px" onchange="kSet('${k.id}','weight',this.value)"></td><td><input type="number" step="0.1" value="${k.mult}" style="width:70px" onchange="kSet('${k.id}','mult',this.value)"></td><td><button class="btn s" title="Move up" onclick="mvK('${k.id}',-1)">▲</button> <button class="btn s" title="Move down" onclick="mvK('${k.id}',1)">▼</button> <button class="btn s" onclick="askDelK('${k.id}')">Delete</button></td></tr>`).join("")}</table>
@@ -1121,7 +1121,7 @@ PG.asg = function() {
   if (!ss.find((x) => x.id == AS)) AS = ss[0] && ss[0].id;
   const seg = `<div class="seg"><span onclick="AM='t';R()">Teacher</span><span class="on">Student</span></div>`;
   return `<h2>Assignments</h2><div class="bar">${csel()}${seg}<label>Student <select onchange="AS=this.value;R()">${ss.map((x) => `<option value="${x.id}" ${x.id == AS ? "selected" : ""}>${esc(x.name)}  —  ${gNum(calc(c, x.id).pct)}</option>`).join("")}</select></label><label>Term ${psel()}</label></div>
-${ss.length ? `<div class="stc" style="margin:0"><div>Term <b>${T}</b> <small class="n">(${PD[T] || ""})</small> · Viewing as <b>${esc(D.st.find((x) => x.id == AS).name)}</b></div><div class="ct">${esc(c.name)}</div>${stBody(c, AS, "asPop")}</div>` : '<div class="card">No students in this class.</div>'}`;
+${ss.length ? `<div class="stc" style="margin:0"><div>Viewing as <b>${esc(D.st.find((x) => x.id == AS).name)}</b></div><div class="ct">${esc(c.name)}</div>${courseGradesPanel(c, AS, "asPop", gradeTerm())}</div>` : '<div class="card">No students in this class.</div>'}`;
 };
 document.addEventListener("dragstart", (e) => {
   const t = e.target;
@@ -1321,29 +1321,49 @@ PD["S1-4.5"] = "08/05/2026 - 09/25/2026";
 PD["S1-9"] = "08/05/2026 - 10/23/2026";
 PD["S1-13.5"] = "08/05/2026 - 12/04/2026";
 PD["S1-18"] = "08/05/2026 - 12/18/2026";
-function finalAvg(c, sid) {
-  const ps = per().filter((p) => (c.pi || {})[p[0]] !== false), mx = +c.maxPts || 100;
-  if ((c.fa || "current") != "weighted") {
-    const g = calc(c, sid);
-    return g.pct == null ? null : Math.min(g.pct, mx);
+function gradeTerm(term = T) {
+  return D.mode == "p4" ? String(term || D.cur).startsWith("S2") ? "S2" : "S1" : term || D.cur;
+}
+function gradePeriods(term) {
+  return D.mode == "p4" ? P4L.map(([week, label]) => [gradeTerm(term) + "-" + week, label]) : per();
+}
+function progressWeight(c, code) {
+  var _a;
+  return Number((_a = (c.pw || {})[code]) != null ? _a : 100);
+}
+function postedGrade(c, sid, code) {
+  return ((c.post || {})[code] || {})[sid];
+}
+function legacyFinalTerm(c) {
+  if (c.sem == "S1" || c.sem == "S2") return c.sem;
+  const terms = new Set(c.as.map(semOfA));
+  return terms.size == 1 && terms.has("S2") ? "S2" : "S1";
+}
+function finalGrade(c, sid, term = T) {
+  const code = gradeTerm(term), post = c.post || {};
+  const saved = D.mode == "p4" ? post[code + "-FINAL"] || (legacyFinalTerm(c) == code ? post.FINAL : null) : post.FINAL;
+  const value = saved && saved[sid];
+  return { value: value != null ? value : finalAvg(c, sid, term), submitted: value != null };
+}
+function finalAvg(c, sid, term = T) {
+  var _a;
+  if (c.fa != "weighted") return calc(c, sid, gradeTerm(term)).pct;
+  let weighted = 0, totalWeight = 0;
+  for (const [code] of gradePeriods(term)) {
+    const weight = progressWeight(c, code);
+    if ((c.pi || {})[code] === false || !Number.isFinite(weight) || weight <= 0) continue;
+    const value = (_a = postedGrade(c, sid, code)) != null ? _a : postCalc(c, sid, code).pct;
+    if (value == null) continue;
+    weighted += value * weight;
+    totalWeight += weight;
   }
-  let ws = 0, wt = 0;
-  ps.forEach((p) => {
-    var _a;
-    const w = +((_a = (c.pw || {})[p[0]]) != null ? _a : 100);
-    const g = calc(c, sid, p[0]);
-    if (g.pct != null && w > 0) {
-      ws += w * g.pct;
-      wt += w;
-    }
-  });
-  return wt > 0 ? Math.min(ws / wt, mx) : null;
+  return totalWeight > 0 ? Math.min(weighted / totalWeight, +c.maxPts || 100) : null;
 }
 function pwSet(code, v) {
-  const c = C();
-  if (!c) return;
+  const c = C(), weight = Number(v);
+  if (!c || !Number.isFinite(weight) || weight < 0) return;
   c.pw = Object.assign({}, c.pw || {});
-  c.pw[code] = +v;
+  c.pw[code] = weight;
   save();
   R();
 }
@@ -2289,18 +2309,21 @@ function stMenu() {
   const e = document.getElementById("stm");
   if (e) e.style.display = e.style.display == "block" ? "none" : "block";
 }
-function giOpen(cid2, sid) {
-  const c = D.classes.find((x) => x.id == cid2);
+function giOpen(cid2, sid, term = SEMV()) {
+  const c = clsOf(cid2);
   if (!c) return;
-  const fa = c.fa || "current", z = rdOf ? c.scale || DSC : DSC;
+  const weighted = c.fa == "weighted", z = c.scale || DSC, final = finalGrade(c, sid, term);
   const key = [["A", z.A], ["B", z.B], ["C", z.C], ["D", z.D], ["F", 0]];
-  dr(`<div class="dh"><div><b>Grading Information</b><br><small class="n">${esc(T)} · ${esc(c.name)}</small></div><span class="lnk" onclick="closeDr()">✕</span></div>
+  const show = U.role == "t" && $("#dr").classList.contains("sv") ? dr2 : dr;
+  const close = show === dr2 ? "dr2X()" : "closeDr()";
+  show(`<div class="dh"><div><b>Grading Information</b><br><small class="n">${esc(term)} · ${esc(c.name)}</small></div><button class="xb" aria-label="Close grading information" onclick="${close}">✕</button></div>
 <div class="sec"><div class="hh">Grading Key</div><table style="width:100%;border-collapse:collapse"><tr><th style="text-align:left;padding:8px 12px">Grade</th><th style="text-align:left;padding:8px 12px">Min percent</th></tr>${key.map((k) => `<tr><td style="padding:8px 12px;border-top:1px solid var(--ln)">${k[0]}</td><td style="padding:8px 12px;border-top:1px solid var(--ln)">${k[1]}</td></tr>`).join("")}</table></div>
-<div class="sec"><div class="hh">Calculation Setup</div><div class="rr"><span><b>Final Avg</b><br><small class="n">${fa == "weighted" ? "Weighted · recommended for AP / Honors" : "Current Average · follows the current overall gradebook grade"}</small></span><b>${gNum(finalAvg(c, sid))}</b></div></div>
-<div class="sec"><div class="hh">Progress Report Weights</div>${per().filter((p) => (c.pv || {})[p[0]] !== false).map((p) => {
-    var _a;
-    return `<div class="rr"><span><b>${p[1]}</b><br><small class="n">Weight: ${+((_a = (c.pw || {})[p[0]]) != null ? _a : 100)}${gNum(calc(c, sid, p[0]).pct) !== "" ? " · " + gNum(calc(c, sid, p[0]).pct) : ""}</small></span></div>`;
-  }).join("")}</div></div>`);
+<div class="sec"><div class="hh">Calculation Setup</div><div class="rr"><span><b>Final Avg</b><br><small class="n">${weighted ? "Weighted average of included progress periods" : "Overall gradebook average"}</small></span><span class="pnv">${gv(final.value, final.submitted)}</span></div></div>
+${weighted ? `<div class="sec"><div class="hh">Progress Report Weights</div>${gradePeriods(term).filter(([code]) => (c.pv || {})[code] !== false).map(([code, label]) => {
+    const saved = postedGrade(c, sid, code), value = saved != null ? saved : postCalc(c, sid, code).pct;
+    const included = (c.pi || {})[code] !== false && progressWeight(c, code) > 0;
+    return `<div class="rr"><span><b>${esc(label)}</b><br><small class="n">${included ? "Weight " + progressWeight(c, code) : "Excluded"}</small></span><span class="pnv">${gv(value, saved != null)}</span></div>`;
+  }).join("")}</div>` : ""}`);
 }
 function stBody(c, sid, click) {
   const ps = per().filter((p) => {
@@ -2545,42 +2568,62 @@ function perEnd(code) {
   return m ? m[3] + "-" + m[1] + "-" + m[2] : "9999-12-31";
 }
 function postCalc(c, sid, code) {
-  if (D.mode !== "p4") return calc(c, sid, code);
-  if (code == "S1") return calc(c, sid, "S1");
-  const end = perEnd(code), ids = new Set(c.as.filter((a) => a.portal !== false && !a.draft && (a.due || "") <= end).map((a) => a.id));
-  return calc(c, sid, "S1", ids);
+  if (D.mode != "p4" || code == gradeTerm(code)) return calc(c, sid, code);
+  const end = perEnd(code);
+  const ids = new Set(c.as.filter((a) => !a.draft && (a.due || a.start || "") <= end).map((a) => a.id));
+  return calc(c, sid, gradeTerm(code), ids);
+}
+function postOptions(term) {
+  const overall = D.mode == "p4" ? [[gradeTerm(term), gradeTerm(term) + " overall"]] : [];
+  return overall.concat(gradePeriods(term));
+}
+function canPost(c, term) {
+  if (!c || !U || U.role != "t" || rmG(c)) return false;
+  const semester = D.mode == "p4" ? gradeTerm(term) : classSem(c);
+  if (lockOf(c, semester)) {
+    roadblock(lockMsg(c, semester));
+    return false;
+  }
+  return true;
 }
 function askPost() {
-  const p4 = D.mode === "p4";
-  const o = (p4 ? [["S1", "Overall S1 (all 4 periods)"]] : []).concat(per().map((p) => [p[0], p[1] + " (" + p[0] + ")"]));
+  const c = C(), term = T;
+  if (!canPost(c, term)) return;
+  const o = postOptions(term);
   const endOf = (code) => (PD[code] || "").split(" - ")[1] || "end of term";
   $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;justify-content:space-between"><b>Post Grades</b><span class="lnk" onclick="md()">✕</span></div>
 <p><small class="n">Each progress grade counts the assignments due on or before that period's end date. Tick every period you want to post.</small></p>
 <div class="bar"><span class="lnk" onclick="document.querySelectorAll('.pcb').forEach(e=>e.checked=true)">Select all</span> · <span class="lnk" onclick="document.querySelectorAll('.pcb').forEach(e=>e.checked=false)">Select none</span></div>
 ${o.map((p) => `<label style="display:block;padding:6px 0;border-bottom:1px solid var(--ln)"><input type="checkbox" class="pcb" value="${p[0]}" ${p[0] == T ? "checked" : ""}> <b>${esc(p[1])}</b> <small class="n">ends ${esc(endOf(p[0]))}</small></label>`).join("")}
 <label style="display:block;padding:6px 0"><input type="checkbox" id="pst_f" checked> Final Avg</label>
-<div class="bar"><button class="btn sv" onclick="postSel()">Post selected</button><button class="btn s" onclick="md()">Cancel</button></div></div></div>`;
+<div class="bar"><button class="btn sv" onclick="postSel('${c.id}','${esc(term)}')">Post selected</button><button class="btn s" onclick="md()">Cancel</button></div></div></div>`;
 }
-function postSel() {
-  const c = C(), codes = [...document.querySelectorAll(".pcb:checked")].map((e) => e.value), fin = !!(document.getElementById("pst_f") || {}).checked;
-  if (!codes.length && !fin) return pop("Choose at least one");
+function postSel(classId, term) {
+  const c = clsOf(classId);
+  if (!canPost(c, term)) return;
+  const selected = new Set([...document.querySelectorAll(".pcb:checked")].map((e) => e.value));
+  const options = postOptions(term).filter(([code]) => selected.has(code));
+  const fin = !!(document.getElementById("pst_f") || {}).checked;
+  if (!options.length && !fin) return pop("Choose at least one");
+  const students = stu(c), timestamp = Date.now();
   c.post = c.post || {};
-  codes.forEach((code) => {
-    c.post[code] = c.post[code] || {};
-    stu(c).forEach((s) => {
-      c.post[code][s.id] = postCalc(c, s.id, code).pct;
+  const submit = (code, label, calculate) => {
+    const grades = c.post[code] = c.post[code] || {};
+    students.forEach(({ id }) => {
+      const value = calculate(id);
+      if (value != null && value !== grades[id]) {
+        UPD().push({ id: uid(), t: timestamp, cid: c.id, sid: id, kind: "post", code, term: gradeTerm(term), label, v: value });
+      }
+      grades[id] = value;
     });
-  });
-  if (fin) {
-    c.post.FINAL = c.post.FINAL || {};
-    stu(c).forEach((s) => {
-      c.post.FINAL[s.id] = finalAvg(c, s.id);
-    });
-  }
+  };
+  options.forEach(([code, label]) => submit(code, label, (id) => postCalc(c, id, code).pct));
+  if (fin) submit(D.mode == "p4" ? gradeTerm(term) + "-FINAL" : "FINAL", "Final Avg", (id) => finalAvg(c, id, term));
+  trimUpd();
   save();
   md();
   R();
-  pop("Posted " + codes.length + " period" + (codes.length == 1 ? "" : "s"));
+  pop("Grades submitted");
 }
 const DSEM0 = { S1: { s: "2026-08-05", e: "2026-12-18" }, S2: { s: "2027-01-05", e: "2027-05-28" } };
 const PW = { "S1-4.5": 4.5, "S1-9": 9, "S1-13.5": 13.5, "S1-18": 18 };
@@ -2609,10 +2652,13 @@ function pdSync() {
 }
 function semSet(k, f, v) {
   if (!v) return;
+  const dates = Object.assign(semOf(k), { [f]: v });
+  if (utcOf(dates.e) <= utcOf(dates.s)) {
+    R();
+    return pop("End date must be after the start date");
+  }
   D.sem = D.sem || {};
-  D.sem[k] = Object.assign({}, D.sem[k] || {});
-  D.sem[k][f] = v;
-  if (utcOf(semOf(k).e) <= utcOf(semOf(k).s)) return pop("End date must be after the start date");
+  D.sem[k] = dates;
   save();
   pdSync();
   R();
@@ -2984,18 +3030,6 @@ mergeDrafts = function() {
   })));
   _mg59();
 };
-const _ps59 = postSel;
-postSel = function() {
-  const codes = [...document.querySelectorAll(".pcb:checked")].map((e) => e.value), fin = !!(document.getElementById("pst_f") || {}).checked, c = C();
-  _ps59();
-  if (!c || !codes.length && !fin) return;
-  codes.concat(fin ? ["FINAL"] : []).forEach((code) => {
-    const lbl = code == "FINAL" ? "Final Avg" : code == "S1" ? "S1 overall" : (per().find((p) => p[0] == code) || [])[1] || code;
-    stu(c).forEach((s) => UPD().push({ id: uid(), t: Date.now(), cid: c.id, sid: s.id, kind: "post", label: lbl, v: ((c.post || {})[code] || {})[s.id] }));
-  });
-  trimUpd();
-  save();
-};
 const _sa59 = saveA;
 saveA = function() {
   const seen = /* @__PURE__ */ new Set();
@@ -3018,7 +3052,7 @@ function notifFor(sid) {
     if (u.sid != sid || !ids.has(u.cid)) return;
     const c = clsOf(u.cid);
     if (u.kind == "post") {
-      o.push({ id: "u" + u.id, t: u.t, type: "grade", title: "Progress grade posted: " + u.label, body: (u.v == null ? "—" : Math.round(u.v) + "%") + " in " + c.name, cid: c.id });
+      o.push({ id: "u" + u.id, t: u.t, type: "grade", title: "Grade submitted: " + u.label, body: (u.v == null ? "—" : Math.round(u.v) + "%") + " in " + c.name, cid: c.id });
       return;
     }
     const a = c.as.find((x) => x.id == u.aid);
@@ -3614,7 +3648,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.15.1";
+const GW_VER = "1.23.16.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4351,7 +4385,7 @@ const syLab = () => {
 function irow(o) {
   return `<div class="irow ${o.k || ""}" onclick="${o.on || ""}">${o.lead || `<span class="ic0">${aic()}</span>`}<div class="nm0"><div class="nm">${o.t}</div>${o.s ? `<div class="sub">${o.s}</div>` : ""}</div><div class="co">${o.c || ""}</div><div class="fl0">${o.f || ""}</div><div class="sc">${o.v || ""}</div><span class="cv">${chv()}</span></div>`;
 }
-const gv = (v, posted) => v == null ? "" : posted ? `<b>${gNum(v)}</b>` : `${gNum(v)}<small>In-progress</small>`;
+const gv = (v, submitted) => v == null ? "" : `${submitted ? `<b>${gNum(v)}</b>` : gNum(v)}<small>${submitted ? "Submitted" : "In progress"}</small>`;
 function topK(c) {
   const ks = per().filter((p) => {
     var _a;
@@ -4402,12 +4436,13 @@ let TDT = "mi", TDU = "sc";
 function scoreUps(sid, since) {
   const cls = mine(), seen = /* @__PURE__ */ new Set(), o = [];
   UPD().filter((u) => u.sid == sid && u.kind != "post" && u.kind != "grd" && u.kind != "asgu" && (!since || u.t >= since)).sort((x, y) => y.t - x.t).forEach((u) => {
-    if (seen.has(u.aid)) return;
+    const key = u.cid + "|" + u.aid;
+    if (seen.has(key)) return;
     const c = clsOf(u.cid);
     if (!c || !cls.includes(c)) return;
     const a = c.as.find((x) => x.id == u.aid);
-    if (!a || a.portal === false || a.draft || P((c.sc[sid] || {})[a.id]).f.includes("X")) return;
-    seen.add(u.aid);
+    if (!a || a.portal === false || a.draft || P((c.sc[sid] || {})[a.id]).x) return;
+    seen.add(key);
     o.push({ u, c, a, v: (c.sc[sid] || {})[a.id] || "" });
   });
   return o;
@@ -4457,19 +4492,26 @@ PG.as = function() {
 ${ks.map((k) => `<div class="dgh2" ${k == today ? 'id="asToday"' : ""}>${k ? (/* @__PURE__ */ new Date(k + "T12:00:00")).toLocaleDateString("en-US", { weekday: "long" }) + " " + fd(k) : "No due date"}${k == today ? '<span class="tdp">TODAY</span>' : ""}</div>${g[k].map((r) => arow2(r)).join("") || '<div class="ne">No assignments.</div>'}`).join("") || '<div class="ne">No assignments.</div>'}</div>`;
 };
 let GRH = false, GRX = {}, GRS = false;
-function gcard2(c, sid) {
-  const op = GRX[c.id] !== false, top = topK(c), post = c.post || {}, rows = per().map((p) => {
-    const hid = (c.pv || {})[p[0]] === false, pv = hid ? null : (post[p[0]] || {})[sid], isT = !hid && p[0] == top;
-    return { l: p[1], v: pv != null ? pv : isT ? calc(c, sid, D.mode == "p4" ? SEMC() : p[0]).pct : null, posted: pv != null, top: isT };
+function courseGradeRows(c, sid, term) {
+  const top = topK(c, term);
+  const rows = gradePeriods(term).filter(([code]) => (c.pv || {})[code] !== false).map(([code, label]) => {
+    const saved = postedGrade(c, sid, code), current = code == top;
+    return { code, label, current, value: saved != null ? saved : current ? postCalc(c, sid, code).pct : null, submitted: saved != null };
   });
-  let fa = null;
-  try {
-    fa = finalAvg(c, sid);
-  } catch (e) {
-  }
-  rows.push({ l: "Final Avg", v: fa, posted: !!D.closed[T] && fa != null, top: true });
-  const go = `cid='${c.id}';sel=1;R()`;
-  return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op ? "false" : "true"};R()"><a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a><span class="pm">${op ? "&minus;" : "+"}</span></div>${op ? rows.filter((r) => !GRH || r.v != null).map((r) => `<div class="tk${r.top ? " cl" : ""}" ${r.top ? `onclick="${go}"` : ""}><span>${esc(r.l)}</span><span class="v2">${gv(r.v, r.posted)}</span><span class="cv2">${r.top ? chv() : ""}</span></div>`).join("") : ""}</div>`;
+  const final = finalGrade(c, sid, term);
+  rows.push({ code: "FINAL", label: "Final Avg", value: final.value, submitted: final.submitted });
+  return rows;
+}
+function courseAssignments(c, sid, code) {
+  return c.as.filter((a) => a.portal !== false && !a.draft && tm(a, code) == code && !P((c.sc[sid] || {})[a.id]).x).sort(autoCmp);
+}
+function gcard2(c, sid) {
+  const term = SEMV(), op = GRX[c.id] !== false, go = crsGo(c, "gr");
+  const rows = courseGradeRows(c, sid, term).filter((r) => !GRH || r.value != null || r.current && courseAssignments(c, sid, r.code).length);
+  return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op ? "false" : "true"};R()"><a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a><span class="pm">${op ? "&minus;" : "+"}</span></div>${op ? rows.map((r) => {
+    const link = r.current || r.code == "FINAL";
+    return `<div class="tk${link ? " cl" : ""}" ${link ? `onclick="${go}"` : ""}><span>${esc(r.label)}</span><span class="v2">${gv(r.value, r.submitted)}</span><span class="cv2">${link ? chv() : ""}</span></div>`;
+  }).join("") : ""}</div>`;
 }
 PG.gr = function() {
   const sid = U.id, cls = mine(), c = C();
@@ -4478,39 +4520,34 @@ PG.gr = function() {
 ${GRS ? `<div class="gset"><b>Grades Settings</b><label><input type="checkbox" ${GRH ? "checked" : ""} onchange="GRH=this.checked;R()"> Hide rows without grades or assignments</label><div class="bar"><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=true);R()">Expand All</button><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=false);R()">Collapse All</button></div></div>` : ""}
 ${cls.map((k) => gcard2(k, sid)).join("") || '<div class="ne">You are not enrolled in any classes yet.</div>'}</div>`;
 };
-stBody = function(c, sid, click) {
-  const p4 = D.mode == "p4", top = topK(c), ps = per();
-  const info = `<button class="ib2" title="Grading information" onclick="event.preventDefault();event.stopPropagation();giOpen('${c.id}','${sid}')">i</button>`, hd = (t, v, po) => `<span class="pnt">(${esc(SEMV())}) ${esc(t)}</span><span class="pnv">${gv(v, po)}</span>${info}`;
+stBody = function(c, sid, click, term = SEMV()) {
+  const key = c.id + "-" + sid + "-" + term;
+  const info = `<button class="ib2" aria-label="Grading information" onclick="event.preventDefault();event.stopPropagation();giOpen('${c.id}','${sid}','${esc(term)}')">i</button>`;
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
-    return `<div class="grow" onclick="${click}('${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${nc(c, a) ? '<div class="sub">(not included in the grade calculation)</div>' : ""}${mu != 1 && mu != 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0" title="${esc(cm)}">${cm ? CMI + esc(cm) : ""}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
+    return `<button type="button" class="grow grade-assignment" onclick="${click}('${a.id}')"><span class="ic0">${aic()}</span><span class="nm0"><span class="nm">${esc(a.name)}</span>${nc(c, a) ? '<small class="sub">Excluded from grade</small>' : ""}${mu != 1 && mu != 0 ? `<small class="sub">Multiplier ${mu}</small>` : ""}</span><span class="du">Due ${fd(a.due)}</span><span class="cm0" title="${esc(cm)}">${cm ? CMI + esc(cm) : ""}</span><span class="fl0">${flagsH(v)}</span><span class="sc">${esc(sOut(a, v))}</span><span class="cv">${chv()}</span></button>`;
   };
-  const h = ps.map((p) => {
-    const pv = (c.pv || {})[p[0]] === false ? null : ((c.post || {})[p[0]] || {})[sid];
-    if (p[0] != top) return `<div class="pnl"><div class="pnh">${hd(p[1], pv, true)}</div></div>`;
-    const g = calc(c, sid, p4 ? SEMC() : p[0]), list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X") && (p4 || tm(a, p[0]) == p[0])).sort(cmpA), pk = "p-" + p[0];
+  return courseGradeRows(c, sid, term).map((r) => {
+    const list = r.current ? courseAssignments(c, sid, r.code) : [];
+    if (GRH && U.role == "s" && r.value == null && !list.length) return "";
+    const head = `<span class="pnt">${esc(r.label)}</span><span class="pnv">${gv(r.value, r.submitted)}</span>${r.code == "FINAL" ? info : ""}`;
+    if (!r.current) return `<div class="pnl"><div class="pnh">${head}</div></div>`;
+    const pk = key + "-" + r.code;
     const cats = c.cats.map((k) => {
-      const as = list.filter((a) => a.cat == k.id);
-      if (!as.length) return "";
-      const ck = "c-" + p[0] + "-" + k.id;
-      return `<details class="ctg" data-k="${ck}" ${DST[ck] === false ? "" : "open"} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${k.sw ? `<br><small class="mt">Weight: ${k.weight}</small>` : ""}</span><span class="pm"></span></summary>${as.map(row).join("")}</details>`;
+      const assignments = list.filter((a) => a.cat == k.id);
+      if (!assignments.length) return "";
+      const ck = pk + "-" + k.id;
+      return `<details class="ctg" data-k="${ck}" ${DST[ck] === false ? "" : "open"} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${k.sw ? `<br><small class="mt">Weight ${k.weight}</small>` : ""}</span><span class="pm"></span></summary>${assignments.map(row).join("")}</details>`;
     }).join("");
-    return `<details class="pnl" data-k="${pk}" ${DST[pk] === false ? "" : "open"} ontoggle="dtog(this)"><summary class="pnh">${hd(p[1], pv != null ? pv : g.pct, pv != null)}</summary>${cats || '<div class="ne">No assignments yet.</div>'}</details>`;
+    return `<details class="pnl" data-k="${pk}" ${DST[pk] === false ? "" : "open"} ontoggle="dtog(this)"><summary class="pnh">${head}</summary>${cats || '<div class="ne">No assignments yet.</div>'}</details>`;
   }).join("");
-  let fa = null;
-  try {
-    fa = finalAvg(c, sid);
-  } catch (e) {
-  }
-  return h + `<div class="pnl"><div class="pnh">${hd("Final Avg", fa, !!D.closed[T] && fa != null)}</div></div>`;
 };
+function courseGradesPanel(c, sid, click, term) {
+  return `<div class="box icb gdet course-grades"><div class="tbar pad"><strong>Term ${esc(term)}</strong><span class="mt">${esc(PD[term] || "")}</span></div>${stBody(c, sid, click, term) || '<div class="ne">No grades or assignments yet.</div>'}</div>`;
+}
 PG.gu = function() {
-  const sid = U.id, su = scoreUps(sid), gp = UPD().filter((u) => u.sid == sid && (u.kind == "post" || u.kind == "grd") && clsOf(u.cid) && mine().includes(clsOf(u.cid))).sort((x, y) => y.t - x.t);
-  return `<h2>Grade Book Updates</h2><div class="box icb"><div class="bh">Recent Assignment Scores</div>${su.map((x) => irow({ t: esc(x.a.name), s: "Updated: " + whenT(x.u.t), c: esc(x.c.name), f: flagsH(x.v), v: esc(sOut(x.a, x.v)), on: `goA('${x.c.id}','${x.a.id}')` })).join("") || '<div class="ne">No assignment scores yet.</div>'}</div>
-${gp.length ? `<div class="box icb"><div class="bh">Recent Grades</div>${gp.map((u) => {
-    const c = clsOf(u.cid);
-    return irow({ t: esc(u.label), s: "Updated: " + whenT(u.t), c: esc(c.name), v: u.v == null ? "" : `<b>${gNum(u.v)}</b>`, on: `cid='${c.id}';sel=1;pg='gr';R()` });
-  }).join("")}</div>` : ""}`;
+  const su = scoreUps(U.id);
+  return `<h2>Grade Book Updates</h2><div class="box icb"><div class="bh">Recent Assignment Scores</div>${su.map((x) => irow({ t: esc(x.a.name), s: "Updated: " + whenT(x.u.t), c: esc(x.c.name), f: flagsH(x.v), v: esc(sOut(x.a, x.v)), on: `goA('${x.c.id}','${x.a.id}')` })).join("") || '<div class="ne">No assignment scores yet.</div>'}</div>`;
 };
 PG.at = function() {
   const sid = U.id, cls = mine(), rows = [];
@@ -5020,7 +5057,7 @@ R = function() {
   }
 };
 function wnOpen() {
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Separate files for styles and code, plus a lighter build for older browsers</li><li>Help and What's New pages, and a custom “page not found” screen</li><li>Clear error screens with details you can copy</li><li>Automatic log out after inactivity, with a 60-second warning (change it in the account menu)</li><li>Custom file and Google sign-in buttons</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Weighted Final Avg uses progress periods from the selected semester</li><li>Submitted progress grades and final averages show their saved values in Grades</li><li>Teacher Student View shares the class grades panel with the student portal</li><li>Grade Book Updates shows assignment scores and flags</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
 }
 (function() {
   const f = $("#ft");
@@ -5057,8 +5094,8 @@ function adCard(c, a, grading, extra) {
 <div class="ads"><div class="h">Grading</div>${nc(c, a) ? '<div class="nb4">This assignment is not included in the grade calculation</div>' : ""}<div class="h2">${esc(pl)}</div>${grading}${mulRow(a)}</div>
 ${a.desc || a.cm ? `<div class="ads"><div class="h">Description</div><div class="pw">${esc(a.desc || "")}${a.desc && a.cm ? "\n\n" : ""}${esc(a.cm || "")}</div></div>` : ""}${links.length ? `<div class="ads"><div class="h">Resources</div><div class="pw">${links.map((l) => `<a class="lk" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("\n")}</div></div>` : ""}</div>`;
 }
-const clsAvg = (c, a) => {
-  const n = stu(c).map((s) => P(dv(c, s.id, a.id))).filter((x) => !x.x && (x.z || x.n != null)).map((x) => x.z ? 0 : x.n);
+const clsAvg = (c, a, includeDrafts = U && U.role == "t") => {
+  const n = stu(c).map((s) => P(includeDrafts ? dv(c, s.id, a.id) : (c.sc[s.id] || {})[a.id])).filter((x) => !x.x && (x.z || x.n != null)).map((x) => x.z ? 0 : x.n);
   return n.length ? +(n.reduce((x, y) => x + y, 0) / n.length).toFixed(1) : null;
 };
 PG.asd = function() {
@@ -5127,39 +5164,32 @@ saveA = function() {
   }
   if (pg == "tad") R();
 };
-const GPEND = {}, gpct = (c, sid) => {
-  let f = null;
-  try {
-    f = finalAvg(c, sid);
-  } catch (e) {
-  }
-  return [calc(c, sid, D.mode == "p4" ? SEMC() : D.cur).pct, f];
+const GPEND = /* @__PURE__ */ new Map();
+const gpct = (c, sid, term) => {
+  var _a;
+  return [(_a = courseGradeRows(c, sid, term).find((r) => r.current)) == null ? void 0 : _a.value, finalGrade(c, sid, term).value];
 };
 const _lu1223 = logUpd;
 logUpd = function(c, sid, aid) {
   _lu1223.apply(this, arguments);
-  const k = c.id + "|" + sid;
-  if (k in GPEND) return;
-  GPEND[k] = gpct(c, sid);
+  const a = c.as.find((x) => x.id == aid), term = a ? D.mode == "p4" ? semOfA(a) : tm0(a) : gradeTerm();
+  const key = c.id + "|" + sid + "|" + term;
+  if (GPEND.has(key)) return;
+  GPEND.set(key, gpct(c, sid, term));
   setTimeout(() => {
-    const o = GPEND[k];
-    delete GPEND[k];
-    const n = gpct(c, sid), lb = [(per().find((p) => p[0] == topK(c)) || [0, "Progress"])[1], "Final Avg"];
-    let add = 0;
-    n.forEach((v, i) => {
-      const r = (x) => x == null ? null : Math.round(x);
-      if (r(v) !== r(o[i]) && v != null) {
-        UPD().push({ id: uid(), t: Date.now() + i, cid: c.id, sid, kind: "grd", label: lb[i], v });
-        add++;
-      }
+    var _a;
+    const before = GPEND.get(key);
+    GPEND.delete(key);
+    if (clsOf(c.id) !== c) return;
+    const labels = [((_a = gradePeriods(term).find(([code]) => code == topK(c, term))) == null ? void 0 : _a[1]) || "Progress", "Final Avg"];
+    const changes = [];
+    gpct(c, sid, term).forEach((value, i) => {
+      if (value != null && gNum(value) !== gNum(before[i])) changes.push({ id: uid(), t: Date.now() + i, cid: c.id, sid, kind: "grd", term, label: labels[i], v: value });
     });
-    if (add) {
+    if (changes.length) {
+      UPD().push(...changes);
       trimUpd();
-      try {
-        persistNow();
-      } catch (e) {
-        save();
-      }
+      persistNow();
     }
   }, 0);
 };
@@ -5404,10 +5434,10 @@ const _gr12202 = PG.gr;
 PG.gr = function() {
   const sid = U.id, c = C();
   if (!(sel && c && mine().includes(c))) return _gr12202();
-  const back = "sel=null;CTB='gr';R()", term = `<span>Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></span>`;
+  const back = "sel=null;CTB='gr';R()", session = SEMV(), term = `<span>Term ${esc(session)} <small class="mt">(${esc(PD[session] || "")})</small></span>`;
   let body;
   if (CTB == "cur") {
-    const list = c.as.filter((a) => a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).f.includes("X")).sort((x, y) => (y.due || "").localeCompare(x.due || ""));
+    const list = courseAssignments(c, sid, session);
     body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="tbar pad">${term}</div>${list.map((a) => {
       const v = (c.sc[sid] || {})[a.id] || "", mu = +am(a);
       return `<div class="grow" onclick="goA('${c.id}','${a.id}')"><span class="ic0">${aic()}</span><div class="nm0"><div class="nm">${esc(a.name)}</div>${mu !== 1 && mu !== 0 ? `<div class="sub">Multiplier: ${mu}</div>` : ""}</div><div class="du">Due: ${fd(a.due)}</div><div class="cm0">${esc(kof(c, a).name)}</div><div class="fl0">${flagsH(v)}</div><div class="sc">${esc(sOut(a, v))}</div><span class="cv">${chv()}</span></div>`;
@@ -5416,7 +5446,7 @@ PG.gr = function() {
     const ann = MSGS().filter((x) => x.cid == c.id && (x.to == "all" || (x.to || []).includes(sid))).sort((x, y) => y.t - x.t);
     body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb"><div class="bh">Class Information</div>${[["Teacher", tchr()], ["Period", c.per], ["Room", c.room || "—"], ["Time", c.time || "—"], ["Type", c.type || "Core"], ["Term", D.cur + " (" + (PD[SEMV()] || "") + ")"]].map((r) => `<div class="kvr"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>
 <div class="box icb"><div class="bh">Class Messages</div>${ann.map((n) => `<div class="ann"><h3>${esc(n.subject)}</h3><div class="sub">${fdR(n.t)} · ${esc(n.from || "")}</div><div style="padding:6px 0 0">${mdh(n.body)}</div></div>`).join("") || '<div class="ne">No messages for this class.</div>'}</div>`;
-  } else body = `<div class="sch0">${syLab()} ${SCHOOL}</div><div class="box icb gdet"><div class="tbar pad">${term}</div>${stBody(c, sid, "openMd")}</div>`;
+  } else body = `<div class="sch0">${syLab()} ${SCHOOL}</div>${courseGradesPanel(c, sid, "openMd", session)}`;
   return crsHdr(c, CTB, back) + body;
 };
 const _tad12202 = PG.tad;
@@ -5990,13 +6020,24 @@ Object.assign(NI, { cc: "dash", cls: "school", gb: "table", asg: "list", att: "h
 openS = function(sid) {
   const c = C(), s = D.st.find((x) => x.id == sid);
   if (!c || !s) return;
-  const g = calc(c, sid).pct, at = aCount(c, sid), dp = isDrop(c, sid);
-  dr(`<div class="svh"><div class="av2" style="width:48px;height:48px;font-size:17px">${esc(ini(s.name))}</div><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mt">Student view · ${esc(c.per)} – ${esc(c.name)}${dp ? ' · <span class="dtag">DROPPED</span>' : ""}</div></div><button class="xb" onclick="closeDr()" aria-label="Close">✕</button></div>
-<div class="svg"><div><span>Current grade</span><b>${g == null ? "—" : gNum(g)}</b><small>In-progress</small></div><div><span>Absences</span><b>${at[0]}</b></div><div><span>Tardies</span><b>${at[1]}</b></div></div>
-<div class="bar" style="margin:0 16px 12px"><button class="btn" onclick="closeDr();viewAs('${sid}');cid='${c.id}';sel=1;CTB='gr';pg='gr';R()">Open full student view</button><button class="btn s" onclick="closeDr();pg='ro';R()">Roster</button></div>
-<div class="box gdet" style="margin:0 16px 16px"><div class="tbar pad"><span>Term ${esc(SEMV())} <small class="mt">(${esc(PD[SEMV()] || "")})</small></span></div>${stBody(c, sid, "openT")}</div>`);
+  const term = gradeTerm(), at = aCount(c, sid), dp = isDrop(c, sid);
+  const current = courseGradeRows(c, sid, term).find((r) => r.current);
+  dr(`<div class="svh"><div class="av2" style="width:48px;height:48px;font-size:17px">${esc(ini(s.name))}</div><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mt">Student view · ${esc(c.per)} – ${esc(c.name)}${dp ? ' · <span class="dtag">DROPPED</span>' : ""}</div></div><button class="xb" onclick="closeDr()" aria-label="Close student view">✕</button></div>
+<div class="svg"><div><span>Current grade</span><b>${current && current.value != null ? gNum(current.value) : "—"}</b>${current && current.value != null ? `<small>${current.submitted ? "Submitted" : "In progress"}</small>` : ""}</div><div><span>Absences</span><b>${at[0]}</b></div><div><span>Tardies</span><b>${at[1]}</b></div></div>
+<div class="bar" style="margin:0 16px 12px"><button class="btn" onclick="viewClassGrades('${c.id}','${sid}','${esc(term)}')">Open full student view</button><button class="btn s" onclick="closeDr();pg='ro';R()">Roster</button></div>
+<div class="sv-grades">${courseGradesPanel(c, sid, "svA", term)}</div>`);
   $("#dr").classList.add("sv");
 };
+function viewClassGrades(classId, sid, term) {
+  viewAs(sid);
+  if (!PREV) return;
+  VSEM = term;
+  cid = classId;
+  sel = 1;
+  CTB = "gr";
+  pg = "gr";
+  R();
+}
 const _dr12311 = dr;
 dr = function(h) {
   $("#dr").classList.remove("sv");
@@ -6043,13 +6084,11 @@ const _oS12321 = openS;
 openS = function(sid) {
   SVS = sid;
   _oS12321(sid);
-  const b = $("#dr .gdet");
-  if (b) b.innerHTML = b.innerHTML.replace(/openT\('/g, "svA('");
 };
 function svA(aid) {
   const c = C(), a = c && c.as.find((x) => x.id == aid), sid = SVS;
   if (!a || !sid) return;
-  const v = dv(c, sid, a.id), q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a), m = +am(a), st = D.st.find((x) => x.id == sid) || {};
+  const v = (c.sc[sid] || {})[a.id] || "", q = P(v), cm = ((c.cm2 || {})[sid] || {})[a.id] || "", s = sVal(q), avg = clsAvg(c, a, false), m = +am(a), st = D.st.find((x) => x.id == sid) || {};
   const pre = (q.f.length ? `<div class="gfr2">${flagsH(v)}</div>` : "") + (cm ? `<div class="gcm2"><span>Teacher Comments:</span><div>${esc(cm)}</div></div>` : "");
   const g = `<div class="gg2">${kv2("Score:", String(v).trim() ? s === "" ? "—" : esc(s) : "Not scored yet")}${kv2("Total Points:", ptsTxt(a))}${m !== 1 ? kv2("Multiplier:", m) : ""}${avg != null ? kv2("Average Score:", avg, "r2") : ""}</div>`;
   dr2(`<div class="svh"><span class="aic">${ic("list", 16, "#3f74d6")}</span><div style="flex:1"><h3>${esc(a.name)}</h3><div class="mt">${esc(st.name || "")} · ${esc(c.name)}</div></div><button class="xb" onclick="dr2X()" aria-label="Close">✕</button></div><div style="padding:14px">${adCard(c, a, g, "", pre)}<div class="bar" style="margin-top:12px"><button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button><button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button></div></div>`);
@@ -6224,6 +6263,9 @@ notifFor = function(sid) {
 let PRDK = "";
 const _va12323 = viewAs;
 viewAs = function(sid) {
+  if (!U || U.role != "t") return;
+  const c = C();
+  VSEM = D.mode == "p4" && c ? classSem(c) : null;
   _va12323(sid);
   if (!PREV) return;
   D.rd = D.rd || {};
@@ -6538,7 +6580,7 @@ R = function() {
 };
 let VSEM = null;
 function SEMC() {
-  const v = VSEM || (typeof U !== "undefined" && U && U.role == "t" ? T : null) || D && D.cur || "S1";
+  const v = (U && U.role == "t" ? T : VSEM) || D && D.cur || "S1";
   return String(v).slice(0, 2) == "S2" ? "S2" : "S1";
 }
 function SEMV() {
@@ -6550,17 +6592,16 @@ Object.defineProperty(PER, "p4", { configurable: true, get() {
   return P4L.map((x) => [s + "-" + x[0], x[1]]);
 }, set() {
 } });
-tm = function(a, t) {
-  const tt = t === void 0 ? T : t;
-  if (D.mode === "p4" && (tt === "S1" || tt === "S2")) return String(a.term || "S1").slice(0, 2) == "S2" ? "S2" : "S1";
-  return tm0(a);
+tm = function(a, t = T) {
+  if (D.mode != "p4") return tm0(a);
+  const semester = semOfA(a);
+  if (t != gradeTerm(t) && semester == gradeTerm(t) && (a.due || a.start || "") <= perEnd(t)) return t;
+  return semester;
 };
-topK = function(c) {
-  const ks = per().filter((p) => {
-    var _a;
-    return (c.pv || {})[p[0]] !== false && +((_a = (c.pw || {})[p[0]]) != null ? _a : 100) !== 0;
-  }).map((p) => p[0]), s = SEMC();
-  return D.mode == "p4" ? ks.includes(s + "-18") ? s + "-18" : ks[ks.length - 1] : ks.includes(D.cur) ? D.cur : ks[ks.length - 1];
+topK = function(c, term = SEMV()) {
+  const codes = gradePeriods(term).map(([code]) => code).filter((code) => (c.pv || {})[code] !== false);
+  if (D.mode != "p4") return codes.includes(term) ? term : void 0;
+  return codes[codes.length - 1];
 };
 const _pd12351 = pdSync;
 pdSync = function() {
@@ -6711,28 +6752,7 @@ clsSave = function() {
     R();
   }
 };
-let LASTCID = null, VSEMP = false;
-const _sp12381 = semPick;
-semPick = function(k) {
-  VSEMP = true;
-  _sp12381(k);
-};
-const semWrap = (f) => function(c) {
-  if (U && U.role == "s" && !VSEMP && D.mode == "p4") {
-    const pv = VSEM, pt = T;
-    VSEM = classSem(c);
-    T = VSEM;
-    try {
-      return f.apply(this, arguments);
-    } finally {
-      VSEM = pv;
-      T = pt;
-    }
-  }
-  return f.apply(this, arguments);
-};
-gcard2 = semWrap(gcard2);
-stBody = semWrap(stBody);
+let LASTCID = null;
 const _R12381 = R;
 R = function() {
   if (U && U.role == "t" && D && D.mode == "p4") {

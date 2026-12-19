@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.16.1
+- Weighted Final Avg uses the submitted grade for each included checkpoint, or the cumulative assignment grade through that checkpoint's cutoff. Blank checkpoints and zero weights are skipped.
+- Final averages are submitted by semester and show a Submitted status in student Grades. Later score edits affect the live calculation until grades are submitted again.
+- Teacher Student View and the student portal use the same class grades panel. Assignments stay in the selected semester.
+- Student Grade Book Updates shows assignment scores and flags.
+
 ## 1.23.15.1
 - **Restricted mode** for each class (switch on every class card). It is automatic by default: it turns on until the class's semester starts (for example S2 classes during S1). While it's on you can view the gradebook, assignments and attendance but can't change grades, assignments or attendance. The seating chart can still be arranged. Restricted classes don't count toward attendance reminders. Turn it on or off by hand, or go back to **Use automatic**.
 
