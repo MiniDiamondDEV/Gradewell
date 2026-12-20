@@ -56,8 +56,8 @@ function openS(sid){const c=C(),s=D.st.find(x=>x.id==sid),g=calc(c,sid),at=aCoun
 dr(`<div class="dh"><b>${esc(s.name)} – Student View</b><span class="lnk" onclick="closeDr()">✕</span></div><div class="card ${colr(c,g.pct)}"><b>${esc(c.name)} (${T})</b><div class="big">${F(g.pct)} ${L(g.pct)}</div>Absences: ${at[0]} · Tardies: ${at[1]}</div><h3>Assignments</h3>${rows.map(a=>{const v=(c.sc[sid]||{})[a.id]||'',q=P(v);return`<div class="ar" style="cursor:default"><span class="doc"></span><span><b>${esc(a.name)}</b>${nc(c,a)?'<small>(not included in the grade calculation)</small>':''}<small class="n">Due: ${fd(a.due)}</small></span><span class="sc2">${q.n!=null?q.n+'/'+a.pts:''} ${chips(v)}</span></div>`}).join('')||'None'}<h3 style="margin-top:14px">Attendance</h3>${Object.keys(D.att).filter(k=>k.split('|')[0]==c.id&&D.att[k][sid]&&D.att[k][sid].s).sort().reverse().map(k=>`<div class="ar" style="cursor:default">${fd(k.split('|')[1])} <b>${{P:'Present',A:'Absent',T:'Tardy',O:'Out'}[D.att[k][sid].s]}</b> ${esc(D.att[k][sid].c||'')}</div>`).join('')||'No records'}`)}
 function setSc(aid,sid,el){if(closed()){R();return}const c=C(),a=c.as.find(x=>x.id==aid);(c.sc[sid]=c.sc[sid]||{})[aid]=el.value.trim();el.parentNode.className='c0 '+cellCls(c,a,el.value);save();const g=calc(c,sid);
 $('#p'+sid).textContent=F(g.pct);$('#p'+sid).className=colr(c,g.pct);$('#l'+sid).textContent=L(g.pct);$('#t'+sid).textContent=g.E.toFixed(1)+'/'+g.T}
-function setAt(sid,s){const k=C().id+'|'+dt;(D.att[k]=D.att[k]||{})[sid]=Object.assign(D.att[k][sid]||{},{s});save();R()}
-function setAc(sid,v){const k=C().id+'|'+dt;(D.att[k]=D.att[k]||{})[sid]=Object.assign(D.att[k][sid]||{},{c:v});save()}
+function setAt(sid,s,c=C()){const k=c.id+'|'+dt;(D.att[k]=D.att[k]||{})[sid]=Object.assign(D.att[k][sid]||{},{s});save();R()}
+function setAc(sid,v,c=C()){const k=c.id+'|'+dt;(D.att[k]=D.att[k]||{})[sid]=Object.assign(D.att[k][sid]||{},{c:v});save()}
 function addSt(){const n=$('#nn').value.trim(),u=$('#nu').value.trim(),p=$('#np').value;if(!n||!u||!p){err='Fill in name, username and password.';R();return}
 if(D.st.some(s=>s.user.toLowerCase()==u.toLowerCase())){err='Username already exists.';R();return}err='';const s={id:uid(),name:n,user:u,pass:p};D.st.push(s);C().stu.push(s.id);save();R()}
 function enr(){const v=$('#ex').value;if(v)C().stu.push(v);save();R()}
@@ -197,7 +197,11 @@ function clearAdef(){delete D.adef;save();pop('Default cleared')}
 function setAdef(){const g=i=>{const e=$('#'+i);return e?e.value:''},cs=$('#da_c');D.adef={abbr:g('da_b').trim(),catName:cs&&cs.selectedOptions[0]?cs.selectedOptions[0].textContent:'',mult:g('da_m')===''?1:+g('da_m'),draft:$('#da_dr').checked,portal:$('#da_pt').checked,cm:g('da_cm'),desc:g('da_ds'),res:g('da_rs')};save();pop('Saved as default for new assignments (points stay 100)')}
 function saveA(){const c=C(),n=$('#da_n').value.trim();if(!n)return pop('Enter a name');
 const base={name:n,abbr:$('#da_b').value.trim(),draft:$('#da_dr').checked,portal:$('#da_pt').checked,pts:+$('#da_p').value||0,mult:$('#da_m').value===''?1:+$('#da_m').value,cm:$('#da_cm').value,desc:$('#da_ds').value,res:$('#da_rs').value};
-if(DR){const a=c.as.find(x=>x.id==DR);if(!a)return;Object.assign(a,base,{cat:$('#da_c').value,start:$('#as_'+c.id).value,due:$('#ad_'+c.id).value,seq:+$('#aq_'+c.id).value||1,term:T});}
+if(DR){const a=c.as.find(x=>x.id==DR);if(!a)return;
+if(rsOn(c)||closed()||lockOf(c,D.mode=='p4'?semOfA(a):undefined))return roadblock('This assignment is read-only.');
+Object.assign(a,base,{cat:$('#da_c').value,start:$('#as_'+c.id).value,due:$('#ad_'+c.id).value,seq:+$('#aq_'+c.id).value||1,term:T});
+aeScoreCommit(c,a);
+}
 else{const picks=[...document.querySelectorAll('.sx:checked')].map(e=>e.value);if(!picks.length)return pop('Select at least one section');const g=uid(),ct=$('#da_c').selectedOptions[0].textContent;let n2=0;
 picks.forEach(pid=>{const k=D.classes.find(x=>x.id==pid);if(!k)return;const cat=k.cats.find(x=>x.name==ct)||k.cats[0];if(!cat)return;k.as.push(Object.assign({id:uid(),grp:g,cat:cat.id,start:$('#as_'+pid).value,due:$('#ad_'+pid).value,seq:+$('#aq_'+pid).value||1,term:T},base));n2++});
 if(!n2)return pop('Create a category in that section first')}
@@ -243,7 +247,7 @@ function delC(){const c=C();if(!c)return;D.classes=D.classes.filter(x=>x.id!=c.i
 const DSC={A:90,B:80,C:71,D:70,F:0};
 function L(p,c){if(p==null)return'—';const z=(c||C()||{}).scale||DSC;return p>=z.A?'A':p>=z.B?'B':p>=z.C?'C':p>=z.D?'D':'F'}
 function scSet(k,v){const c=C();if(!c)return;c.scale=Object.assign({},c.scale||DSC);c.scale[k]=+v;save();R()}
-function setAll(k){const c=C(),key=c.id+'|'+dt,m=D.att[key]=D.att[key]||{};stu(c).forEach(s=>m[s.id]=Object.assign(m[s.id]||{},{s:k}));save();R()}
+function setAll(k,c=C()){const key=c.id+'|'+dt,m=D.att[key]=D.att[key]||{};stu(c).forEach(s=>m[s.id]=Object.assign(m[s.id]||{},{s:k}));save();R()}
 function setLu(sid,v){const c=C(),key=c.id+'|'+dt;(D.att[key]=D.att[key]||{})[sid]=Object.assign(D.att[key][sid]||{},{l:v});save()}
 PG.att=function(){const c=C(),d=D.att[c.id+'|'+dt]||{},ST={P:['#1a6fc4','#fff'],A:['#d32f2f','#fff'],T:['#f2c200','#000'],O:['#9e9e9e','#000']};
 const n=k=>stu(c).filter(s=>(d[s.id]||{}).s==k).length;
@@ -1365,7 +1369,7 @@ function askUnAll(){const n=C().stu.length;if(!n)return pop('No students in this
 function unAllGo(){const c=C();c.stu=[];save();R();pop('All students removed from class')}
 (function(){const _roX=PG.ro;PG.ro=function(){let h=_roX();const n=C().stu.length;return n?h.replace('<button class="btn sv" onclick="commit()">Save</button>','<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students ('+n+')</button>'):h}})();
 /* ===== v1.20.0.1: campus-style student + teacher layout, mobile, flags, notifications, seating chart, assignment editor ===== */
-const GW_VER='1.23.20.1';
+const GW_VER='1.23.21.1';
 Object.assign(IP,{cal:'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z',out:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z'});
 Object.assign(NI,{cal:'cal',doc:'doc',more:'apps'});
 NAV.s.length=0;NAV.s.push(['td','Today'],['cal','Calendar'],['as','Assignments'],['gr','Grades'],['gu','Grade Book Updates'],['at','Attendance'],['sch','Schedule'],['doc','Documents'],['msg','Message Center'],['more','More'],['cl','Classes']);
@@ -1534,14 +1538,85 @@ const _att120=PG.att;PG.att=function(){const tg=`<div class="tbar"><div class="t
 if(ATV=='seat'&&D.classes.length)return seatH(tg);const h=_att120(),i=h.indexOf('</h2>');return i<0?tg+h:h.slice(0,i+5)+tg+h.slice(i+5)};
 /* ---- teacher: assignment editor ---- */
 const _dr120=dr;dr=function(h){$('#dr').classList.remove('ae');_dr120(h)};
-const _cd120=closeDr;closeDr=function(){_cd120();$('#dr').classList.remove('ae')};
+const _cd120=closeDr;closeDr=function(){_cd120();$('#dr').classList.remove('ae');AE_SCORE=null};
+let AE_SCORE=null;
+function aeGradeStudents(c){return stu(c).filter(s=>!isDrop(c,s.id))}
+function aeScorePanel(c,a,stats){
+  const students=aeGradeStudents(c);
+  return `<aside class="fsec ae-score" aria-labelledby="ae-score-title">
+<h4 class="fh" id="ae-score-title" tabindex="-1">Score students</h4><div class="fb">${stats}
+<div class="ae-roster-tools"><b>Students</b><button type="button" class="btn s sm" onclick="aeScoreSelect(true)">Select all</button><button type="button" class="btn s sm" onclick="aeScoreSelect(false)">Clear selection</button><span class="mt" id="ae-score-count" aria-live="polite">0 selected</span></div>
+<div class="ae-score-roster">${students.map(s=>`<label><input type="checkbox" value="${esc(s.id)}" onchange="if(!this.checked)AE_SCORE.pending.delete(this.value);aeScoreRefresh()"><span>${esc(s.name)}</span><small data-ae-score="${esc(s.id)}">${esc(dv(c,s.id,a.id)||'—')}</small></label>`).join('')||'<div class="ne">No active students.</div>'}</div>
+<div class="ae-score-options">
+<label>Method <select id="ae-score-mode" onchange="aeScoreMode()"><option value="random">Random range</option><option value="fixed">Same score or flag</option></select></label>
+<div class="ae-score-range"><label>Minimum <input id="ae-score-min" type="number" min="0" max="9999" step="any" value="0"></label><label>Maximum <input id="ae-score-max" type="number" min="0" max="9999" step="any" value="${+a.pts||100}"></label><label>Step <input id="ae-score-step" type="number" min="0.000001" step="any" value="1"></label></div>
+<div class="ae-score-fixed" hidden><label>Score or flag <input id="ae-score-fixed" placeholder="85, M, X, 90LT"></label></div>
+<label class="ck"><input type="checkbox" id="ae-score-blanks" checked> Only fill blank scores</label>
+<div class="bar"><button type="button" class="btn s sm" id="ae-score-prepare" onclick="aeScorePrepare()" disabled>Prepare scores</button><button type="button" class="btn s sm" id="ae-score-clear" onclick="aeScoreClear()" disabled>Clear prepared scores</button></div>
+<div class="mt" id="ae-score-ready" aria-live="polite">Prepared scores apply when you save the assignment.</div></div></div></aside>`;
+}
+function aeScoreMode(){
+  const random=$('#ae-score-mode').value=='random';
+  $('.ae-score-range').hidden=!random;
+  $('.ae-score-fixed').hidden=random;
+}
+function aeScoreRefresh(){
+  const c=C(),batch=AE_SCORE;
+  if(!c||!batch||!$('#ae-score-count'))return;
+  const selected=document.querySelectorAll('.ae-score-roster input:checked').length;
+  $('#ae-score-count').textContent=selected+' selected';
+  $('#ae-score-prepare').disabled=!selected;
+  $('#ae-score-clear').disabled=!batch.pending.size;
+  $('#ae-score-ready').textContent=batch.pending.size
+    ?batch.pending.size+' prepared. Save the assignment to apply.'
+    :'Prepared scores apply when you save the assignment.';
+  document.querySelectorAll('[data-ae-score]').forEach(node=>{
+    const sid=node.dataset.aeScore,prepared=batch.pending.has(sid);
+    node.textContent=(prepared?batch.pending.get(sid).value:dv(c,sid,batch.aid))||'—';
+    node.classList.toggle('prepared',prepared);
+  });
+}
+function aeScoreSelect(on){document.querySelectorAll('.ae-score-roster input').forEach(input=>{input.checked=on});if(!on)AE_SCORE?.pending.clear();aeScoreRefresh()}
+function aeScoreClear(){AE_SCORE?.pending.clear();aeScoreRefresh()}
+function aeScorePrepare(){
+  const c=C(),batch=AE_SCORE,a=c?.as.find(x=>x.id==batch?.aid);
+  if(!a||c.id!=batch.cid)return;
+  const selected=[...document.querySelectorAll('.ae-score-roster input:checked')].map(input=>input.value);
+  const active=new Set(aeGradeStudents(c).map(s=>s.id)),onlyBlank=$('#ae-score-blanks').checked;
+  const ids=selected.filter(id=>active.has(id)&&(!onlyBlank||!String(dv(c,id,a.id)).trim()));
+  if(!ids.length)return pop('No selected students match the score options');
+  let generate;
+  if($('#ae-score-mode').value=='fixed'){
+    const value=$('#ae-score-fixed').value.trim();
+    if(!value)return pop('Enter a score or flag');
+    const {e}=scoreCheck(value,a);
+    if(e)return roadblock(e);
+    generate=()=>value;
+  }else{
+    const [min,max,step]=['min','max','step'].map(id=>$('#ae-score-'+id).valueAsNumber);
+    if(![min,max,step].every(Number.isFinite)||min<0||max>9999||min>max||step<0.000001)return pop('Enter a valid range and a positive step');
+    const count=Math.floor((max-min)/step+1e-9)+1;
+    generate=()=>String(+Math.min(max,min+Math.floor(Math.random()*count)*step).toFixed(6));
+  }
+  ids.forEach(id=>batch.pending.set(id,{value:generate(),onlyBlank}));
+  aeScoreRefresh();
+}
+function aeScoreCommit(c,a){
+  const batch=AE_SCORE;
+  if(!batch||batch.cid!=c.id||batch.aid!=a.id||!$('#dr').classList.contains('ae'))return;
+  const active=new Set(aeGradeStudents(c).map(s=>s.id));
+  batch.pending.forEach(({value,onlyBlank},id)=>{
+    if(active.has(id)&&(!onlyBlank||!String(dv(c,id,a.id)).trim()))wv(c,id,a.id,value);
+  });
+}
 openA=function(id,dup){if(closed())return pop('Grading period is closed');const c=C();if(!c)return pop('Create a class first');const src=id?c.as.find(x=>x.id==id):null,a=dup?null:src;DR=a?id:null;
+AE_SCORE=a?{cid:c.id,aid:a.id,pending:new Map()}:null;
 const DF=D.adef||{},dfc=DF.catName&&c.cats.find(k=>k.name==DF.catName),A=a||(src?Object.assign({},src,{name:src.name+' (copy)'}):{name:'',abbr:DF.abbr||'',cat:dfc?dfc.id:c.cats[0]&&c.cats[0].id,pts:100,mult:DF.mult==null?1:DF.mult,cm:DF.cm||'',desc:DF.desc||'',res:DF.res||'',draft:!!DF.draft,portal:DF.portal!==false});
 const rows=(a?[c]:D.classes).map(k=>`<tr><td><input type="checkbox" class="sx" value="${k.id}" ${a||k.id==c.id?'checked':''} ${a?'disabled':''}></td><td>${esc(k.per)} – ${esc(k.name)}</td><td><input type="date" id="as_${k.id}" value="${src?src.start||today:today}"></td><td><input type="date" id="ad_${k.id}" value="${src?src.due||today:today}"></td><td><input type="number" min="1" id="aq_${k.id}" value="${src?src.seq||1:1}"></td></tr>`).join('');
 const fr=(l,h,r)=>`<div class="fr"><label class="${r?'req':''}">${l}</label><div>${h}</div></div>`;let stats='';
 if(a){const ss=stu(c),vs=ss.map(s=>dv(c,s.id,a.id)),qs=vs.map(P),nums=qs.filter(q=>!q.x&&(q.z||q.n!=null)).map(q=>q.z?0:q.n),av=nums.length&&+a.pts?nums.reduce((x,y)=>x+y,0)/nums.length/a.pts*100:null;
 stats=`<div class="stt"><div><span class="mt">Scored</span><b>${vs.filter(v=>String(v).trim()).length}/${ss.length}</b></div><div><span class="mt">Missing</span><b>${qs.filter(q=>q.f.includes('M')).length}</b></div><div><span class="mt">Average</span><b>${av==null?'—':fmtP(av)}</b></div></div>`}
-dr(`<div class="aeh"><h3>${a?'Edit Assignment':dup?'Duplicate Assignment':'Add Assignment'}</h3><button class="btn" onclick="saveA()">Save</button>${a?`<button class="btn s" onclick="aeScore('${a.id}')">Save &amp; Score</button>`:''}<button class="btn s" onclick="closeDr()">Cancel</button>${a?`<button class="btn s" onclick="openA('${a.id}',true)">Duplicate</button><button class="btn r" onclick="cfm('Delete this assignment and all its scores?','delA()')">Delete</button>`:''}<button class="xb" onclick="closeDr()" aria-label="Close">✕</button></div>
+dr(`<div class="aeh"><h3>${a?'Edit Assignment':dup?'Duplicate Assignment':'Add Assignment'}</h3><button class="btn" onclick="saveA()">Save</button>${a?`<button class="btn s" onclick="aeScoreFocus()">Score students</button>`:''}<button class="btn s" onclick="closeDr()">Cancel</button>${a?`<button class="btn s" onclick="openA('${a.id}',true)">Duplicate</button><button class="btn r" onclick="cfm('Delete this assignment and all its scores?','delA()')">Delete</button>`:''}<button class="xb" onclick="closeDr()" aria-label="Close">✕</button></div>
 <div class="aeb"><div class="aeg"><div><div class="fsec"><div class="fh">Assignment Detail</div><div class="fb">
 ${fr('Name',`<input id="da_n" value="${esc(A.name)}" maxlength="120" placeholder="e.g. Unit 3 Test">`,1)}${fr('Abbreviation',`<input id="da_b" value="${esc(A.abbr||'')}" maxlength="10" style="max-width:140px">`)}
 ${fr('Category',`<select id="da_c">${c.cats.map(k=>`<option value="${k.id}" ${k.id==A.cat?'selected':''}>${esc(k.name)}${c.show!==false&&+k.weight?' ('+k.weight+'%)':''}</option>`).join('')}</select>`,1)}
@@ -1549,11 +1624,14 @@ ${fr('Grading Task',`<span>${esc(T)} – ${esc(((per().find(p=>p[0]==T)||[])[1])
 ${fr('Total Points',`<input id="da_p" type="number" min="0" step="any" value="${A.pts}" style="max-width:140px">`,1)}${fr('Multiplier',`<input id="da_m" type="number" min="0" step="0.1" value="${am(A)}" style="max-width:140px"><div class="hint">0 = not counted in the grade</div>`)}</div></div>
 <div class="fsec"><div class="fh">Options</div><div class="fb"><label class="ck"><input type="checkbox" id="da_dr" ${A.draft?'checked':''}> Unpublished draft <span class="hint">(hidden from students and grade calculations)</span></label><label class="ck"><input type="checkbox" id="da_pt" ${A.portal!==false?'checked':''}> Show on Student Portal</label><div class="bar" style="margin-top:10px"><button class="btn s sm" onclick="setAdef()">Set as Default</button><button class="btn s sm" onclick="clearAdef()">Clear Default</button></div></div></div></div>
 <div><div class="fsec"><div class="fh">Section Placement</div><div class="fb">${a?'':'<div class="hint" style="margin-bottom:8px">Check every section to add this assignment to.</div>'}<div class="ov2"><table class="al aet"><thead><tr><th></th><th>Section</th><th>Assigned</th><th>Due</th><th>Seq</th></tr></thead><tbody>${rows}</tbody></table></div><div class="bar" style="margin-top:8px"><button class="btn s sm" onclick="aeDue(0)">Due today</button><button class="btn s sm" onclick="aeDue(1)">Due tomorrow</button><button class="btn s sm" onclick="aeDue(7)">Due in 1 week</button></div></div></div>
-${a?`<div class="fsec"><div class="fh">Scoring</div><div class="fb">${stats}<div class="bar" style="margin:0 0 8px"><input id="da_f" placeholder="100, 0, M, X, T…" style="max-width:170px"><button class="btn s sm" onclick="fillA(false)">Fill blanks</button><button class="btn s sm" onclick="fillA(true)">Fill all</button></div><div class="hint">Flags: T Turned In · L Late · M Missing (scores 0) · I Incomplete · Ch Cheated (scores 0) · D Dropped · X Exempt. Other letters such as AB stay as the score.</div></div></div>`:''}</div></div>
+${a?aeScorePanel(c,a,stats):''}</div></div>
 <div class="fsec"><div class="fh">Instructions &amp; Resources</div><div class="fb">${fr('Instructions',`<textarea id="da_ds" rows="4" placeholder="What students should do">${esc(A.desc||'')}</textarea>`)}${fr('Resources',`<textarea id="da_rs" rows="2" placeholder="One link per line (https://…)">${esc(A.res||'')}</textarea>`)}${fr('Comment',`<textarea id="da_cm" rows="2" placeholder="Shown to students">${esc(A.cm||'')}</textarea>`)}</div></div></div>`);
 $('#dr').classList.add('ae');if(!a)setTimeout(()=>{const n=$('#da_n');if(n)n.focus()},60)};
 function aeDue(d){const v=dAdd(today,d);document.querySelectorAll('[id^="ad_"]').forEach(e=>e.value=v)}
-function aeScore(aid){saveA();if(!$('#dr').classList.contains('open'))fgOpen(null,aid)}
+function aeScoreFocus(){
+  const panel=$('#ae-score-title');
+  if(panel){panel.scrollIntoView({block:'nearest'});panel.focus({preventScroll:true})}
+}
 (function(){const f=$('#ft');if(f)f.textContent='Gradewell '+GW_VER+' · an unofficial fan-made project. It is not owned by, affiliated with, or endorsed by Infinite Campus, Inc.'})();
 /* ===== v1.21.0: blue theme + logo, ordered multi-flags, campus-style student portal, assignment page, teaching center, editor preview, SIS sync ===== */
 const FO=['L','T','I','M','CH','X','DR'];
@@ -1693,7 +1771,7 @@ function aboutGW(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target=
 const _cc121=PG.cc;PG.cc=function(){if(!D.classes.length)return _cc121();const cols=['#1d5fd6','#111418','#0f9d58','#f4511e','#8e24aa','#00897b','#e53935','#3949ab'];
 return`<div class="ph"><h2>Teaching Center</h2><span class="mt">${esc(T)} · ${dLong(today)}</span></div><div class="tcg">${D.classes.map((c,i)=>{const ss=stu(c),ps=ss.map(s=>calc(c,s.id).pct).filter(x=>x!=null),av=ps.length?ps.reduce((x,y)=>x+y)/ps.length:null,as=c.as.filter(a=>tm(a)==T),mi=ss.reduce((n,s)=>n+as.filter(a=>P(dv(c,s.id,a.id)).f.includes('M')).length,0),go=p=>`cid='${c.id}';${p}R()`;
 return`<div class="tc"><div class="bar1" style="background:${cols[i%cols.length]}"></div><div class="tb"><div class="tt" onclick="${go("pg='gb';")}">${esc(c.per)} · ${esc(c.name)}</div><div class="mt">${esc(c.type||'Core')}${c.room?' · Rm '+esc(c.room):''}${c.time?' · '+esc(c.time):''}</div><div class="ts"><div><b>${ss.length}</b><span class="mt">Students</span></div><div><b>${av==null?'—':Math.round(av)+'%'}</b><span class="mt">Average</span></div><div><b>${as.length}</b><span class="mt">Assignments</span></div><div><b class="${mi?'red':''}">${mi}</b><span class="mt">Missing</span></div></div></div>
-<div class="tca">${[['doc','Grade Book',"pg='gb';"],['list','Assignments',"pg='asg';"],['check','Attendance',"pg='att';ATV='list';"],['seat','Seating',"pg='att';ATV='seat';"],['group','Roster',"pg='ro';"],['mail','Message',`mgComposeFrom('${c.id}');`]].map(b=>`<button onclick="${go(b[2])}" title="${b[1]}">${ic(b[0],20,'#1d5fd6')}<span>${b[1]}</span></button>`).join('')}</div></div>`}).join('')}</div>`};
+<div class="tca">${Object.keys(CLASS_SHORTCUTS).map(key=>classShortcut(c,key,true)).join('')}</div></div>`}).join('')}</div>`};
 /* assignment editor: required abbreviation synced from the name, live student preview */
 const abbrOf=n=>String(n||'').trim().replace(/\s+/g,'-').slice(0,40);
 function aePv(){const e=$('#aepv');if(!e)return;const g=i=>(document.getElementById(i)||{}).value||'',c=C(),cs=$('#da_c'),cat=cs&&cs.selectedOptions[0]?cs.selectedOptions[0].textContent.replace(/\s*\([^)]*\)$/,''):'',due=(document.querySelector('[id^="ad_"]')||{}).value,st=(document.querySelector('[id^="as_"]')||{}).value,dr=!!($('#da_dr')||{}).checked,pt=!!($('#da_pt')||{}).checked,links=g('da_rs').split('\n').map(x=>x.trim()).filter(x=>/^https?:\/\//.test(x));

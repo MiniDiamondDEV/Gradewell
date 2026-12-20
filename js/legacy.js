@@ -234,14 +234,14 @@ function setSc(aid, sid, el) {
   $("#l" + sid).textContent = L(g.pct);
   $("#t" + sid).textContent = g.E.toFixed(1) + "/" + g.T;
 }
-function setAt(sid, s) {
-  const k = C().id + "|" + dt;
+function setAt(sid, s, c = C()) {
+  const k = c.id + "|" + dt;
   (D.att[k] = D.att[k] || {})[sid] = Object.assign(D.att[k][sid] || {}, { s });
   save();
   R();
 }
-function setAc(sid, v) {
-  const k = C().id + "|" + dt;
+function setAc(sid, v, c = C()) {
+  const k = c.id + "|" + dt;
   (D.att[k] = D.att[k] || {})[sid] = Object.assign(D.att[k][sid] || {}, { c: v });
   save();
 }
@@ -785,7 +785,9 @@ function saveA() {
   if (DR) {
     const a = c.as.find((x) => x.id == DR);
     if (!a) return;
+    if (rsOn(c) || closed() || lockOf(c, D.mode == "p4" ? semOfA(a) : void 0)) return roadblock("This assignment is read-only.");
     Object.assign(a, base, { cat: $("#da_c").value, start: $("#as_" + c.id).value, due: $("#ad_" + c.id).value, seq: +$("#aq_" + c.id).value || 1, term: T });
+    aeScoreCommit(c, a);
   } else {
     const picks = [...document.querySelectorAll(".sx:checked")].map((e) => e.value);
     if (!picks.length) return pop("Select at least one section");
@@ -908,8 +910,8 @@ function scSet(k, v) {
   save();
   R();
 }
-function setAll(k) {
-  const c = C(), key = c.id + "|" + dt, m = D.att[key] = D.att[key] || {};
+function setAll(k, c = C()) {
+  const key = c.id + "|" + dt, m = D.att[key] = D.att[key] || {};
   stu(c).forEach((s) => m[s.id] = Object.assign(m[s.id] || {}, { s: k }));
   save();
   R();
@@ -3685,7 +3687,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.20.1";
+const GW_VER = "1.23.21.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -4371,13 +4373,94 @@ const _cd120 = closeDr;
 closeDr = function() {
   _cd120();
   $("#dr").classList.remove("ae");
+  AE_SCORE = null;
 };
+let AE_SCORE = null;
+function aeGradeStudents(c) {
+  return stu(c).filter((s) => !isDrop(c, s.id));
+}
+function aeScorePanel(c, a, stats) {
+  const students = aeGradeStudents(c);
+  return `<aside class="fsec ae-score" aria-labelledby="ae-score-title">
+<h4 class="fh" id="ae-score-title" tabindex="-1">Score students</h4><div class="fb">${stats}
+<div class="ae-roster-tools"><b>Students</b><button type="button" class="btn s sm" onclick="aeScoreSelect(true)">Select all</button><button type="button" class="btn s sm" onclick="aeScoreSelect(false)">Clear selection</button><span class="mt" id="ae-score-count" aria-live="polite">0 selected</span></div>
+<div class="ae-score-roster">${students.map((s) => `<label><input type="checkbox" value="${esc(s.id)}" onchange="if(!this.checked)AE_SCORE.pending.delete(this.value);aeScoreRefresh()"><span>${esc(s.name)}</span><small data-ae-score="${esc(s.id)}">${esc(dv(c, s.id, a.id) || "—")}</small></label>`).join("") || '<div class="ne">No active students.</div>'}</div>
+<div class="ae-score-options">
+<label>Method <select id="ae-score-mode" onchange="aeScoreMode()"><option value="random">Random range</option><option value="fixed">Same score or flag</option></select></label>
+<div class="ae-score-range"><label>Minimum <input id="ae-score-min" type="number" min="0" max="9999" step="any" value="0"></label><label>Maximum <input id="ae-score-max" type="number" min="0" max="9999" step="any" value="${+a.pts || 100}"></label><label>Step <input id="ae-score-step" type="number" min="0.000001" step="any" value="1"></label></div>
+<div class="ae-score-fixed" hidden><label>Score or flag <input id="ae-score-fixed" placeholder="85, M, X, 90LT"></label></div>
+<label class="ck"><input type="checkbox" id="ae-score-blanks" checked> Only fill blank scores</label>
+<div class="bar"><button type="button" class="btn s sm" id="ae-score-prepare" onclick="aeScorePrepare()" disabled>Prepare scores</button><button type="button" class="btn s sm" id="ae-score-clear" onclick="aeScoreClear()" disabled>Clear prepared scores</button></div>
+<div class="mt" id="ae-score-ready" aria-live="polite">Prepared scores apply when you save the assignment.</div></div></div></aside>`;
+}
+function aeScoreMode() {
+  const random = $("#ae-score-mode").value == "random";
+  $(".ae-score-range").hidden = !random;
+  $(".ae-score-fixed").hidden = random;
+}
+function aeScoreRefresh() {
+  const c = C(), batch = AE_SCORE;
+  if (!c || !batch || !$("#ae-score-count")) return;
+  const selected = document.querySelectorAll(".ae-score-roster input:checked").length;
+  $("#ae-score-count").textContent = selected + " selected";
+  $("#ae-score-prepare").disabled = !selected;
+  $("#ae-score-clear").disabled = !batch.pending.size;
+  $("#ae-score-ready").textContent = batch.pending.size ? batch.pending.size + " prepared. Save the assignment to apply." : "Prepared scores apply when you save the assignment.";
+  document.querySelectorAll("[data-ae-score]").forEach((node) => {
+    const sid = node.dataset.aeScore, prepared = batch.pending.has(sid);
+    node.textContent = (prepared ? batch.pending.get(sid).value : dv(c, sid, batch.aid)) || "—";
+    node.classList.toggle("prepared", prepared);
+  });
+}
+function aeScoreSelect(on) {
+  document.querySelectorAll(".ae-score-roster input").forEach((input) => {
+    input.checked = on;
+  });
+  if (!on) AE_SCORE == null ? void 0 : AE_SCORE.pending.clear();
+  aeScoreRefresh();
+}
+function aeScoreClear() {
+  AE_SCORE == null ? void 0 : AE_SCORE.pending.clear();
+  aeScoreRefresh();
+}
+function aeScorePrepare() {
+  const c = C(), batch = AE_SCORE, a = c == null ? void 0 : c.as.find((x) => x.id == (batch == null ? void 0 : batch.aid));
+  if (!a || c.id != batch.cid) return;
+  const selected = [...document.querySelectorAll(".ae-score-roster input:checked")].map((input) => input.value);
+  const active = new Set(aeGradeStudents(c).map((s) => s.id)), onlyBlank = $("#ae-score-blanks").checked;
+  const ids = selected.filter((id) => active.has(id) && (!onlyBlank || !String(dv(c, id, a.id)).trim()));
+  if (!ids.length) return pop("No selected students match the score options");
+  let generate;
+  if ($("#ae-score-mode").value == "fixed") {
+    const value = $("#ae-score-fixed").value.trim();
+    if (!value) return pop("Enter a score or flag");
+    const { e } = scoreCheck(value, a);
+    if (e) return roadblock(e);
+    generate = () => value;
+  } else {
+    const [min, max, step] = ["min", "max", "step"].map((id) => $("#ae-score-" + id).valueAsNumber);
+    if (![min, max, step].every(Number.isFinite) || min < 0 || max > 9999 || min > max || step < 1e-6) return pop("Enter a valid range and a positive step");
+    const count = Math.floor((max - min) / step + 1e-9) + 1;
+    generate = () => String(+Math.min(max, min + Math.floor(Math.random() * count) * step).toFixed(6));
+  }
+  ids.forEach((id) => batch.pending.set(id, { value: generate(), onlyBlank }));
+  aeScoreRefresh();
+}
+function aeScoreCommit(c, a) {
+  const batch = AE_SCORE;
+  if (!batch || batch.cid != c.id || batch.aid != a.id || !$("#dr").classList.contains("ae")) return;
+  const active = new Set(aeGradeStudents(c).map((s) => s.id));
+  batch.pending.forEach(({ value, onlyBlank }, id) => {
+    if (active.has(id) && (!onlyBlank || !String(dv(c, id, a.id)).trim())) wv(c, id, a.id, value);
+  });
+}
 openA = function(id, dup) {
   if (closed()) return pop("Grading period is closed");
   const c = C();
   if (!c) return pop("Create a class first");
   const src = id ? c.as.find((x) => x.id == id) : null, a = dup ? null : src;
   DR = a ? id : null;
+  AE_SCORE = a ? { cid: c.id, aid: a.id, pending: /* @__PURE__ */ new Map() } : null;
   const DF = D.adef || {}, dfc = DF.catName && c.cats.find((k) => k.name == DF.catName), A = a || (src ? Object.assign({}, src, { name: src.name + " (copy)" }) : { name: "", abbr: DF.abbr || "", cat: dfc ? dfc.id : c.cats[0] && c.cats[0].id, pts: 100, mult: DF.mult == null ? 1 : DF.mult, cm: DF.cm || "", desc: DF.desc || "", res: DF.res || "", draft: !!DF.draft, portal: DF.portal !== false });
   const rows = (a ? [c] : D.classes).map((k) => `<tr><td><input type="checkbox" class="sx" value="${k.id}" ${a || k.id == c.id ? "checked" : ""} ${a ? "disabled" : ""}></td><td>${esc(k.per)} – ${esc(k.name)}</td><td><input type="date" id="as_${k.id}" value="${src ? src.start || today : today}"></td><td><input type="date" id="ad_${k.id}" value="${src ? src.due || today : today}"></td><td><input type="number" min="1" id="aq_${k.id}" value="${src ? src.seq || 1 : 1}"></td></tr>`).join("");
   const fr = (l, h, r) => `<div class="fr"><label class="${r ? "req" : ""}">${l}</label><div>${h}</div></div>`;
@@ -4386,7 +4469,7 @@ openA = function(id, dup) {
     const ss = stu(c), vs = ss.map((s) => dv(c, s.id, a.id)), qs = vs.map(P), nums = qs.filter((q) => !q.x && (q.z || q.n != null)).map((q) => q.z ? 0 : q.n), av = nums.length && +a.pts ? nums.reduce((x, y) => x + y, 0) / nums.length / a.pts * 100 : null;
     stats = `<div class="stt"><div><span class="mt">Scored</span><b>${vs.filter((v) => String(v).trim()).length}/${ss.length}</b></div><div><span class="mt">Missing</span><b>${qs.filter((q) => q.f.includes("M")).length}</b></div><div><span class="mt">Average</span><b>${av == null ? "—" : fmtP(av)}</b></div></div>`;
   }
-  dr(`<div class="aeh"><h3>${a ? "Edit Assignment" : dup ? "Duplicate Assignment" : "Add Assignment"}</h3><button class="btn" onclick="saveA()">Save</button>${a ? `<button class="btn s" onclick="aeScore('${a.id}')">Save &amp; Score</button>` : ""}<button class="btn s" onclick="closeDr()">Cancel</button>${a ? `<button class="btn s" onclick="openA('${a.id}',true)">Duplicate</button><button class="btn r" onclick="cfm('Delete this assignment and all its scores?','delA()')">Delete</button>` : ""}<button class="xb" onclick="closeDr()" aria-label="Close">✕</button></div>
+  dr(`<div class="aeh"><h3>${a ? "Edit Assignment" : dup ? "Duplicate Assignment" : "Add Assignment"}</h3><button class="btn" onclick="saveA()">Save</button>${a ? `<button class="btn s" onclick="aeScoreFocus()">Score students</button>` : ""}<button class="btn s" onclick="closeDr()">Cancel</button>${a ? `<button class="btn s" onclick="openA('${a.id}',true)">Duplicate</button><button class="btn r" onclick="cfm('Delete this assignment and all its scores?','delA()')">Delete</button>` : ""}<button class="xb" onclick="closeDr()" aria-label="Close">✕</button></div>
 <div class="aeb"><div class="aeg"><div><div class="fsec"><div class="fh">Assignment Detail</div><div class="fb">
 ${fr("Name", `<input id="da_n" value="${esc(A.name)}" maxlength="120" placeholder="e.g. Unit 3 Test">`, 1)}${fr("Abbreviation", `<input id="da_b" value="${esc(A.abbr || "")}" maxlength="10" style="max-width:140px">`)}
 ${fr("Category", `<select id="da_c">${c.cats.map((k) => `<option value="${k.id}" ${k.id == A.cat ? "selected" : ""}>${esc(k.name)}${c.show !== false && +k.weight ? " (" + k.weight + "%)" : ""}</option>`).join("")}</select>`, 1)}
@@ -4394,7 +4477,7 @@ ${fr("Grading Task", `<span>${esc(T)} – ${esc((per().find((p) => p[0] == T) ||
 ${fr("Total Points", `<input id="da_p" type="number" min="0" step="any" value="${A.pts}" style="max-width:140px">`, 1)}${fr("Multiplier", `<input id="da_m" type="number" min="0" step="0.1" value="${am(A)}" style="max-width:140px"><div class="hint">0 = not counted in the grade</div>`)}</div></div>
 <div class="fsec"><div class="fh">Options</div><div class="fb"><label class="ck"><input type="checkbox" id="da_dr" ${A.draft ? "checked" : ""}> Unpublished draft <span class="hint">(hidden from students and grade calculations)</span></label><label class="ck"><input type="checkbox" id="da_pt" ${A.portal !== false ? "checked" : ""}> Show on Student Portal</label><div class="bar" style="margin-top:10px"><button class="btn s sm" onclick="setAdef()">Set as Default</button><button class="btn s sm" onclick="clearAdef()">Clear Default</button></div></div></div></div>
 <div><div class="fsec"><div class="fh">Section Placement</div><div class="fb">${a ? "" : '<div class="hint" style="margin-bottom:8px">Check every section to add this assignment to.</div>'}<div class="ov2"><table class="al aet"><thead><tr><th></th><th>Section</th><th>Assigned</th><th>Due</th><th>Seq</th></tr></thead><tbody>${rows}</tbody></table></div><div class="bar" style="margin-top:8px"><button class="btn s sm" onclick="aeDue(0)">Due today</button><button class="btn s sm" onclick="aeDue(1)">Due tomorrow</button><button class="btn s sm" onclick="aeDue(7)">Due in 1 week</button></div></div></div>
-${a ? `<div class="fsec"><div class="fh">Scoring</div><div class="fb">${stats}<div class="bar" style="margin:0 0 8px"><input id="da_f" placeholder="100, 0, M, X, T…" style="max-width:170px"><button class="btn s sm" onclick="fillA(false)">Fill blanks</button><button class="btn s sm" onclick="fillA(true)">Fill all</button></div><div class="hint">Flags: T Turned In · L Late · M Missing (scores 0) · I Incomplete · Ch Cheated (scores 0) · D Dropped · X Exempt. Other letters such as AB stay as the score.</div></div></div>` : ""}</div></div>
+${a ? aeScorePanel(c, a, stats) : ""}</div></div>
 <div class="fsec"><div class="fh">Instructions &amp; Resources</div><div class="fb">${fr("Instructions", `<textarea id="da_ds" rows="4" placeholder="What students should do">${esc(A.desc || "")}</textarea>`)}${fr("Resources", `<textarea id="da_rs" rows="2" placeholder="One link per line (https://…)">${esc(A.res || "")}</textarea>`)}${fr("Comment", `<textarea id="da_cm" rows="2" placeholder="Shown to students">${esc(A.cm || "")}</textarea>`)}</div></div></div>`);
   $("#dr").classList.add("ae");
   if (!a) setTimeout(() => {
@@ -4406,9 +4489,12 @@ function aeDue(d) {
   const v = dAdd(today, d);
   document.querySelectorAll('[id^="ad_"]').forEach((e) => e.value = v);
 }
-function aeScore(aid) {
-  saveA();
-  if (!$("#dr").classList.contains("open")) fgOpen(null, aid);
+function aeScoreFocus() {
+  const panel = $("#ae-score-title");
+  if (panel) {
+    panel.scrollIntoView({ block: "nearest" });
+    panel.focus({ preventScroll: true });
+  }
 }
 (function() {
   const f = $("#ft");
@@ -4687,7 +4773,7 @@ PG.cc = function() {
   return `<div class="ph"><h2>Teaching Center</h2><span class="mt">${esc(T)} · ${dLong(today)}</span></div><div class="tcg">${D.classes.map((c, i) => {
     const ss = stu(c), ps = ss.map((s) => calc(c, s.id).pct).filter((x) => x != null), av = ps.length ? ps.reduce((x, y) => x + y) / ps.length : null, as = c.as.filter((a) => tm(a) == T), mi = ss.reduce((n, s) => n + as.filter((a) => P(dv(c, s.id, a.id)).f.includes("M")).length, 0), go = (p) => `cid='${c.id}';${p}R()`;
     return `<div class="tc"><div class="bar1" style="background:${cols[i % cols.length]}"></div><div class="tb"><div class="tt" onclick="${go("pg='gb';")}">${esc(c.per)} · ${esc(c.name)}</div><div class="mt">${esc(c.type || "Core")}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</div><div class="ts"><div><b>${ss.length}</b><span class="mt">Students</span></div><div><b>${av == null ? "—" : Math.round(av) + "%"}</b><span class="mt">Average</span></div><div><b>${as.length}</b><span class="mt">Assignments</span></div><div><b class="${mi ? "red" : ""}">${mi}</b><span class="mt">Missing</span></div></div></div>
-<div class="tca">${[["doc", "Grade Book", "pg='gb';"], ["list", "Assignments", "pg='asg';"], ["check", "Attendance", "pg='att';ATV='list';"], ["seat", "Seating", "pg='att';ATV='seat';"], ["group", "Roster", "pg='ro';"], ["mail", "Message", `mgComposeFrom('${c.id}');`]].map((b) => `<button onclick="${go(b[2])}" title="${b[1]}">${ic(b[0], 20, "#1d5fd6")}<span>${b[1]}</span></button>`).join("")}</div></div>`;
+<div class="tca">${Object.keys(CLASS_SHORTCUTS).map((key) => classShortcut(c, key, true)).join("")}</div></div>`;
   }).join("")}</div>`;
 };
 const abbrOf = (n) => String(n || "").trim().replace(/\s+/g, "-").slice(0, 40);
@@ -5107,14 +5193,6 @@ setInterval(() => {
     e.innerHTML = `<div class="ebox"><div class="eic wa">${ic("clock", 28, "#1d5fd6")}</div><h2>Are you still there?</h2><p>For your security you will be logged out in <b>${Math.ceil(left / 1e3)}</b> seconds.</p><div class="ebtn"><button class="btn" onclick="LAST=Date.now();idleHide()">Stay signed in</button><button class="btn s" onclick="idleOut()">Log out now</button></div></div>`;
   }
 }, 1e3);
-const _um122 = umOpen;
-umOpen = function() {
-  _um122();
-  const d = document.getElementById("hdd");
-  if (!d) return;
-  const m = idleMin(), f = d.querySelector(".umr");
-  if (f) f.insertAdjacentHTML("beforebegin", `<a class="uml" href="help.html" target="_blank" rel="noopener">Help</a><a class="uml" href="whats-new.html" target="_blank" rel="noopener">What's New</a><div class="umr"><span>Auto log out</span><select onchange="idleSet(this.value)" onclick="event.stopPropagation()">${[[0, "Off"], [5, "5 min"], [15, "15 min"], [30, "30 min"], [60, "1 hour"], [120, "2 hours"]].map((o) => `<option value="${o[0]}" ${o[0] == m ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>`);
-};
 const _R122 = R;
 R = function() {
   _R122();
@@ -5126,7 +5204,7 @@ R = function() {
   }
 };
 function wnOpen() {
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Empty student grade views show one message without empty panels</li><li>Arrange Seats offers A–Z, Z–A, and Randomize in the Auto-fill menu</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Undo a seating auto-fill to restore the previous arrangement</li><li>Prepare scores for selected students directly in Edit Assignment</li><li>Account links are grouped, and class shortcuts open quick attendance</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
 }
 (function() {
   const f = $("#ft");
@@ -5400,12 +5478,48 @@ R = function() {
     f.innerHTML = `${legalL()}<span>v${GW_VER} · ${COPY}</span>`;
   }
 };
-const _um12210 = umOpen;
 umOpen = function() {
-  _um12210();
-  const d = document.getElementById("hdd"), f = d && d.querySelector(".umf2");
-  if (f) f.insertAdjacentHTML("beforebegin", `<a class="uml" onclick="hddHide();tourOpen()">Take the tour</a><a class="uml" href="terms.html" target="_blank" rel="noopener">Terms of Service</a><a class="uml" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a><a class="uml" href="${MYSITE}" target="_blank" rel="noopener">MiniDiamond site</a><div class="umcp mt">${COPY}</div>`);
+  const teacher = U.role == "t", student = !teacher && D.st.find((s) => s.id == U.id), idle = idleMin();
+  const action = (label, call) => `<button type="button" class="uml" onclick="hddHide();${call}">${label}</button>`;
+  const link = (label, url) => `<a class="uml" href="${url}" target="_blank" rel="noopener">${label}</a>`;
+  const group = (label, items) => `<section class="um-group"><h3 class="ums">${label}</h3>${items}</section>`;
+  const account = action("Settings", teacher ? "acctOpen()" : "pg='more';sel=null;R()") + (teacher ? action("Apps", "appsOpen()") + action("SIS Sync", "pg='sis';R()") : action("Notifications", "setTimeout(bell,0)"));
+  const timeout = `<label class="umr"><span>Auto log out</span><select aria-label="Auto log out" onchange="idleSet(this.value)">${[[0, "Off"], [5, "5 min"], [15, "15 min"], [30, "30 min"], [60, "1 hour"], [120, "2 hours"]].map(([value, label]) => `<option value="${value}" ${value == idle ? "selected" : ""}>${label}</option>`).join("")}</select></label>`;
+  hddShow("um", `<div class="umh"><b>${esc(teacher ? tchr() : (student == null ? void 0 : student.name) || "")}</b><span class="mt">${teacher ? "Teacher" : "Student"}${student ? " · " + esc(student.user) : ""}${PREV ? " · Preview" : ""}</span></div>
+${group("Account", account + timeout)}
+${group("Help &amp; updates", link("Help", "help.html") + link("What's New", "whats-new.html") + action("Take the tour", "tourOpen()") + action("About Gradewell", "aboutGW()"))}
+${group("Policies &amp; links", link("Terms of Service", "terms.html") + link("Privacy Policy", "privacy.html") + link("MiniDiamond site", MYSITE))}
+<div class="umf2"><button type="button" class="mbtn" onclick="hddHide();${PREV ? "exitPrev()" : "out()"}">${PREV ? "Exit Preview" : "Log Off"}</button><div class="mt">${COPY}</div></div>`);
 };
+const CLASS_SHORTCUTS = {
+  gradebook: ["doc", "Grade Book", "gb"],
+  assignments: ["list", "Assignments", "asg"],
+  attendance: ["check", "Attendance", "att"],
+  seating: ["seat", "Seating", "att"],
+  roster: ["group", "Roster", "ro"],
+  message: ["mail", "Message", "tmg"]
+};
+function classShortcut(c, key, tile = false) {
+  const [icon, label] = CLASS_SHORTCUTS[key];
+  return `<button type="button" ${tile ? "" : 'class="btn s sm ibt"'} title="${label}" ${key == "attendance" ? `data-quick-att="${esc(c.id)}"` : ""} onclick="classQuick('${c.id}','${key}')">${ic(icon, tile ? 20 : 16, tile ? "#1d5fd6" : "currentColor")}<span>${label}</span></button>`;
+}
+function classQuick(id, key) {
+  const c = clsOf(id), action = CLASS_SHORTCUTS[key];
+  if (!c || !action || !U || U.role != "t") return;
+  if (key == "attendance") {
+    dt = today;
+    gbAttendanceOpen(false, id);
+    return;
+  }
+  if (key == "message") {
+    mgComposeFrom(id);
+    return;
+  }
+  cid = id;
+  pg = action[2];
+  if (key == "seating") ATV = "seat";
+  R();
+}
 PG.cls = function() {
   const cur = C() && C().id, cols = ["#1d5fd6", "#111418", "#0f9d58", "#f4511e", "#8e24aa", "#00897b", "#e53935", "#3949ab"], n = D.classes.length, B = (i, t, a, k) => `<button class="btn ${k || "s"} sm ibt" onclick="${a}">${i ? ic(i, 16, "currentColor") : ""}<span>${t}</span></button>`;
   const add = `<div class="box"><div class="bh">${ic("school", 18, "#1d5fd6")} Add a class</div><div class="pad2"><div class="bar"><input id="cn" placeholder="Class name (e.g. Algebra II)" style="min-width:220px"><input id="cp" placeholder="Block / period" style="width:130px"><select id="ct">${CTYPES.map((t) => `<option>${t}</option>`).join("")}</select><input id="cr" placeholder="Room" style="width:90px"><input id="ctm" placeholder="Time (7:30 AM - 10:30 AM)" style="width:210px"></div><div class="bar"><label>Start from <select id="cf"><option value="classic">Classic (Formative 40 · Summative 50 · Final 10)</option><option value="points">Points-based (no weights)</option>${D.classes.map((c) => `<option value="${c.id}">Copy settings from ${esc(c.name)}</option>`).join("")}</select></label><button class="btn" onclick="addC()">Create class</button></div></div></div>`;
@@ -5413,7 +5527,7 @@ PG.cls = function() {
     const ss = stu(c), ps = ss.map((s) => calc(c, s.id).pct).filter((x) => x != null), av = ps.length ? ps.reduce((x, y) => x + y) / ps.length : null, na = c.as.filter((a) => tm(a) == T).length, go = (p) => `cid='${c.id}';${p}R()`;
     return `<div class="crow${c.id == cur ? " cur" : ""}"><span class="cbar" style="background:${cols[i % cols.length]}"></span><div class="cmain"><div class="ctop"><a class="lk2" onclick="${go("")}">${esc(c.per)} · ${esc(c.name)}</a>${c.id == cur ? '<span class="ctag">Current</span>' : ""}</div><div class="sub">${esc(c.type || "Core")}${c.room ? " · Rm " + esc(c.room) : ""}${c.time ? " · " + esc(c.time) : ""}</div></div>
 <div class="cst"><div><b>${ss.length}</b><span>Students</span></div><div><b>${c.as.length}</b><span>Assignments</span><small>${na} this term</small></div><div><b>${av == null ? "—" : Math.round(av) + "%"}</b><span>Average</span></div></div>
-<div class="cact">${B("doc", "Grade Book", go("pg='gb';"))}${B("check", "Attendance", go("pg='att';"))}${B("group", "Roster", go("pg='ro';"))}${B("mail", "Message", `mgComposeFrom('${c.id}')`)}${B("tune", "Edit", `clsEdit('${c.id}')`)}${B("list", "Duplicate", `clsDup('${c.id}')`)}${c.id != cur ? B("", "Make current", go("")) : ""}</div>
+<div class="cact"><div class="class-quick-tools">${["gradebook", "assignments", "attendance", "seating", "roster", "message"].map((key) => classShortcut(c, key)).join("")}</div><div class="class-settings-tools">${B("tune", "Edit", `clsEdit('${c.id}')`)}${B("list", "Duplicate", `clsDup('${c.id}')`)}${c.id != cur ? B("", "Make current", go("")) : ""}</div></div>
 <div class="cord"><button class="btn s sm" title="Move up" ${i ? "" : "disabled"} onclick="mvC('${c.id}',-1)">&#9650;</button><button class="btn s sm" title="Move down" ${i < n - 1 ? "" : "disabled"} onclick="mvC('${c.id}',1)">&#9660;</button><button class="btn r sm" onclick="askDelC('${c.id}')">Remove</button></div></div>`;
   }).join("");
   return `<h2>Classes</h2>${add}${n ? `<div class="clist">${rows}</div><p class="mt">The current class is the one the Grade Book, Attendance, Roster and Settings pages show. You can also switch it from the sidebar.</p>` : '<div class="box"><div class="ne">No classes yet. Add your first class above.</div></div>'}`;
@@ -6294,8 +6408,8 @@ function exOf(d, v) {
   if (v.ex == "E" || v.ex == "N") return v.ex;
   return d < today ? "N" : "U";
 }
-function setEx(sid, val) {
-  const k = C().id + "|" + dt;
+function setEx(sid, val, c = C()) {
+  const k = c.id + "|" + dt;
   (D.att[k] = D.att[k] || {})[sid] = Object.assign(D.att[k][sid] || {}, { ex: val });
   save();
   R();
@@ -7160,8 +7274,7 @@ function schoolDay(ds) {
   return { ok: true };
 }
 const attKey = (c, ds) => c.id + "|" + (ds || today), attDone = (c, ds) => (D.attDone || {})[attKey(c, ds)];
-function attMark(on) {
-  const c = C();
+function attMark(on, c = C()) {
   if (!c) return;
   D.attDone = D.attDone || {};
   const k = attKey(c, dt);
@@ -7213,7 +7326,7 @@ R = function() {
     const c = D.classes[i];
     if (!c || t.querySelector(".tca2")) return;
     const done = attDone(c);
-    const strip = !sd.ok ? `<div class="tca2 off">${ic("cal", 16, "#777")}<span>${sd.why}</span></div>` : done ? `<div class="tca2 ok">${ic("check", 16, "#2e7d32")}<span>Attendance done at ${new Date(done).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div>` : `<div class="tca2 warn">${ic("clock", 16, "#8d6e00")}<span>Attendance not taken today</span><button class="btn s sm" onclick="cid='${c.id}';pg='att';ATV='list';dt=today;R()">Take attendance</button></div>`;
+    const strip = !sd.ok ? `<div class="tca2 off">${ic("cal", 16, "#777")}<span>${sd.why}</span></div>` : done ? `<div class="tca2 ok">${ic("check", 16, "#2e7d32")}<span>Attendance done at ${new Date(done).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div>` : `<div class="tca2 warn">${ic("clock", 16, "#8d6e00")}<span>Attendance not taken today</span><button class="btn s sm" data-quick-att="${c.id}" onclick="classQuick('${c.id}','attendance')">Take attendance</button></div>`;
     const tca = t.querySelector(".tca");
     if (tca) tca.insertAdjacentHTML("beforebegin", strip);
     t.querySelectorAll(".tca button").forEach((b) => {
@@ -7297,6 +7410,8 @@ seatCyc = function(v) {
 };
 seatMove = function(src, k) {
   const L2 = sgL();
+  if (src[0] == "d" && src.slice(1) == k) return;
+  SEAT_UNDO.delete(seatUndoKey());
   if (src[0] == "u") {
     const v = src.slice(1);
     Object.keys(L2.m).forEach((x) => {
@@ -7336,19 +7451,35 @@ seatUn = function(v) {
   R();
 };
 seatDim = function(w, val) {
-  const L2 = sgL();
-  L2[w] = Math.max(1, Math.min(12, parseInt(val) || 1));
+  const L2 = sgL(), size = Math.max(1, Math.min(12, parseInt(val) || 1));
+  if (size != L2[w]) SEAT_UNDO.delete(seatUndoKey());
+  L2[w] = size;
   sgL();
   save();
   R();
 };
 const SEAT_ORDERS = { az: "A–Z", za: "Z–A", random: "Randomize" };
+const SEAT_UNDO = /* @__PURE__ */ new Map();
+const seatUndoKey = () => sgIds().slice().sort().join("+");
+function seatUndo() {
+  if (!U || U.role != "t" || pg != "att" || ATV != "seat" || SEM != "edit") return;
+  const key = seatUndoKey(), previous = SEAT_UNDO.get(key);
+  if (!previous) return;
+  Object.assign(sgL(), previous);
+  sgL();
+  SEAT_UNDO.delete(key);
+  SSEL = null;
+  save();
+  R();
+  pop("Previous seating layout restored");
+}
 seatAuto = function(order = "az") {
   var _a;
   if (!U || U.role != "t" || pg != "att" || ATV != "seat" || SEM != "edit" || !Object.prototype.hasOwnProperty.call(SEAT_ORDERS, order)) return;
   const entries = sgEntries();
   if (!entries.length) return;
   const layout = sgL();
+  SEAT_UNDO.set(seatUndoKey(), { r: layout.r, c: layout.c, m: Object.assign({}, layout.m) });
   if (order == "random") {
     for (let i = entries.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -7372,7 +7503,7 @@ seatAuto = function(order = "az") {
   pop(order == "random" ? "Seats randomized" : "Seats filled " + SEAT_ORDERS[order]);
 };
 seatClear = function() {
-  cfm("Clear every seat in this seating chart?", "sgL().m={};save();R()");
+  cfm("Clear every seat in this seating chart?", "SEAT_UNDO.delete(seatUndoKey());sgL().m={};SSEL=null;save();R()");
 };
 function sgAll(k) {
   sgEntries().forEach((e) => {
@@ -7418,7 +7549,7 @@ seatH = function(tg) {
   const pick = `<div class="sgpick"><span class="mt">Classes on this chart:</span>${D.classes.map((k, i) => `<label class="sgch${ids.includes(k.id) ? " on" : ""}"><input type="checkbox" ${ids.includes(k.id) ? "checked" : ""} onchange="sgTog('${k.id}',this.checked)"><i class="sgdot" style="background:${SGC[i % SGC.length]}"></i>${esc(k.per)} · ${esc(k.name)}</label>`).join("")}</div>`;
   return `<h2>Attendance</h2>${tg}${pick}<div class="tbar"><input type="date" value="${dt}" onchange="dt=this.value||today;R()"><button class="btn s sm" onclick="dt=dAdd(dt,-1);R()">‹ Prev day</button><button class="btn s sm" onclick="dt=dAdd(dt,1);R()">Next day ›</button><button class="btn sv" onclick="saveAsk()">Save</button>${allDone ? `<span class="fch f-T">Attendance done</span>` : `<button class="btn" onclick="sgDone()">Mark attendance done${multi ? " (" + ids.length + " classes)" : ""}</button>`}<span class="sp"></span><div class="tabs2"><button class="${ed ? "" : "on"}" onclick="SEM='att';SSEL=null;R()">Take Attendance</button><button class="${ed ? "on" : ""}" onclick="SEM='edit';SSEL=null;R()">Arrange Seats</button></div></div>
 <div class="box"><div class="bh">${multi ? ids.map((id) => esc(clsOf(id).per) + " – " + esc(clsOf(id).name)).join(" + ") : esc(c.per) + " – " + esc(c.name)} <span class="mt">${fd(dt)} · ${es.length} students · Present ${n("P")} · Absent ${n("A")} · Tardy ${n("T")} · Out ${n("O")}</span></div>
-${ed ? `<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L2.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L2.c}" style="width:70px" onchange="seatDim('c',this.value)"><select class="seat-autofill" aria-label="Auto-fill seats" onchange="seatAuto(this.value)" ${es.length ? "" : "disabled"}><option value="" disabled selected>Auto-fill seats</option>${Object.entries(SEAT_ORDERS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi ? " This layout is saved for this combination of classes." : ""}</span></div>` : `<div class="tbar pad"><span>Set all:</span>${ATC.map((k) => `<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join("")}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi ? " Each student is saved in their own class." : ""}</span></div>`}
+${ed ? `<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L2.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L2.c}" style="width:70px" onchange="seatDim('c',this.value)"><select class="seat-autofill" aria-label="Auto-fill seats" onchange="seatAuto(this.value)" ${es.length ? "" : "disabled"}><option value="" disabled selected>Auto-fill seats</option>${Object.entries(SEAT_ORDERS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select><button class="btn s sm" onclick="seatUndo()" ${SEAT_UNDO.has(seatUndoKey()) ? "" : "disabled"}>Undo</button><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi ? " This layout is saved for this combination of classes." : ""}</span></div>` : `<div class="tbar pad"><span>Set all:</span>${ATC.map((k) => `<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join("")}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi ? " Each student is saved in their own class." : ""}</span></div>`}
 <div class="front">Front of room</div><div class="seatg" style="grid-template-columns:repeat(${L2.c},minmax(0,1fr))">${g}</div>
 ${un.length ? `<div class="bh2">${seated.size ? "Not seated" : "No seats assigned yet. Use Arrange Seats or Auto-fill seats."} (${un.length})</div><div class="uns">${un.map((e) => `<span class="uchip s-${st(e)}${SSEL == "u" + e.v ? " pk" : ""}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed ? "" : " · " + ATN[st(e)]}</span>`).join("")}</div>` : ""}</div>`;
 };
@@ -7471,7 +7602,7 @@ function rmAutoSet(id) {
 ["setAt", "setAc", "setAll", "setLu", "setEx", "attMark"].forEach((f) => {
   const o = window[f];
   if (typeof o == "function") window[f] = function() {
-    if (rmG()) return;
+    if (rmG(arguments[f == "setAll" || f == "attMark" ? 1 : 2])) return;
     return o.apply(this, arguments);
   };
 });
@@ -7608,11 +7739,12 @@ R = function() {
   if (grid) gbSyncHeader();
   const drawer = $("#dr");
   if (!(drawer == null ? void 0 : drawer.classList.contains("open")) || !drawer.querySelector(".gb-attendance")) return;
-  if (!grid || drawer.querySelector(".gb-attendance").dataset.classId != ((_a = C()) == null ? void 0 : _a.id)) {
+  const scope = drawer.querySelector(".gb-attendance").dataset;
+  if (scope.page != pg || !clsOf(scope.classId) || pg == "gb" && scope.classId != ((_a = C()) == null ? void 0 : _a.id)) {
     closeDr();
     return;
   }
-  gbAttendanceOpen(true);
+  gbAttendanceOpen(true, scope.classId);
 };
 const drawBeforeGradeBook = fgDraw;
 fgDraw = function() {
@@ -7633,30 +7765,44 @@ function gbAttendancePick(date) {
   dt = date;
   R();
 }
-function gbAttendanceClose() {
+function gbAttendanceClass() {
   var _a;
-  closeDr();
-  (_a = $("#gb-attendance")) == null ? void 0 : _a.focus({ preventScroll: true });
+  return clsOf((_a = $("#dr .gb-attendance")) == null ? void 0 : _a.dataset.classId);
 }
-function gbAttendanceOpen(refresh = false) {
-  var _a, _b;
-  const c = C();
-  if (!c || !U || U.role != "t" || pg != "gb") return;
-  const drawer = $("#dr"), scroll = refresh ? drawer.scrollTop : 0, focused = refresh ? (_a = document.activeElement) == null ? void 0 : _a.dataset.attControl : null;
+function gbAttendanceClose() {
+  const c = gbAttendanceClass();
+  closeDr();
+  const trigger = pg == "gb" ? $("#gb-attendance") : [...document.querySelectorAll("[data-quick-att]")].find((b) => b.dataset.quickAtt == (c == null ? void 0 : c.id));
+  trigger == null ? void 0 : trigger.focus({ preventScroll: true });
+}
+function gbAttendancePage() {
+  const c = gbAttendanceClass();
+  if (!c) return;
+  closeDr();
+  cid = c.id;
+  pg = "att";
+  ATV = rsOn(c) ? "seat" : "list";
+  R();
+}
+function gbAttendanceOpen(refresh = false, classId = ((_a) => (_a = C()) == null ? void 0 : _a.id)()) {
+  var _a2, _b;
+  const c = clsOf(classId);
+  if (!c || !U || U.role != "t" || !["gb", "cls", "cc"].includes(pg)) return;
+  const drawer = $("#dr"), scroll = refresh ? drawer.scrollTop : 0, focused = refresh ? (_a2 = document.activeElement) == null ? void 0 : _a2.dataset.attControl : null;
   const records = D.att[attKey(c, dt)] || {}, done = attDone(c, dt), readonly = rsOn(c), disabled = readonly ? " disabled" : "";
   const students = stu(c).filter((s) => !isDrop(c, s.id));
   const rows = students.map((s) => {
     const v = records[s.id] || {};
-    const status = Object.entries(GB_ATTENDANCE).map(([key, label]) => `<button type="button" class="btn s sm" aria-label="${esc(s.name + " · " + label)}" aria-pressed="${v.s == key}" data-att-control="${esc(s.id + "-" + key)}" onclick="setAt('${s.id}','${key}')"${disabled}>${label}</button>`).join("");
+    const status = Object.entries(GB_ATTENDANCE).map(([key, label]) => `<button type="button" class="btn s sm" aria-label="${esc(s.name + " · " + label)}" aria-pressed="${v.s == key}" data-att-control="${esc(s.id + "-" + key)}" onclick="setAt('${s.id}','${key}',gbAttendanceClass())"${disabled}>${label}</button>`).join("");
     return `<div class="gb-att-row"><b>${esc(s.name)}</b><div class="gb-att-status" role="group" aria-label="${esc(s.name + " attendance")}">${status}</div>
-<label class="mt">Comment<input aria-label="${esc(s.name + " attendance comment")}" value="${esc(v.c || "")}" onchange="setAc('${s.id}',this.value)"${disabled}></label>
-${["A", "T"].includes(v.s) ? `<label class="mt">Excuse status <select data-att-control="${esc(s.id + "-excuse")}" onchange="setEx('${s.id}',this.value)"${disabled}><option value="">Automatic</option><option value="E" ${v.ex == "E" ? "selected" : ""}>Excused</option><option value="N" ${v.ex == "N" ? "selected" : ""}>Unexcused</option></select></label>` : ""}</div>`;
+<label class="mt">Comment<input aria-label="${esc(s.name + " attendance comment")}" value="${esc(v.c || "")}" onchange="setAc('${s.id}',this.value,gbAttendanceClass())"${disabled}></label>
+${["A", "T"].includes(v.s) ? `<label class="mt">Excuse status <select data-att-control="${esc(s.id + "-excuse")}" onchange="setEx('${s.id}',this.value,gbAttendanceClass())"${disabled}><option value="">Automatic</option><option value="E" ${v.ex == "E" ? "selected" : ""}>Excused</option><option value="N" ${v.ex == "N" ? "selected" : ""}>Unexcused</option></select></label>` : ""}</div>`;
   }).join("");
-  dr(`<section class="gb-attendance" data-class-id="${esc(c.id)}" role="dialog" aria-labelledby="gb-att-title">
+  dr(`<section class="gb-attendance" data-class-id="${esc(c.id)}" data-page="${pg}" role="dialog" aria-labelledby="gb-att-title">
 <div class="svh"><span class="aic">${ic("check", 16, "#3f74d6")}</span><div class="f1"><h3 id="gb-att-title">Attendance</h3><div class="mt">${esc(c.name)}</div></div><button class="xb" type="button" onclick="gbAttendanceClose()" aria-label="Close attendance">✕</button></div>
 <div class="gb-drawer-body"><div class="bar"><button class="btn s sm" data-att-control="previous" aria-label="Previous attendance day" onclick="gbAttendancePick(dAdd(dt,-1))">‹</button><input type="date" aria-label="Attendance date" data-att-control="date" value="${esc(dt)}" onchange="gbAttendancePick(this.value)"><button class="btn s sm" data-att-control="next" aria-label="Next attendance day" onclick="gbAttendancePick(dAdd(dt,1))">›</button></div>
 ${readonly ? '<div class="ne">Restricted mode · view only</div>' : ""}
-<div class="bar"><button class="btn s" onclick="setAll('P')"${disabled || (!students.length ? " disabled" : "")}>Set all present</button><button class="btn" data-att-control="complete" onclick="attMark(${!done})"${disabled || (!students.length ? " disabled" : "")}>${done ? "Reopen attendance" : "Mark attendance done"}</button></div>
+<div class="bar"><button class="btn s" onclick="setAll('P',gbAttendanceClass())"${disabled || (!students.length ? " disabled" : "")}>Set all present</button><button class="btn" data-att-control="complete" onclick="attMark(${!done},gbAttendanceClass())"${disabled || (!students.length ? " disabled" : "")}>${done ? "Reopen attendance" : "Mark attendance done"}</button><button class="btn s" onclick="gbAttendancePage()">Open Attendance</button></div>
 <div class="box">${rows || '<div class="ne">No active students in this class.</div>'}</div></div></section>`);
   drawer.scrollTop = scroll;
   const target = focused ? [...drawer.querySelectorAll("[data-att-control]")].find((e) => e.dataset.attControl == focused) : null;

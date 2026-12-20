@@ -33,10 +33,9 @@ if(left<=60e3){IDLEW=true;let e=document.getElementById('gwidle');if(!e){e=docum
 e.innerHTML=`<div class="ebox"><div class="eic wa">${ic('clock',28,'#1d5fd6')}</div><h2>Are you still there?</h2><p>For your security you will be logged out in <b>${Math.ceil(left/1000)}</b> seconds.</p><div class="ebtn"><button class="btn" onclick="LAST=Date.now();idleHide()">Stay signed in</button><button class="btn s" onclick="idleOut()">Log out now</button></div></div>`}},1000);
 
 /* ---- Help, What's New, auto log out in the account menu and sidebar ---- */
-const _um122=umOpen;umOpen=function(){_um122();const d=document.getElementById('hdd');if(!d)return;const m=idleMin(),f=d.querySelector('.umr');if(f)f.insertAdjacentHTML('beforebegin',`<a class="uml" href="help.html" target="_blank" rel="noopener">Help</a><a class="uml" href="whats-new.html" target="_blank" rel="noopener">What's New</a><div class="umr"><span>Auto log out</span><select onchange="idleSet(this.value)" onclick="event.stopPropagation()">${[[0,'Off'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hour'],[120,'2 hours']].map(o=>`<option value="${o[0]}" ${o[0]==m?'selected':''}>${o[1]}</option>`).join('')}</select></div>`)};
 const _R122=R;R=function(){_R122();const n=document.querySelector('#app nav');if(n&&!n.querySelector('.nvf'))n.insertAdjacentHTML('beforeend',`<div class="nvf"><a href="help.html" target="_blank" rel="noopener">Help</a><a href="whats-new.html" target="_blank" rel="noopener">What's New</a><span>v${GW_VER}</span></div>`);
 if(U&&!PREV&&lsGet('gw_seen_ver')!==GW_VER){lsSet('gw_seen_ver',GW_VER);setTimeout(wnOpen,600)}};
-function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Empty student grade views show one message without empty panels</li><li>Arrange Seats offers A–Z, Z–A, and Randomize in the Auto-fill menu</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
+function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Undo a seating auto-fill to restore the previous arrangement</li><li>Prepare scores for selected students directly in Edit Assignment</li><li>Account links are grouped, and class shortcuts open quick attendance</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
 (function(){const f=$('#ft');if(f)f.innerHTML='Gradewell '+GW_VER+' · a simulated gradebook for practice · <a href="help.html" target="_blank" rel="noopener">Help</a> · <a href="whats-new.html" target="_blank" rel="noopener">What\'s New</a>'})();
 
 /* ---- 1.22.2.1: opening the bell marks every notification as read ---- */
@@ -133,15 +132,46 @@ const legalL=()=>`<a href="help.html" target="_blank" rel="noopener">Help</a><a 
 const _R12210=R;R=function(){if(U&&!PREV&&!lsGet(tourK())&&!TOURQ){TOURQ=true;lsSet('gw_seen_ver',GW_VER);setTimeout(()=>{if(U&&!document.querySelector('#md .mb,#dz .mb'))tourOpen();else TOURQ=false},800)}_R12210();
 if(!U){const g=document.querySelector('#app .lgi');if(g&&!g.dataset.v){g.dataset.v='1';g.innerHTML=`${CLASSROOM}<h1>Learn by doing.</h1><p>Gradewell is a classroom simulation engine for everyone: practice grading, attendance and assignments, or explore what a student portal feels like. It is not associated with any school, district or company.</p><div class="lft">${[['doc','Grade book'],['check','Attendance'],['sync','Classroom sync'],['bell','Alerts']].map(x=>`<span>${ic(x[0],15,'#fff')}${x[1]}</span>`).join('')}</div><div class="ll">${legalL()}</div><div class="lcp">${COPY} · v${GW_VER}</div>`}return}
 const f=document.querySelector('#app nav .nvf');if(f&&!f.dataset.v){f.dataset.v='1';f.innerHTML=`${legalL()}<span>v${GW_VER} · ${COPY}</span>`}};
-const _um12210=umOpen;umOpen=function(){_um12210();const d=document.getElementById('hdd'),f=d&&d.querySelector('.umf2');if(f)f.insertAdjacentHTML('beforebegin',`<a class="uml" onclick="hddHide();tourOpen()">Take the tour</a><a class="uml" href="terms.html" target="_blank" rel="noopener">Terms of Service</a><a class="uml" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a><a class="uml" href="${MYSITE}" target="_blank" rel="noopener">MiniDiamond site</a><div class="umcp mt">${COPY}</div>`)};
+umOpen=function(){
+  const teacher=U.role=='t',student=!teacher&&D.st.find(s=>s.id==U.id),idle=idleMin();
+  const action=(label,call)=>`<button type="button" class="uml" onclick="hddHide();${call}">${label}</button>`;
+  const link=(label,url)=>`<a class="uml" href="${url}" target="_blank" rel="noopener">${label}</a>`;
+  const group=(label,items)=>`<section class="um-group"><h3 class="ums">${label}</h3>${items}</section>`;
+  const account=action('Settings',teacher?'acctOpen()':"pg='more';sel=null;R()")+
+    (teacher?action('Apps','appsOpen()')+action('SIS Sync',"pg='sis';R()"):action('Notifications','setTimeout(bell,0)'));
+  const timeout=`<label class="umr"><span>Auto log out</span><select aria-label="Auto log out" onchange="idleSet(this.value)">${[[0,'Off'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hour'],[120,'2 hours']].map(([value,label])=>`<option value="${value}" ${value==idle?'selected':''}>${label}</option>`).join('')}</select></label>`;
+  hddShow('um',`<div class="umh"><b>${esc(teacher?tchr():student?.name||'')}</b><span class="mt">${teacher?'Teacher':'Student'}${student?' · '+esc(student.user):''}${PREV?' · Preview':''}</span></div>
+${group('Account',account+timeout)}
+${group('Help &amp; updates',link('Help','help.html')+link("What's New",'whats-new.html')+action('Take the tour','tourOpen()')+action('About Gradewell','aboutGW()'))}
+${group('Policies &amp; links',link('Terms of Service','terms.html')+link('Privacy Policy','privacy.html')+link('MiniDiamond site',MYSITE))}
+<div class="umf2"><button type="button" class="mbtn" onclick="hddHide();${PREV?'exitPrev()':'out()'}">${PREV?'Exit Preview':'Log Off'}</button><div class="mt">${COPY}</div></div>`);
+};
 
 /* classes as boxes, row by row */
+const CLASS_SHORTCUTS={
+  gradebook:['doc','Grade Book','gb'],assignments:['list','Assignments','asg'],
+  attendance:['check','Attendance','att'],seating:['seat','Seating','att'],
+  roster:['group','Roster','ro'],message:['mail','Message','tmg']
+};
+function classShortcut(c,key,tile=false){
+  const [icon,label]=CLASS_SHORTCUTS[key];
+  return `<button type="button" ${tile?'':'class="btn s sm ibt"'} title="${label}" ${key=='attendance'?`data-quick-att="${esc(c.id)}"`:''} onclick="classQuick('${c.id}','${key}')">${ic(icon,tile?20:16,tile?'#1d5fd6':'currentColor')}<span>${label}</span></button>`;
+}
+function classQuick(id,key){
+  const c=clsOf(id),action=CLASS_SHORTCUTS[key];
+  if(!c||!action||!U||U.role!='t')return;
+  if(key=='attendance'){dt=today;gbAttendanceOpen(false,id);return}
+  if(key=='message'){mgComposeFrom(id);return}
+  cid=id;pg=action[2];
+  if(key=='seating')ATV='seat';
+  R();
+}
 PG.cls=function(){const cur=C()&&C().id,cols=['#1d5fd6','#111418','#0f9d58','#f4511e','#8e24aa','#00897b','#e53935','#3949ab'],n=D.classes.length,B=(i,t,a,k)=>`<button class="btn ${k||'s'} sm ibt" onclick="${a}">${i?ic(i,16,'currentColor'):''}<span>${t}</span></button>`;
 const add=`<div class="box"><div class="bh">${ic('school',18,'#1d5fd6')} Add a class</div><div class="pad2"><div class="bar"><input id="cn" placeholder="Class name (e.g. Algebra II)" style="min-width:220px"><input id="cp" placeholder="Block / period" style="width:130px"><select id="ct">${CTYPES.map(t=>`<option>${t}</option>`).join('')}</select><input id="cr" placeholder="Room" style="width:90px"><input id="ctm" placeholder="Time (7:30 AM - 10:30 AM)" style="width:210px"></div><div class="bar"><label>Start from <select id="cf"><option value="classic">Classic (Formative 40 · Summative 50 · Final 10)</option><option value="points">Points-based (no weights)</option>${D.classes.map(c=>`<option value="${c.id}">Copy settings from ${esc(c.name)}</option>`).join('')}</select></label><button class="btn" onclick="addC()">Create class</button></div></div></div>`;
 const rows=D.classes.map((c,i)=>{const ss=stu(c),ps=ss.map(s=>calc(c,s.id).pct).filter(x=>x!=null),av=ps.length?ps.reduce((x,y)=>x+y)/ps.length:null,na=c.as.filter(a=>tm(a)==T).length,go=p=>`cid='${c.id}';${p}R()`;
 return`<div class="crow${c.id==cur?' cur':''}"><span class="cbar" style="background:${cols[i%cols.length]}"></span><div class="cmain"><div class="ctop"><a class="lk2" onclick="${go('')}">${esc(c.per)} · ${esc(c.name)}</a>${c.id==cur?'<span class="ctag">Current</span>':''}</div><div class="sub">${esc(c.type||'Core')}${c.room?' · Rm '+esc(c.room):''}${c.time?' · '+esc(c.time):''}</div></div>
 <div class="cst"><div><b>${ss.length}</b><span>Students</span></div><div><b>${c.as.length}</b><span>Assignments</span><small>${na} this term</small></div><div><b>${av==null?'—':Math.round(av)+'%'}</b><span>Average</span></div></div>
-<div class="cact">${B('doc','Grade Book',go("pg='gb';"))}${B('check','Attendance',go("pg='att';"))}${B('group','Roster',go("pg='ro';"))}${B('mail','Message',`mgComposeFrom('${c.id}')`)}${B('tune','Edit',`clsEdit('${c.id}')`)}${B('list','Duplicate',`clsDup('${c.id}')`)}${c.id!=cur?B('','Make current',go('')):''}</div>
+<div class="cact"><div class="class-quick-tools">${['gradebook','assignments','attendance','seating','roster','message'].map(key=>classShortcut(c,key)).join('')}</div><div class="class-settings-tools">${B('tune','Edit',`clsEdit('${c.id}')`)}${B('list','Duplicate',`clsDup('${c.id}')`)}${c.id!=cur?B('','Make current',go('')):''}</div></div>
 <div class="cord"><button class="btn s sm" title="Move up" ${i?'':'disabled'} onclick="mvC('${c.id}',-1)">&#9650;</button><button class="btn s sm" title="Move down" ${i<n-1?'':'disabled'} onclick="mvC('${c.id}',1)">&#9660;</button><button class="btn r sm" onclick="askDelC('${c.id}')">Remove</button></div></div>`}).join('');
 return`<h2>Classes</h2>${add}${n?`<div class="clist">${rows}</div><p class="mt">The current class is the one the Grade Book, Attendance, Roster and Settings pages show. You can also switch it from the sidebar.</p>`:'<div class="box"><div class="ne">No classes yet. Add your first class above.</div></div>'}`};
 
@@ -368,7 +398,7 @@ return`<h2>Message Center</h2><div class="box icb">${tabs(MCT,[['inb','Inbox'+(u
 /* attendance: excused / unexcused / unknown (unknown turns unexcused once the day has passed) */
 const EXN={E:'Excused',N:'Unexcused',U:'Unknown'};
 function exOf(d,v){if(!v||!['A','T'].includes(v.s))return null;if(v.ex=='E'||v.ex=='N')return v.ex;return d<today?'N':'U'}
-function setEx(sid,val){const k=C().id+'|'+dt;(D.att[k]=D.att[k]||{})[sid]=Object.assign(D.att[k][sid]||{},{ex:val});save();R()}
+function setEx(sid,val,c=C()){const k=c.id+'|'+dt;(D.att[k]=D.att[k]||{})[sid]=Object.assign(D.att[k][sid]||{},{ex:val});save();R()}
 const _R12321=R;R=function(){_R12321();badges();if(U&&U.role=='t'&&pg=='att'&&ATV!='seat'){const c=C(),d=D.att[c.id+'|'+dt]||{};document.querySelectorAll('main table.al tbody tr').forEach(tr=>{const b=tr.querySelector('button[onclick^="setAt("]');if(!b)return;const sid=(b.getAttribute('onclick').match(/setAt\('([^']+)'/)||[])[1],v=d[sid];const td=b.parentNode,x=exOf(dt,v),ci=tr.querySelector('input[onchange^="setAc("]');if(ci)ci.placeholder='Reason / comment';if(!x)return;
 td.insertAdjacentHTML('beforeend',`<select data-cd="1" class="exsel ex-${x}" onchange="setEx('${sid}',this.value)" title="Excuse status"><option value="" ${!v.ex?'selected':''}>${dt<today?'Unexcused (auto)':'Unknown'}</option><option value="E" ${v.ex=='E'?'selected':''}>Excused</option><option value="N" ${v.ex=='N'?'selected':''}>Unexcused</option></select>`)})}};
 const exPill=(s,x)=>`<span class="fch ex-${x||'P'}">${s=='O'?'Early Release':ATN[s]}${x?' · '+EXN[x]:''}</span>`;
@@ -573,7 +603,7 @@ if(l&&pg=='gb')document.querySelectorAll('td.c0 input').forEach(i=>{i.readOnly=t
 const WDN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function schoolDay(ds){ds=ds||today;const d=new Date(ds+'T12:00:00'),w=d.getDay();if(w==0||w==6)return{ok:false,why:'No school today ('+WDN[w]+')'};try{const t=utcOf(ds),s1=semOf('S1'),s2=semOf('S2');if(t<utcOf(s1.s)||t>utcOf(s2.e))return{ok:false,why:'Outside the school year'};if(t>utcOf(s1.e)&&t<utcOf(s2.s))return{ok:false,why:'Semester break'}}catch(e){}return{ok:true}}
 const attKey=(c,ds)=>c.id+'|'+(ds||today),attDone=(c,ds)=>(D.attDone||{})[attKey(c,ds)];
-function attMark(on){const c=C();if(!c)return;D.attDone=D.attDone||{};const k=attKey(c,dt);const d=D.att[k]=D.att[k]||{};withActive(()=>stu(c).forEach(s=>{const v=d[s.id]=d[s.id]||{};if(!v.s)v.s='P'}));if(on)D.attDone[k]=Date.now();else delete D.attDone[k];save();R();pop(on?'Attendance marked done for '+fd(dt):'Attendance reopened for '+fd(dt))}
+function attMark(on,c=C()){if(!c)return;D.attDone=D.attDone||{};const k=attKey(c,dt);const d=D.att[k]=D.att[k]||{};withActive(()=>stu(c).forEach(s=>{const v=d[s.id]=d[s.id]||{};if(!v.s)v.s='P'}));if(on)D.attDone[k]=Date.now();else delete D.attDone[k];save();R();pop(on?'Attendance marked done for '+fd(dt):'Attendance reopened for '+fd(dt))}
 function needGrade(c){const ss=withActive(()=>stu(c).map(s=>s.id));return c.as.filter(a=>!a.draft&&a.due&&a.due<=today&&tm(a)==T&&ss.some(sid=>!String(dv(c,sid,a.id)).trim())).length}
 const draftsOf=c=>Object.values(c.dr||{}).reduce((n,o)=>n+Object.keys(o||{}).length,0);
 const bub=(n,k)=>n?`<i class="bub ${k||''}">${n>99?'99+':n}</i>`:'';
@@ -582,7 +612,7 @@ const _R123131=R;R=function(){_R123131();if(!U||U.role!='t'||PREV)return;const s
 const nav=k=>[...document.querySelectorAll('nav a')].find(x=>(x.getAttribute('onclick')||'').includes("pg='"+k+"'"));const setB=(k,n,cls)=>{const a=nav(k);if(!a)return;let e=a.querySelector('.bub');if(e)e.remove();if(n)a.insertAdjacentHTML('beforeend',bub(n,cls))};
 setB('att',sd.ok?D.classes.filter(c=>!attDone(c)).length:0,'warn');setB('asg',D.classes.reduce((n,c)=>n+needGrade(c),0));setB('gb',D.classes.reduce((n,c)=>n+draftsOf(c),0),'warn');
 if(pg=='cc')document.querySelectorAll('.tc').forEach((t,i)=>{const c=D.classes[i];if(!c||t.querySelector('.tca2'))return;const done=attDone(c);
-const strip=!sd.ok?`<div class="tca2 off">${ic('cal',16,'#777')}<span>${sd.why}</span></div>`:done?`<div class="tca2 ok">${ic('check',16,'#2e7d32')}<span>Attendance done at ${new Date(done).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div>`:`<div class="tca2 warn">${ic('clock',16,'#8d6e00')}<span>Attendance not taken today</span><button class="btn s sm" onclick="cid='${c.id}';pg='att';ATV='list';dt=today;R()">Take attendance</button></div>`;
+const strip=!sd.ok?`<div class="tca2 off">${ic('cal',16,'#777')}<span>${sd.why}</span></div>`:done?`<div class="tca2 ok">${ic('check',16,'#2e7d32')}<span>Attendance done at ${new Date(done).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div>`:`<div class="tca2 warn">${ic('clock',16,'#8d6e00')}<span>Attendance not taken today</span><button class="btn s sm" data-quick-att="${c.id}" onclick="classQuick('${c.id}','attendance')">Take attendance</button></div>`;
 const tca=t.querySelector('.tca');if(tca)tca.insertAdjacentHTML('beforebegin',strip);
 t.querySelectorAll('.tca button').forEach(b=>{const tt=b.title;let n=0,k='';if(tt=='Assignments')n=needGrade(c);else if(tt=='Grade Book'){n=draftsOf(c);k='warn'}else if(tt=='Attendance'&&sd.ok&&!done){n='!';k='warn'}if(n){b.classList.add('hasb');b.insertAdjacentHTML('beforeend',bub(n,k))}})});
 if(pg=='att'){const c=C(),h=document.querySelector('main h2');if(c&&h&&!document.querySelector('.atdn')){const s2=schoolDay(dt),done=attDone(c,dt),k=attKey(c,dt);
@@ -596,16 +626,28 @@ function sgL(){const ids=sgIds();if(ids.length==1)return seatL(clsOf(ids[0]));D.
 const sgRes=v=>{v=String(v);if(v.includes(':')){const[cid,sid]=v.split(':');return{c:clsOf(cid),sid}}return{c:clsOf(sgIds()[0]),sid:v}};
 function sgSt(c,sid){const k=c.id+'|'+dt;D.att[k]=D.att[k]||{};const v=D.att[k][sid]=D.att[k][sid]||{};if(!v.s)v.s='P';return v}
 seatCyc=function(v){const r=sgRes(v);if(!r.c)return;const x=sgSt(r.c,r.sid);x.s=ATC[(ATC.indexOf(x.s)+1)%4];save();R()};
-seatMove=function(src,k){const L=sgL();if(src[0]=='u'){const v=src.slice(1);Object.keys(L.m).forEach(x=>{if(L.m[x]==v)delete L.m[x]});L.m[k]=v}else{const j=src.slice(1);if(j==k)return;const a=L.m[j],b=L.m[k];if(b)L.m[j]=b;else delete L.m[j];if(a)L.m[k]=a}save()};
+seatMove=function(src,k){const L=sgL();if(src[0]=='d'&&src.slice(1)==k)return;SEAT_UNDO.delete(seatUndoKey());if(src[0]=='u'){const v=src.slice(1);Object.keys(L.m).forEach(x=>{if(L.m[x]==v)delete L.m[x]});L.m[k]=v}else{const j=src.slice(1);if(j==k)return;const a=L.m[j],b=L.m[k];if(b)L.m[j]=b;else delete L.m[j];if(a)L.m[k]=a}save()};
 seatClick=function(k){const v=sgL().m[k];if(SEM=='att'){if(v)seatCyc(v);return}if(!SSEL){if(v){SSEL='d'+k;R()}return}seatMove(SSEL,k);SSEL=null;R()};
 seatUn=function(v){if(SEM=='att')return seatCyc(v);SSEL=SSEL=='u'+v?null:'u'+v;R()};
-seatDim=function(w,val){const L=sgL();L[w]=Math.max(1,Math.min(12,parseInt(val)||1));sgL();save();R()};
+seatDim=function(w,val){const L=sgL(),size=Math.max(1,Math.min(12,parseInt(val)||1));if(size!=L[w])SEAT_UNDO.delete(seatUndoKey());L[w]=size;sgL();save();R()};
 const SEAT_ORDERS={az:'A–Z',za:'Z–A',random:'Randomize'};
+const SEAT_UNDO=new Map();
+const seatUndoKey=()=>sgIds().slice().sort().join('+');
+function seatUndo(){
+  if(!U||U.role!='t'||pg!='att'||ATV!='seat'||SEM!='edit')return;
+  const key=seatUndoKey(),previous=SEAT_UNDO.get(key);
+  if(!previous)return;
+  Object.assign(sgL(),previous);
+  sgL();
+  SEAT_UNDO.delete(key);
+  SSEL=null;save();R();pop('Previous seating layout restored');
+}
 seatAuto=function(order='az'){
   if(!U||U.role!='t'||pg!='att'||ATV!='seat'||SEM!='edit'||!Object.prototype.hasOwnProperty.call(SEAT_ORDERS,order))return;
   const entries=sgEntries();
   if(!entries.length)return;
   const layout=sgL();
+  SEAT_UNDO.set(seatUndoKey(),{r:layout.r,c:layout.c,m:Object.assign({},layout.m)});
   if(order=='random'){
     for(let i=entries.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
@@ -624,7 +666,7 @@ seatAuto=function(order='az'){
   if(select){cdd(select.parentNode);select._b?.focus({preventScroll:true})}
   pop(order=='random'?'Seats randomized':'Seats filled '+SEAT_ORDERS[order]);
 };
-seatClear=function(){cfm('Clear every seat in this seating chart?','sgL().m={};save();R()')};
+seatClear=function(){cfm('Clear every seat in this seating chart?','SEAT_UNDO.delete(seatUndoKey());sgL().m={};SSEL=null;save();R()')};
 function sgAll(k){sgEntries().forEach(e=>{sgSt(e.c,e.sid).s=k});save();R()}
 function sgTog(id,on){let ids=sgIds();if(on){if(!ids.includes(id))ids.push(id)}else ids=ids.filter(x=>x!=id);if(!ids.length)ids=[C().id];SEATMC=ids;if(!ids.includes(C().id))cid=ids[0];SSEL=null;R()}
 function sgDone(){const ids=sgIds();D.attDone=D.attDone||{};ids.forEach(id=>{const c=clsOf(id);c.stu.filter(s=>!isDrop(c,s)).forEach(sid=>sgSt(c,sid));D.attDone[id+'|'+dt]=Date.now()});save();R();pop('Attendance marked done for '+ids.length+' class'+(ids.length>1?'es':''))}
@@ -635,7 +677,7 @@ g+=e?`<div class="desk s-${st(e)}${SSEL=='d'+k?' pk':''}" ${ed?`draggable="true"
 const pick=`<div class="sgpick"><span class="mt">Classes on this chart:</span>${D.classes.map((k,i)=>`<label class="sgch${ids.includes(k.id)?' on':''}"><input type="checkbox" ${ids.includes(k.id)?'checked':''} onchange="sgTog('${k.id}',this.checked)"><i class="sgdot" style="background:${SGC[i%SGC.length]}"></i>${esc(k.per)} · ${esc(k.name)}</label>`).join('')}</div>`;
 return`<h2>Attendance</h2>${tg}${pick}<div class="tbar"><input type="date" value="${dt}" onchange="dt=this.value||today;R()"><button class="btn s sm" onclick="dt=dAdd(dt,-1);R()">‹ Prev day</button><button class="btn s sm" onclick="dt=dAdd(dt,1);R()">Next day ›</button><button class="btn sv" onclick="saveAsk()">Save</button>${allDone?`<span class="fch f-T">Attendance done</span>`:`<button class="btn" onclick="sgDone()">Mark attendance done${multi?' ('+ids.length+' classes)':''}</button>`}<span class="sp"></span><div class="tabs2"><button class="${ed?'':'on'}" onclick="SEM='att';SSEL=null;R()">Take Attendance</button><button class="${ed?'on':''}" onclick="SEM='edit';SSEL=null;R()">Arrange Seats</button></div></div>
 <div class="box"><div class="bh">${multi?ids.map(id=>esc(clsOf(id).per)+' – '+esc(clsOf(id).name)).join(' + '):esc(c.per)+' – '+esc(c.name)} <span class="mt">${fd(dt)} · ${es.length} students · Present ${n('P')} · Absent ${n('A')} · Tardy ${n('T')} · Out ${n('O')}</span></div>
-${ed?`<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L.c}" style="width:70px" onchange="seatDim('c',this.value)"><select class="seat-autofill" aria-label="Auto-fill seats" onchange="seatAuto(this.value)" ${es.length?'':'disabled'}><option value="" disabled selected>Auto-fill seats</option>${Object.entries(SEAT_ORDERS).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi?' This layout is saved for this combination of classes.':''}</span></div>`:`<div class="tbar pad"><span>Set all:</span>${ATC.map(k=>`<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join('')}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi?' Each student is saved in their own class.':''}</span></div>`}
+${ed?`<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L.c}" style="width:70px" onchange="seatDim('c',this.value)"><select class="seat-autofill" aria-label="Auto-fill seats" onchange="seatAuto(this.value)" ${es.length?'':'disabled'}><option value="" disabled selected>Auto-fill seats</option>${Object.entries(SEAT_ORDERS).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select><button class="btn s sm" onclick="seatUndo()" ${SEAT_UNDO.has(seatUndoKey())?'':'disabled'}>Undo</button><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi?' This layout is saved for this combination of classes.':''}</span></div>`:`<div class="tbar pad"><span>Set all:</span>${ATC.map(k=>`<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join('')}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi?' Each student is saved in their own class.':''}</span></div>`}
 <div class="front">Front of room</div><div class="seatg" style="grid-template-columns:repeat(${L.c},minmax(0,1fr))">${g}</div>
 ${un.length?`<div class="bh2">${seated.size?'Not seated':'No seats assigned yet. Use Arrange Seats or Auto-fill seats.'} (${un.length})</div><div class="uns">${un.map(e=>`<span class="uchip s-${st(e)}${SSEL=='u'+e.v?' pk':''}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed?'':' · '+ATN[st(e)]}</span>`).join('')}</div>`:''}</div>`};
 
@@ -646,7 +688,7 @@ function rmWhy(c){const sm=classSem(c);let s='';try{s=fdt2(utcOf(semOf(sm).s)+43
 function rmG(c){c=c||C();if(!rsOn(c))return false;if(!rmG.t||Date.now()-rmG.t>2500){rmG.t=Date.now();roadblock(esc(c.name)+' is in Restricted mode. '+rmWhy(c))}return true}
 function rmTog(id,on){const c=clsOf(id);if(!c)return;c.rmode=on==rmAuto(c)?'auto':on?'on':'off';save();R();pop('Restricted mode '+(on?'on':'off')+' for '+c.name)}
 function rmAutoSet(id){const c=clsOf(id);if(c){c.rmode='auto';save();R()}}
-['setAt','setAc','setAll','setLu','setEx','attMark'].forEach(f=>{const o=window[f];if(typeof o=='function')window[f]=function(){if(rmG())return;return o.apply(this,arguments)}});
+['setAt','setAc','setAll','setLu','setEx','attMark'].forEach(f=>{const o=window[f];if(typeof o=='function')window[f]=function(){if(rmG(arguments[f=='setAll'||f=='attMark'?1:2]))return;return o.apply(this,arguments)}});
 {const _w=wv;wv=function(c){if(rmG(c))return;return _w.apply(this,arguments)}}
 {const _o=openA;openA=function(){if(rmG())return;return _o.apply(this,arguments)}}
 {const _c=seatCyc;seatCyc=function(v){const r=sgRes(v);if(rmG(r.c))return;return _c.apply(this,arguments)}}
@@ -707,8 +749,9 @@ R=function(){
   if(grid)gbSyncHeader();
   const drawer=$('#dr');
   if(!drawer?.classList.contains('open')||!drawer.querySelector('.gb-attendance'))return;
-  if(!grid||drawer.querySelector('.gb-attendance').dataset.classId!=C()?.id){closeDr();return}
-  gbAttendanceOpen(true);
+  const scope=drawer.querySelector('.gb-attendance').dataset;
+  if(scope.page!=pg||!clsOf(scope.classId)||(pg=='gb'&&scope.classId!=C()?.id)){closeDr();return}
+  gbAttendanceOpen(true,scope.classId);
 };
 const drawBeforeGradeBook=fgDraw;
 fgDraw=function(){
@@ -725,25 +768,35 @@ fgDraw=function(){
 };
 const GB_ATTENDANCE={P:'Present',A:'Absent',T:'Tardy',O:'Early release'};
 function gbAttendancePick(date){if(!date)return;dt=date;R()}
-function gbAttendanceClose(){closeDr();$('#gb-attendance')?.focus({preventScroll:true})}
-function gbAttendanceOpen(refresh=false){
-  const c=C();
-  if(!c||!U||U.role!='t'||pg!='gb')return;
+function gbAttendanceClass(){return clsOf($('#dr .gb-attendance')?.dataset.classId)}
+function gbAttendanceClose(){
+  const c=gbAttendanceClass();
+  closeDr();
+  const trigger=pg=='gb'?$('#gb-attendance'):[...document.querySelectorAll('[data-quick-att]')].find(b=>b.dataset.quickAtt==c?.id);
+  trigger?.focus({preventScroll:true});
+}
+function gbAttendancePage(){
+  const c=gbAttendanceClass();if(!c)return;
+  closeDr();cid=c.id;pg='att';ATV=rsOn(c)?'seat':'list';R();
+}
+function gbAttendanceOpen(refresh=false,classId=C()?.id){
+  const c=clsOf(classId);
+  if(!c||!U||U.role!='t'||!['gb','cls','cc'].includes(pg))return;
   const drawer=$('#dr'),scroll=refresh?drawer.scrollTop:0,focused=refresh?document.activeElement?.dataset.attControl:null;
   const records=D.att[attKey(c,dt)]||{},done=attDone(c,dt),readonly=rsOn(c),disabled=readonly?' disabled':'';
   const students=stu(c).filter(s=>!isDrop(c,s.id));
   const rows=students.map(s=>{
     const v=records[s.id]||{};
-    const status=Object.entries(GB_ATTENDANCE).map(([key,label])=>`<button type="button" class="btn s sm" aria-label="${esc(s.name+' · '+label)}" aria-pressed="${v.s==key}" data-att-control="${esc(s.id+'-'+key)}" onclick="setAt('${s.id}','${key}')"${disabled}>${label}</button>`).join('');
+    const status=Object.entries(GB_ATTENDANCE).map(([key,label])=>`<button type="button" class="btn s sm" aria-label="${esc(s.name+' · '+label)}" aria-pressed="${v.s==key}" data-att-control="${esc(s.id+'-'+key)}" onclick="setAt('${s.id}','${key}',gbAttendanceClass())"${disabled}>${label}</button>`).join('');
     return `<div class="gb-att-row"><b>${esc(s.name)}</b><div class="gb-att-status" role="group" aria-label="${esc(s.name+' attendance')}">${status}</div>
-<label class="mt">Comment<input aria-label="${esc(s.name+' attendance comment')}" value="${esc(v.c||'')}" onchange="setAc('${s.id}',this.value)"${disabled}></label>
-${['A','T'].includes(v.s)?`<label class="mt">Excuse status <select data-att-control="${esc(s.id+'-excuse')}" onchange="setEx('${s.id}',this.value)"${disabled}><option value="">Automatic</option><option value="E" ${v.ex=='E'?'selected':''}>Excused</option><option value="N" ${v.ex=='N'?'selected':''}>Unexcused</option></select></label>`:''}</div>`;
+<label class="mt">Comment<input aria-label="${esc(s.name+' attendance comment')}" value="${esc(v.c||'')}" onchange="setAc('${s.id}',this.value,gbAttendanceClass())"${disabled}></label>
+${['A','T'].includes(v.s)?`<label class="mt">Excuse status <select data-att-control="${esc(s.id+'-excuse')}" onchange="setEx('${s.id}',this.value,gbAttendanceClass())"${disabled}><option value="">Automatic</option><option value="E" ${v.ex=='E'?'selected':''}>Excused</option><option value="N" ${v.ex=='N'?'selected':''}>Unexcused</option></select></label>`:''}</div>`;
   }).join('');
-  dr(`<section class="gb-attendance" data-class-id="${esc(c.id)}" role="dialog" aria-labelledby="gb-att-title">
+  dr(`<section class="gb-attendance" data-class-id="${esc(c.id)}" data-page="${pg}" role="dialog" aria-labelledby="gb-att-title">
 <div class="svh"><span class="aic">${ic('check',16,'#3f74d6')}</span><div class="f1"><h3 id="gb-att-title">Attendance</h3><div class="mt">${esc(c.name)}</div></div><button class="xb" type="button" onclick="gbAttendanceClose()" aria-label="Close attendance">✕</button></div>
 <div class="gb-drawer-body"><div class="bar"><button class="btn s sm" data-att-control="previous" aria-label="Previous attendance day" onclick="gbAttendancePick(dAdd(dt,-1))">‹</button><input type="date" aria-label="Attendance date" data-att-control="date" value="${esc(dt)}" onchange="gbAttendancePick(this.value)"><button class="btn s sm" data-att-control="next" aria-label="Next attendance day" onclick="gbAttendancePick(dAdd(dt,1))">›</button></div>
 ${readonly?'<div class="ne">Restricted mode · view only</div>':''}
-<div class="bar"><button class="btn s" onclick="setAll('P')"${disabled||(!students.length?' disabled':'')}>Set all present</button><button class="btn" data-att-control="complete" onclick="attMark(${!done})"${disabled||(!students.length?' disabled':'')}>${done?'Reopen attendance':'Mark attendance done'}</button></div>
+<div class="bar"><button class="btn s" onclick="setAll('P',gbAttendanceClass())"${disabled||(!students.length?' disabled':'')}>Set all present</button><button class="btn" data-att-control="complete" onclick="attMark(${!done},gbAttendanceClass())"${disabled||(!students.length?' disabled':'')}>${done?'Reopen attendance':'Mark attendance done'}</button><button class="btn s" onclick="gbAttendancePage()">Open Attendance</button></div>
 <div class="box">${rows||'<div class="ne">No active students in this class.</div>'}</div></div></section>`);
   drawer.scrollTop=scroll;
   const target=focused?[...drawer.querySelectorAll('[data-att-control]')].find(e=>e.dataset.attControl==focused):null;

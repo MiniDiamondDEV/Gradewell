@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.21.1
+- Undo restores the layout before the most recent seating sort or randomization, including its original dimensions.
+- Edit Assignment includes a student checklist and score preparation for a random range or a fixed score or flag. Prepared scores apply when the assignment is saved.
+- Account options are grouped by purpose. Classes and Teaching Center share shortcut buttons, and Attendance opens a quick drawer for the chosen class.
+
 ## 1.23.20.1
 - Empty student Grades and teacher Student View use one empty state without assignment links or expandable boxes. Posted grades remain visible when a course has no viewable assignments.
 - Arrange Seats uses a custom Auto-fill dropdown with A–Z, Z–A, and Randomize.
