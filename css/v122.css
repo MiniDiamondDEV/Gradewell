@@ -164,6 +164,7 @@ nav a[onclick*="pg='set'"]:hover svg{transform:rotate(90deg) scale(1.08)}nav a[o
 .gb-att-status .btn{padding:4px 7px}
 .gb-att-status .btn[aria-pressed=true]{background:var(--bl);border-color:var(--bl);color:#fff}
 .gb-att-row input,.gb-att-row select{margin-bottom:0}
+.cc2h.course-static,.cc2h span.lk2{cursor:default}
 @media (pointer:coarse){
   .gb-move .btn,.gb-assignment-name,.gb-student .hv,.gb-att-status .btn{min-height:34px}
 }

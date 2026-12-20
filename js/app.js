@@ -1365,7 +1365,7 @@ function askUnAll(){const n=C().stu.length;if(!n)return pop('No students in this
 function unAllGo(){const c=C();c.stu=[];save();R();pop('All students removed from class')}
 (function(){const _roX=PG.ro;PG.ro=function(){let h=_roX();const n=C().stu.length;return n?h.replace('<button class="btn sv" onclick="commit()">Save</button>','<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students ('+n+')</button>'):h}})();
 /* ===== v1.20.0.1: campus-style student + teacher layout, mobile, flags, notifications, seating chart, assignment editor ===== */
-const GW_VER='1.23.19.1';
+const GW_VER='1.23.20.1';
 Object.assign(IP,{cal:'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z',out:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z'});
 Object.assign(NI,{cal:'cal',doc:'doc',more:'apps'});
 NAV.s.length=0;NAV.s.push(['td','Today'],['cal','Calendar'],['as','Assignments'],['gr','Grades'],['gu','Grade Book Updates'],['at','Attendance'],['sch','Schedule'],['doc','Documents'],['msg','Message Center'],['more','More'],['cl','Classes']);
@@ -1422,16 +1422,26 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){hddHide();navX()}});
 /* ---- custom dropdowns for every <select> ---- */
 const CHV='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>';let CDS=null,CDI=-1;
 function cdl2(s){const o=s.options[s.selectedIndex];if(s._b)s._b.innerHTML=`<span>${esc(o?o.textContent:'')}</span>${CHV}`}
-function cdd(root){root.querySelectorAll('select:not([multiple]):not([size]):not([data-cd])').forEach(s=>{if(s.style.display=='none'||s.hidden)return;const w=s.offsetWidth;s.dataset.cd='1';const b=document.createElement('button');b.type='button';b.className='cdb';b.disabled=s.disabled;b.setAttribute('aria-haspopup','listbox');if(w>40&&!s.closest('.dr,.ncs,.fr'))b.style.minWidth=w+'px';s.after(b);s.classList.add('cdh');s.tabIndex=-1;s._b=b;cdl2(s);s.addEventListener('change',()=>cdl2(s));b.addEventListener('click',e=>{e.stopPropagation();cdOpen(s)});b.addEventListener('keydown',e=>cdKey(e,s))})}
+function cdd(root){root.querySelectorAll('select:not([multiple]):not([size]):not([data-cd])').forEach(s=>{if(s.style.display=='none'||s.hidden)return;const w=s.offsetWidth;s.dataset.cd='1';const b=document.createElement('button');b.type='button';b.className='cdb';b.disabled=s.disabled;b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');const label=s.getAttribute('aria-label');if(label){b.setAttribute('aria-label',label);s.setAttribute('aria-hidden','true')}if(w>40&&!s.closest('.dr,.ncs,.fr'))b.style.minWidth=w+'px';s.after(b);s.classList.add('cdh');s.tabIndex=-1;s._b=b;cdl2(s);s.addEventListener('change',()=>cdl2(s));b.addEventListener('click',e=>{e.stopPropagation();cdOpen(s)});b.addEventListener('keydown',e=>cdKey(e,s))})}
+function cdReveal(list,item){if(!item)return;const view=list.getBoundingClientRect(),row=item.getBoundingClientRect();if(row.top<view.top)list.scrollTop+=row.top-view.top;else if(row.bottom>view.bottom)list.scrollTop+=row.bottom-view.bottom}
+function cdPosition(s,l){
+  const b=s._b,r=b.getBoundingClientRect();
+  if(!b.isConnected||r.bottom<=0||r.top>=innerHeight){cdClose();return}
+  l.style.minWidth=r.width+'px';
+  const height=Math.min(l.scrollHeight,280),below=innerHeight-r.bottom;
+  l.style.top=(below<height+10&&r.top>below?Math.max(6,r.top-height-2):r.bottom+2)+'px';
+  l.style.left=Math.max(6,Math.min(r.left,innerWidth-l.offsetWidth-6))+'px';
+}
 function cdOpen(s){if(CDS===s)return cdClose();cdClose();CDS=s;CDI=s.selectedIndex;let l=$('#cdl');if(!l){l=document.createElement('div');l.id='cdl';l.setAttribute('role','listbox');document.body.appendChild(l)}
 let h='',lg=null;[...s.options].forEach((o,i)=>{const g=o.parentNode.tagName=='OPTGROUP'?o.parentNode:null;if(g&&g!==lg)h+=`<div class="og">${esc(g.label)}</div>`;lg=g;h+=`<div data-i="${i}" role="option" class="${i==s.selectedIndex?'on ac':''}${o.disabled?' dis':''}">${esc(o.textContent)}</div>`});l.innerHTML=h;
-const r=s._b.getBoundingClientRect();l.style.display='block';l.style.minWidth=r.width+'px';const lh=Math.min(l.scrollHeight,280),bl=innerHeight-r.bottom;l.style.top=(bl<lh+10&&r.top>bl?Math.max(6,r.top-lh-2):r.bottom+2)+'px';l.style.left=Math.max(6,Math.min(r.left,innerWidth-l.offsetWidth-6))+'px';s._b.classList.add('op');const on=l.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
-function cdClose(){const l=$('#cdl');if(l)l.style.display='none';if(CDS&&CDS._b)CDS._b.classList.remove('op');CDS=null}
+l.style.display='block';cdPosition(s,l);
+if(CDS===s){s._b.classList.add('op');s._b.setAttribute('aria-expanded','true');cdReveal(l,l.querySelector('.on'))}}
+function cdClose(){const l=$('#cdl');if(l)l.style.display='none';if(CDS&&CDS._b){CDS._b.classList.remove('op');CDS._b.setAttribute('aria-expanded','false')}CDS=null}
 function cdPick(i){const s=CDS;if(!s)return;cdClose();if(i<0||!s.options[i]||s.options[i].disabled)return;if(s.selectedIndex!==i){s.selectedIndex=i;cdl2(s);s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}if(s._b&&s._b.isConnected)s._b.focus()}
-function cdKey(e,s){const k=e.key,op=CDS===s,n=s.options.length;if(k=='ArrowDown'||k=='ArrowUp'){e.preventDefault();if(!op)return cdOpen(s);let i=CDI;do{i+=k=='ArrowDown'?1:-1}while(i>=0&&i<n&&s.options[i].disabled);if(i<0||i>=n)return;CDI=i;$('#cdl').querySelectorAll('div[data-i]').forEach(d=>d.classList.toggle('ac',+d.dataset.i==i));const a=$('#cdl .ac');if(a)a.scrollIntoView({block:'nearest'})}
+function cdKey(e,s){const k=e.key,op=CDS===s,n=s.options.length;if(k=='ArrowDown'||k=='ArrowUp'){e.preventDefault();if(!op)return cdOpen(s);let i=CDI;do{i+=k=='ArrowDown'?1:-1}while(i>=0&&i<n&&s.options[i].disabled);if(i<0||i>=n)return;CDI=i;$('#cdl').querySelectorAll('div[data-i]').forEach(d=>d.classList.toggle('ac',+d.dataset.i==i));cdReveal($('#cdl'),$('#cdl .ac'))}
 else if(k=='Enter'||k==' '){e.preventDefault();op?cdPick(CDI):cdOpen(s)}else if(k=='Escape'&&op){e.preventDefault();e.stopPropagation();cdClose()}else if(k=='Tab'&&op)cdClose()}
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('#cdl div[data-i]');if(d)return cdPick(+d.dataset.i);if(CDS&&!(e.target.closest&&e.target.closest('#cdl')))cdClose()});
-addEventListener('resize',cdClose);document.addEventListener('scroll',e=>{if(CDS&&!(e.target.closest&&e.target.closest('#cdl')))cdClose()},true);
+addEventListener('resize',cdClose);document.addEventListener('scroll',e=>{if(CDS&&!e.target.closest?.('#cdl'))cdPosition(CDS,$('#cdl'))},true);
 new MutationObserver(()=>{if(cdd.q)return;cdd.q=requestAnimationFrame(()=>{cdd.q=0;cdd(document)})}).observe(document.body,{childList:true,subtree:true});
 /* ---- render wrapper ---- */
 const _R120=R;R=function(){const b=document.body;b.classList.toggle('s',!!U&&U.role=='s');b.classList.toggle('t',!!U&&U.role=='t');cdClose();_R120();if(!U){hddHide();return}
@@ -1597,24 +1607,29 @@ return`<h2>Assignments</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div clas
 ${ks.map(k=>`<div class="dgh2" ${k==today?'id="asToday"':''}>${k?new Date(k+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'})+' '+fd(k):'No due date'}${k==today?'<span class="tdp">TODAY</span>':''}</div>${g[k].map(r=>arow2(r)).join('')||'<div class="ne">No assignments.</div>'}`).join('')||'<div class="ne">No assignments.</div>'}</div>`};
 /* grades */
 let GRH=false,GRX={},GRS=false;
-function courseGradeRows(c,sid,term){
+function courseGradeRows(c,sid,term,hasAssignments=courseAssignments(c,sid,term).length>0){
   const top=topK(c,term);
   const rows=gradePeriods(term).filter(([code])=>(c.pv||{})[code]!==false).map(([code,label])=>{
     const saved=postedGrade(c,sid,code),current=code==top;
-    return {code,label,current,value:saved??(current?postCalc(c,sid,code).pct:null),submitted:saved!=null};
+    return {code,label,current,value:saved??(current&&hasAssignments?postCalc(c,sid,code).pct:null),submitted:saved!=null};
   });
   const final=finalGrade(c,sid,term);
-  rows.push({code:'FINAL',label:'Final Avg',value:final.value,submitted:final.submitted});
+  rows.push({code:'FINAL',label:'Final Avg',value:hasAssignments||final.submitted?final.value:null,submitted:final.submitted});
   return rows;
 }
+function studentAssignmentVisible(c,a,sid){return !!a&&a.portal!==false&&!a.draft&&!P((c.sc[sid]||{})[a.id]).x}
 function courseAssignments(c,sid,code){
-  return c.as.filter(a=>a.portal!==false&&!a.draft&&tm(a,code)==code&&!P((c.sc[sid]||{})[a.id]).x).sort(autoCmp);
+  return c.as.filter(a=>tm(a,code)==code&&studentAssignmentVisible(c,a,sid)).sort(autoCmp);
 }
+const COURSE_EMPTY='<div class="ne">No grades or assignments yet.</div>';
 function gcard2(c,sid){
   const term=studentGradeTerm(),op=GRX[c.id]!==false,go=crsGo(c,'gr');
-  const rows=courseGradeRows(c,sid,term).filter(r=>!GRH||r.value!=null||(r.current&&courseAssignments(c,sid,r.code).length));
-  return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op?'false':'true'};R()"><a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a><span class="pm">${op?'&minus;':'+'}</span></div>${op?rows.map(r=>{
-    const link=r.current||r.code=='FINAL';
+  const hasAssignments=courseAssignments(c,sid,term).length>0,grades=courseGradeRows(c,sid,term,hasAssignments);
+  if(!hasAssignments&&!grades.some(r=>r.submitted))return `<div class="cc2"><div class="cc2h course-static"><span class="lk2">${esc(c.name)}</span></div>${COURSE_EMPTY}</div>`;
+  const rows=grades.filter(r=>(hasAssignments&&!GRH)||r.value!=null||(r.current&&courseAssignments(c,sid,r.code).length));
+  const title=hasAssignments?`<a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a>`:`<span class="lk2">${esc(c.name)}</span>`;
+  return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op?'false':'true'};R()">${title}<span class="pm">${op?'&minus;':'+'}</span></div>${op?rows.map(r=>{
+    const link=(r.current&&courseAssignments(c,sid,r.code).length>0)||(r.code=='FINAL'&&hasAssignments&&r.value!=null);
     return `<div class="tk${link?' cl':''}" ${link?`onclick="${go}"`:''}><span>${esc(r.label)}</span><span class="v2">${gv(r.value,r.submitted)}</span><span class="cv2">${link?chv():''}</span></div>`;
   }).join(''):''}</div>`;
 }
@@ -1623,17 +1638,20 @@ return`<h2>Grades</h2><div class="sch0">${syLab()} ${SCHOOL}</div><div class="bo
 ${GRS?`<div class="gset"><b>Grades Settings</b><label><input type="checkbox" ${GRH?'checked':''} onchange="GRH=this.checked;R()"> Hide rows without grades or assignments</label><div class="bar"><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=true);R()">Expand All</button><button class="btn s sm" onclick="mine().forEach(c=>GRX[c.id]=false);R()">Collapse All</button></div></div>`:''}
 ${cls.map(k=>gcard2(k,sid)).join('')||'<div class="ne">You are not enrolled in any classes yet.</div>'}</div>`};
 stBody=function(c,sid,click,term=SEMV()){
+  const hasAssignments=courseAssignments(c,sid,term).length>0,rows=courseGradeRows(c,sid,term,hasAssignments);
+  if(!hasAssignments&&!rows.some(r=>r.submitted))return COURSE_EMPTY;
   const key=c.id+'-'+sid+'-'+term;
   const info=`<button class="ib2" aria-label="Grading information" onclick="event.preventDefault();event.stopPropagation();giOpen('${c.id}','${sid}','${esc(term)}')">i</button>`;
   const row=a=>{
     const v=(c.sc[sid]||{})[a.id]||'',cm=((c.cm2||{})[sid]||{})[a.id]||'',mu=am(a);
     return `<button type="button" class="grow grade-assignment" onclick="${click}('${a.id}')"><span class="ic0">${aic()}</span><span class="nm0"><span class="nm">${esc(a.name)}</span>${nc(c,a)?'<small class="sub">Excluded from grade</small>':''}${mu!=1&&mu!=0?`<small class="sub">Multiplier ${mu}</small>`:''}</span><span class="du">Due ${fd(a.due)}</span><span class="cm0" title="${esc(cm)}">${cm?CMI+esc(cm):''}</span><span class="fl0">${flagsH(v)}</span><span class="sc">${esc(sOut(a,v))}</span><span class="cv">${chv()}</span></button>`;
   };
-  return courseGradeRows(c,sid,term).map(r=>{
+  return rows.map(r=>{
     const list=r.current?courseAssignments(c,sid,r.code):[];
-    if(GRH&&U.role=='s'&&r.value==null&&!list.length)return '';
-    const head=`<span class="pnt">${esc(r.label)}</span><span class="pnv">${gv(r.value,r.submitted)}</span>${r.code=='FINAL'?info:''}`;
-    if(!r.current)return `<div class="pnl"><div class="pnh">${head}</div></div>`;
+    if((!hasAssignments||(GRH&&U.role=='s'))&&r.value==null&&!list.length)return '';
+    const head=`<span class="pnt">${esc(r.label)}</span><span class="pnv">${gv(r.value,r.submitted)}</span>${r.code=='FINAL'&&hasAssignments&&r.value!=null?info:''}`;
+    const label=`<div class="pnl"><div class="pnh">${head}</div></div>`;
+    if(!list.length)return label;
     const pk=key+'-'+r.code;
     const cats=c.cats.map(k=>{
       const assignments=list.filter(a=>a.cat==k.id);
@@ -1641,11 +1659,11 @@ stBody=function(c,sid,click,term=SEMV()){
       const ck=pk+'-'+k.id;
       return `<details class="ctg" data-k="${ck}" ${DST[ck]===false?'':'open'} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${k.sw?`<br><small class="mt">Weight ${k.weight}</small>`:''}</span><span class="pm"></span></summary>${assignments.map(row).join('')}</details>`;
     }).join('');
-    return `<details class="pnl" data-k="${pk}" ${DST[pk]===false?'':'open'} ontoggle="dtog(this)"><summary class="pnh">${head}</summary>${cats||'<div class="ne">No assignments yet.</div>'}</details>`;
+    return cats?`<details class="pnl" data-k="${pk}" ${DST[pk]===false?'':'open'} ontoggle="dtog(this)"><summary class="pnh">${head}</summary>${cats}</details>`:label;
   }).join('');
 };
 function courseGradesPanel(c,sid,click,term){
-  return `<div class="box icb gdet course-grades"><div class="tbar pad"><strong>Term ${esc(term)}</strong><span class="mt">${esc(PD[term]||'')}</span></div>${stBody(c,sid,click,term)||'<div class="ne">No grades or assignments yet.</div>'}</div>`;
+  return `<div class="box icb gdet course-grades"><div class="tbar pad"><strong>Term ${esc(term)}</strong><span class="mt">${esc(PD[term]||'')}</span></div>${stBody(c,sid,click,term)||COURSE_EMPTY}</div>`;
 }
 /* grade book updates, attendance, schedule, documents */
 PG.gu=function(){const su=scoreUps(U.id);

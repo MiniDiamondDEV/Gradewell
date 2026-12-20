@@ -36,7 +36,7 @@ e.innerHTML=`<div class="ebox"><div class="eic wa">${ic('clock',28,'#1d5fd6')}</
 const _um122=umOpen;umOpen=function(){_um122();const d=document.getElementById('hdd');if(!d)return;const m=idleMin(),f=d.querySelector('.umr');if(f)f.insertAdjacentHTML('beforebegin',`<a class="uml" href="help.html" target="_blank" rel="noopener">Help</a><a class="uml" href="whats-new.html" target="_blank" rel="noopener">What's New</a><div class="umr"><span>Auto log out</span><select onchange="idleSet(this.value)" onclick="event.stopPropagation()">${[[0,'Off'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 hour'],[120,'2 hours']].map(o=>`<option value="${o[0]}" ${o[0]==m?'selected':''}>${o[1]}</option>`).join('')}</select></div>`)};
 const _R122=R;R=function(){_R122();const n=document.querySelector('#app nav');if(n&&!n.querySelector('.nvf'))n.insertAdjacentHTML('beforeend',`<div class="nvf"><a href="help.html" target="_blank" rel="noopener">Help</a><a href="whats-new.html" target="_blank" rel="noopener">What's New</a><span>v${GW_VER}</span></div>`);
 if(U&&!PREV&&lsGet('gw_seen_ver')!==GW_VER){lsSet('gw_seen_ver',GW_VER);setTimeout(wnOpen,600)}};
-function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Assignment headers stay visible while you scroll down</li><li>Student names and current grades stay pinned on the left</li><li>Dropped scores stay in their columns, and keyboard navigation skips locked rows</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
+function wnOpen(){$('#md').innerHTML=`<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Empty student grade views show one message without empty panels</li><li>Arrange Seats offers A–Z, Z–A, and Randomize in the Auto-fill menu</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`}
 (function(){const f=$('#ft');if(f)f.innerHTML='Gradewell '+GW_VER+' · a simulated gradebook for practice · <a href="help.html" target="_blank" rel="noopener">Help</a> · <a href="whats-new.html" target="_blank" rel="noopener">What\'s New</a>'})();
 
 /* ---- 1.22.2.1: opening the bell marks every notification as read ---- */
@@ -71,7 +71,7 @@ const ch=[];if(a.name!==old.name)ch.push('renamed to '+a.name);if(a.due!==old.du
 
 /* ---- 1.22.3.1: IC-style grade notifications ---- */
 const GPEND=new Map();
-const gpct=(c,sid,term)=>[courseGradeRows(c,sid,term).find(r=>r.current)?.value,finalGrade(c,sid,term).value];
+const gpct=(c,sid,term)=>{const rows=courseGradeRows(c,sid,term);return [rows.find(r=>r.current)?.value,rows.find(r=>r.code=='FINAL').value]};
 const _lu1223=logUpd;logUpd=function(c,sid,aid){
   _lu1223.apply(this,arguments);
   const a=c.as.find(x=>x.id==aid),term=a?(D.mode=='p4'?semOfA(a):tm0(a)):gradeTerm();
@@ -191,7 +191,8 @@ const pre=(q.f.length?`<div class="gfr2">${flagsH(v)}</div>`:'')+(cm?`<div class
 const g=`<div class="gg2">${kv2('Score:',String(v).trim()?(s===''?'—':esc(s)):'Not scored yet')}${kv2('Total Points:',ptsTxt(a))}${m!==1?kv2('Multiplier:',m):''}${avg!=null?kv2('Average Score:',avg,'r2'):''}</div>`;
 return adCard(c,a,g,'',pre,cls);
 }
-PG.asd=function(){const c=AD&&clsOf(AD.cid),a=c&&c.as.find(x=>x.id==AD.aid);if(!a||!mine().includes(c)){AD=null;pg='td';return PG.td()}
+PG.asd=function(){const c=AD&&clsOf(AD.cid),a=c&&c.as.find(x=>x.id==AD.aid);if(!c||!mine().includes(c)){AD=null;pg='td';return PG.td()}
+if(!studentAssignmentVisible(c,a,U.id)){AD=null;cid=c.id;sel=1;CTB='gr';pg='gr';return PG.gr()}
 return crsHdr(c,'cur','adBack()')+`<div class="bc2"><a class="lk" onclick="${crsGo(c,'cur')}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${studentAssignmentCard(c,a,U.id,`<a class="lk" onclick="${crsGo(c,'cls')}">${esc(c.name)}</a>`)}`};
 const _gr12202=PG.gr;PG.gr=function(){const sid=U.id,c=C();if(!(sel&&c&&mine().includes(c)))return _gr12202();const back="sel=null;CTB='gr';R()",session=studentGradeTerm(c),term=`<span>Term ${esc(session)} <small class="mt">(${esc(PD[session]||'')})</small></span>`;let body;
 if(CTB=='cur'){const list=courseAssignments(c,sid,session);
@@ -246,7 +247,6 @@ document.addEventListener('contextmenu',e=>{const inp=e.target.closest&&e.target
 const hidX=(c,aid,sid)=>!!c&&P((c.sc[sid]||{})[aid]).f.includes('X');
 const _sA12221=sAsg;sAsg=function(sid){return _sA12221(sid).filter(r=>!r.q.f.includes('X'))};
 const _nf12221=notifFor;notifFor=function(sid){return _nf12221(sid).filter(n=>!(n.aid&&n.cid&&hidX(clsOf(n.cid),n.aid,sid)))};
-const _asd12221=PG.asd;PG.asd=function(){if(AD&&U&&U.role=='s'&&hidX(clsOf(AD.cid),AD.aid,U.id)){AD=null;pg='gr';return PG.gr()}return _asd12221()};
 
 /* ===== 1.23.0.1: score roadblocks, dropped (former) students, transcripts, end of school year ===== */
 const isDrop=(c,sid)=>!!(c&&c.drop&&c.drop[sid]);
@@ -339,7 +339,7 @@ let SVS=null;const _oS12321=openS;openS=function(sid){SVS=sid;_oS12321(sid)};
 function svA(aid){studentAssignmentDrawer(aid,SVS,true)}
 function studentAssignmentDrawer(aid,sid,actions){
   const c=C(),a=c&&c.as.find(x=>x.id==aid),student=D.st.find(s=>s.id==sid);
-  if(!a||!student||!c.stu.includes(sid))return;
+  if(!student||!c||!c.stu.includes(sid)||!studentAssignmentVisible(c,a,sid))return;
   const canScore=actions&&!closed()&&!lockOf(c,semOfA(a))&&!rsOn(c)&&!isDrop(c,sid);
   const score=canScore?`<button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button>`:'';
   const link=actions?`<button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button>`:'';
@@ -600,7 +600,30 @@ seatMove=function(src,k){const L=sgL();if(src[0]=='u'){const v=src.slice(1);Obje
 seatClick=function(k){const v=sgL().m[k];if(SEM=='att'){if(v)seatCyc(v);return}if(!SSEL){if(v){SSEL='d'+k;R()}return}seatMove(SSEL,k);SSEL=null;R()};
 seatUn=function(v){if(SEM=='att')return seatCyc(v);SSEL=SSEL=='u'+v?null:'u'+v;R()};
 seatDim=function(w,val){const L=sgL();L[w]=Math.max(1,Math.min(12,parseInt(val)||1));sgL();save();R()};
-seatAuto=function(){const L=sgL(),es=sgEntries(),ln=s=>s.name.split(' ').slice(-1)[0];es.sort((x,y)=>ln(x.s).localeCompare(ln(y.s))||x.s.name.localeCompare(y.s.name));while(L.r*L.c<es.length)L.r++;L.m={};es.forEach((e,i)=>L.m[Math.floor(i/L.c)+'-'+i%L.c]=e.v);save();R();pop('Seats filled A–Z')};
+const SEAT_ORDERS={az:'A–Z',za:'Z–A',random:'Randomize'};
+seatAuto=function(order='az'){
+  if(!U||U.role!='t'||pg!='att'||ATV!='seat'||SEM!='edit'||!Object.prototype.hasOwnProperty.call(SEAT_ORDERS,order))return;
+  const entries=sgEntries();
+  if(!entries.length)return;
+  const layout=sgL();
+  if(order=='random'){
+    for(let i=entries.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [entries[i],entries[j]]=[entries[j],entries[i]];
+    }
+  }else{
+    const last=s=>s.name.trim().split(/\s+/).pop(),direction=order=='za'?-1:1;
+    entries.sort((a,b)=>direction*(last(a.s).localeCompare(last(b.s))||a.s.name.localeCompare(b.s.name)));
+  }
+  layout.r=Math.max(layout.r,Math.ceil(entries.length/layout.c));
+  layout.m={};
+  entries.forEach((entry,i)=>layout.m[Math.floor(i/layout.c)+'-'+i%layout.c]=entry.v);
+  SSEL=null;
+  save();R();
+  const select=$('.seat-autofill');
+  if(select){cdd(select.parentNode);select._b?.focus({preventScroll:true})}
+  pop(order=='random'?'Seats randomized':'Seats filled '+SEAT_ORDERS[order]);
+};
 seatClear=function(){cfm('Clear every seat in this seating chart?','sgL().m={};save();R()')};
 function sgAll(k){sgEntries().forEach(e=>{sgSt(e.c,e.sid).s=k});save();R()}
 function sgTog(id,on){let ids=sgIds();if(on){if(!ids.includes(id))ids.push(id)}else ids=ids.filter(x=>x!=id);if(!ids.length)ids=[C().id];SEATMC=ids;if(!ids.includes(C().id))cid=ids[0];SSEL=null;R()}
@@ -612,9 +635,9 @@ g+=e?`<div class="desk s-${st(e)}${SSEL=='d'+k?' pk':''}" ${ed?`draggable="true"
 const pick=`<div class="sgpick"><span class="mt">Classes on this chart:</span>${D.classes.map((k,i)=>`<label class="sgch${ids.includes(k.id)?' on':''}"><input type="checkbox" ${ids.includes(k.id)?'checked':''} onchange="sgTog('${k.id}',this.checked)"><i class="sgdot" style="background:${SGC[i%SGC.length]}"></i>${esc(k.per)} · ${esc(k.name)}</label>`).join('')}</div>`;
 return`<h2>Attendance</h2>${tg}${pick}<div class="tbar"><input type="date" value="${dt}" onchange="dt=this.value||today;R()"><button class="btn s sm" onclick="dt=dAdd(dt,-1);R()">‹ Prev day</button><button class="btn s sm" onclick="dt=dAdd(dt,1);R()">Next day ›</button><button class="btn sv" onclick="saveAsk()">Save</button>${allDone?`<span class="fch f-T">Attendance done</span>`:`<button class="btn" onclick="sgDone()">Mark attendance done${multi?' ('+ids.length+' classes)':''}</button>`}<span class="sp"></span><div class="tabs2"><button class="${ed?'':'on'}" onclick="SEM='att';SSEL=null;R()">Take Attendance</button><button class="${ed?'on':''}" onclick="SEM='edit';SSEL=null;R()">Arrange Seats</button></div></div>
 <div class="box"><div class="bh">${multi?ids.map(id=>esc(clsOf(id).per)+' – '+esc(clsOf(id).name)).join(' + '):esc(c.per)+' – '+esc(c.name)} <span class="mt">${fd(dt)} · ${es.length} students · Present ${n('P')} · Absent ${n('A')} · Tardy ${n('T')} · Out ${n('O')}</span></div>
-${ed?`<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L.c}" style="width:70px" onchange="seatDim('c',this.value)"><button class="btn s sm" onclick="seatAuto()">Auto-fill A–Z</button><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi?' This layout is saved for this combination of classes.':''}</span></div>`:`<div class="tbar pad"><span>Set all:</span>${ATC.map(k=>`<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join('')}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi?' Each student is saved in their own class.':''}</span></div>`}
+${ed?`<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L.c}" style="width:70px" onchange="seatDim('c',this.value)"><select class="seat-autofill" aria-label="Auto-fill seats" onchange="seatAuto(this.value)" ${es.length?'':'disabled'}><option value="" disabled selected>Auto-fill seats</option>${Object.entries(SEAT_ORDERS).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi?' This layout is saved for this combination of classes.':''}</span></div>`:`<div class="tbar pad"><span>Set all:</span>${ATC.map(k=>`<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join('')}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi?' Each student is saved in their own class.':''}</span></div>`}
 <div class="front">Front of room</div><div class="seatg" style="grid-template-columns:repeat(${L.c},minmax(0,1fr))">${g}</div>
-${un.length?`<div class="bh2">${seated.size?'Not seated':'No seats assigned yet. Use Arrange Seats or Auto-fill A–Z.'} (${un.length})</div><div class="uns">${un.map(e=>`<span class="uchip s-${st(e)}${SSEL=='u'+e.v?' pk':''}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed?'':' · '+ATN[st(e)]}</span>`).join('')}</div>`:''}</div>`};
+${un.length?`<div class="bh2">${seated.size?'Not seated':'No seats assigned yet. Use Arrange Seats or Auto-fill seats.'} (${un.length})</div><div class="uns">${un.map(e=>`<span class="uchip s-${st(e)}${SSEL=='u'+e.v?' pk':''}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed?'':' · '+ATN[st(e)]}</span>`).join('')}</div>`:''}</div>`};
 
 /* ===== 1.23.15.1: Restricted mode (view only until the class's semester starts; seating chart stays editable) ===== */
 function rmAuto(c){try{return utcOf(today)<utcOf(semOf(classSem(c)).s)}catch(e){return false}}

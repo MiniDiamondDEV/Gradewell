@@ -3685,7 +3685,7 @@ function unAllGo() {
     return n ? h.replace('<button class="btn sv" onclick="commit()">Save</button>', '<button class="btn sv" onclick="commit()">Save</button><button class="btn r" onclick="askUnAll()">Remove All Students (' + n + ")</button>") : h;
   };
 })();
-const GW_VER = "1.23.19.1";
+const GW_VER = "1.23.20.1";
 Object.assign(IP, { cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z", out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h8v-2H4V5z" });
 Object.assign(NI, { cal: "cal", doc: "doc", more: "apps" });
 NAV.s.length = 0;
@@ -3919,6 +3919,12 @@ function cdd(root) {
     b.className = "cdb";
     b.disabled = s.disabled;
     b.setAttribute("aria-haspopup", "listbox");
+    b.setAttribute("aria-expanded", "false");
+    const label = s.getAttribute("aria-label");
+    if (label) {
+      b.setAttribute("aria-label", label);
+      s.setAttribute("aria-hidden", "true");
+    }
     if (w > 40 && !s.closest(".dr,.ncs,.fr")) b.style.minWidth = w + "px";
     s.after(b);
     s.classList.add("cdh");
@@ -3932,6 +3938,23 @@ function cdd(root) {
     });
     b.addEventListener("keydown", (e) => cdKey(e, s));
   });
+}
+function cdReveal(list, item) {
+  if (!item) return;
+  const view = list.getBoundingClientRect(), row = item.getBoundingClientRect();
+  if (row.top < view.top) list.scrollTop += row.top - view.top;
+  else if (row.bottom > view.bottom) list.scrollTop += row.bottom - view.bottom;
+}
+function cdPosition(s, l) {
+  const b = s._b, r = b.getBoundingClientRect();
+  if (!b.isConnected || r.bottom <= 0 || r.top >= innerHeight) {
+    cdClose();
+    return;
+  }
+  l.style.minWidth = r.width + "px";
+  const height = Math.min(l.scrollHeight, 280), below = innerHeight - r.bottom;
+  l.style.top = (below < height + 10 && r.top > below ? Math.max(6, r.top - height - 2) : r.bottom + 2) + "px";
+  l.style.left = Math.max(6, Math.min(r.left, innerWidth - l.offsetWidth - 6)) + "px";
 }
 function cdOpen(s) {
   if (CDS === s) return cdClose();
@@ -3953,20 +3976,21 @@ function cdOpen(s) {
     h += `<div data-i="${i}" role="option" class="${i == s.selectedIndex ? "on ac" : ""}${o.disabled ? " dis" : ""}">${esc(o.textContent)}</div>`;
   });
   l.innerHTML = h;
-  const r = s._b.getBoundingClientRect();
   l.style.display = "block";
-  l.style.minWidth = r.width + "px";
-  const lh = Math.min(l.scrollHeight, 280), bl = innerHeight - r.bottom;
-  l.style.top = (bl < lh + 10 && r.top > bl ? Math.max(6, r.top - lh - 2) : r.bottom + 2) + "px";
-  l.style.left = Math.max(6, Math.min(r.left, innerWidth - l.offsetWidth - 6)) + "px";
-  s._b.classList.add("op");
-  const on = l.querySelector(".on");
-  if (on) on.scrollIntoView({ block: "nearest" });
+  cdPosition(s, l);
+  if (CDS === s) {
+    s._b.classList.add("op");
+    s._b.setAttribute("aria-expanded", "true");
+    cdReveal(l, l.querySelector(".on"));
+  }
 }
 function cdClose() {
   const l = $("#cdl");
   if (l) l.style.display = "none";
-  if (CDS && CDS._b) CDS._b.classList.remove("op");
+  if (CDS && CDS._b) {
+    CDS._b.classList.remove("op");
+    CDS._b.setAttribute("aria-expanded", "false");
+  }
   CDS = null;
 }
 function cdPick(i) {
@@ -3994,8 +4018,7 @@ function cdKey(e, s) {
     if (i < 0 || i >= n) return;
     CDI = i;
     $("#cdl").querySelectorAll("div[data-i]").forEach((d) => d.classList.toggle("ac", +d.dataset.i == i));
-    const a = $("#cdl .ac");
-    if (a) a.scrollIntoView({ block: "nearest" });
+    cdReveal($("#cdl"), $("#cdl .ac"));
   } else if (k == "Enter" || k == " ") {
     e.preventDefault();
     op ? cdPick(CDI) : cdOpen(s);
@@ -4012,7 +4035,8 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("resize", cdClose);
 document.addEventListener("scroll", (e) => {
-  if (CDS && !(e.target.closest && e.target.closest("#cdl"))) cdClose();
+  var _a, _b;
+  if (CDS && !((_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, "#cdl"))) cdPosition(CDS, $("#cdl"));
 }, true);
 new MutationObserver(() => {
   if (cdd.q) return;
@@ -4527,24 +4551,31 @@ PG.as = function() {
 ${ks.map((k) => `<div class="dgh2" ${k == today ? 'id="asToday"' : ""}>${k ? (/* @__PURE__ */ new Date(k + "T12:00:00")).toLocaleDateString("en-US", { weekday: "long" }) + " " + fd(k) : "No due date"}${k == today ? '<span class="tdp">TODAY</span>' : ""}</div>${g[k].map((r) => arow2(r)).join("") || '<div class="ne">No assignments.</div>'}`).join("") || '<div class="ne">No assignments.</div>'}</div>`;
 };
 let GRH = false, GRX = {}, GRS = false;
-function courseGradeRows(c, sid, term) {
+function courseGradeRows(c, sid, term, hasAssignments = courseAssignments(c, sid, term).length > 0) {
   const top = topK(c, term);
   const rows = gradePeriods(term).filter(([code]) => (c.pv || {})[code] !== false).map(([code, label]) => {
     const saved = postedGrade(c, sid, code), current = code == top;
-    return { code, label, current, value: saved != null ? saved : current ? postCalc(c, sid, code).pct : null, submitted: saved != null };
+    return { code, label, current, value: saved != null ? saved : current && hasAssignments ? postCalc(c, sid, code).pct : null, submitted: saved != null };
   });
   const final = finalGrade(c, sid, term);
-  rows.push({ code: "FINAL", label: "Final Avg", value: final.value, submitted: final.submitted });
+  rows.push({ code: "FINAL", label: "Final Avg", value: hasAssignments || final.submitted ? final.value : null, submitted: final.submitted });
   return rows;
 }
-function courseAssignments(c, sid, code) {
-  return c.as.filter((a) => a.portal !== false && !a.draft && tm(a, code) == code && !P((c.sc[sid] || {})[a.id]).x).sort(autoCmp);
+function studentAssignmentVisible(c, a, sid) {
+  return !!a && a.portal !== false && !a.draft && !P((c.sc[sid] || {})[a.id]).x;
 }
+function courseAssignments(c, sid, code) {
+  return c.as.filter((a) => tm(a, code) == code && studentAssignmentVisible(c, a, sid)).sort(autoCmp);
+}
+const COURSE_EMPTY = '<div class="ne">No grades or assignments yet.</div>';
 function gcard2(c, sid) {
   const term = studentGradeTerm(), op = GRX[c.id] !== false, go = crsGo(c, "gr");
-  const rows = courseGradeRows(c, sid, term).filter((r) => !GRH || r.value != null || r.current && courseAssignments(c, sid, r.code).length);
-  return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op ? "false" : "true"};R()"><a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a><span class="pm">${op ? "&minus;" : "+"}</span></div>${op ? rows.map((r) => {
-    const link = r.current || r.code == "FINAL";
+  const hasAssignments = courseAssignments(c, sid, term).length > 0, grades = courseGradeRows(c, sid, term, hasAssignments);
+  if (!hasAssignments && !grades.some((r) => r.submitted)) return `<div class="cc2"><div class="cc2h course-static"><span class="lk2">${esc(c.name)}</span></div>${COURSE_EMPTY}</div>`;
+  const rows = grades.filter((r) => hasAssignments && !GRH || r.value != null || r.current && courseAssignments(c, sid, r.code).length);
+  const title = hasAssignments ? `<a class="lk2" onclick="event.stopPropagation();${go}">${esc(c.name)}</a>` : `<span class="lk2">${esc(c.name)}</span>`;
+  return `<div class="cc2"><div class="cc2h" onclick="GRX['${c.id}']=${op ? "false" : "true"};R()">${title}<span class="pm">${op ? "&minus;" : "+"}</span></div>${op ? rows.map((r) => {
+    const link = r.current && courseAssignments(c, sid, r.code).length > 0 || r.code == "FINAL" && hasAssignments && r.value != null;
     return `<div class="tk${link ? " cl" : ""}" ${link ? `onclick="${go}"` : ""}><span>${esc(r.label)}</span><span class="v2">${gv(r.value, r.submitted)}</span><span class="cv2">${link ? chv() : ""}</span></div>`;
   }).join("") : ""}</div>`;
 }
@@ -4556,17 +4587,20 @@ ${GRS ? `<div class="gset"><b>Grades Settings</b><label><input type="checkbox" $
 ${cls.map((k) => gcard2(k, sid)).join("") || '<div class="ne">You are not enrolled in any classes yet.</div>'}</div>`;
 };
 stBody = function(c, sid, click, term = SEMV()) {
+  const hasAssignments = courseAssignments(c, sid, term).length > 0, rows = courseGradeRows(c, sid, term, hasAssignments);
+  if (!hasAssignments && !rows.some((r) => r.submitted)) return COURSE_EMPTY;
   const key = c.id + "-" + sid + "-" + term;
   const info = `<button class="ib2" aria-label="Grading information" onclick="event.preventDefault();event.stopPropagation();giOpen('${c.id}','${sid}','${esc(term)}')">i</button>`;
   const row = (a) => {
     const v = (c.sc[sid] || {})[a.id] || "", cm = ((c.cm2 || {})[sid] || {})[a.id] || "", mu = am(a);
     return `<button type="button" class="grow grade-assignment" onclick="${click}('${a.id}')"><span class="ic0">${aic()}</span><span class="nm0"><span class="nm">${esc(a.name)}</span>${nc(c, a) ? '<small class="sub">Excluded from grade</small>' : ""}${mu != 1 && mu != 0 ? `<small class="sub">Multiplier ${mu}</small>` : ""}</span><span class="du">Due ${fd(a.due)}</span><span class="cm0" title="${esc(cm)}">${cm ? CMI + esc(cm) : ""}</span><span class="fl0">${flagsH(v)}</span><span class="sc">${esc(sOut(a, v))}</span><span class="cv">${chv()}</span></button>`;
   };
-  return courseGradeRows(c, sid, term).map((r) => {
+  return rows.map((r) => {
     const list = r.current ? courseAssignments(c, sid, r.code) : [];
-    if (GRH && U.role == "s" && r.value == null && !list.length) return "";
-    const head = `<span class="pnt">${esc(r.label)}</span><span class="pnv">${gv(r.value, r.submitted)}</span>${r.code == "FINAL" ? info : ""}`;
-    if (!r.current) return `<div class="pnl"><div class="pnh">${head}</div></div>`;
+    if ((!hasAssignments || GRH && U.role == "s") && r.value == null && !list.length) return "";
+    const head = `<span class="pnt">${esc(r.label)}</span><span class="pnv">${gv(r.value, r.submitted)}</span>${r.code == "FINAL" && hasAssignments && r.value != null ? info : ""}`;
+    const label = `<div class="pnl"><div class="pnh">${head}</div></div>`;
+    if (!list.length) return label;
     const pk = key + "-" + r.code;
     const cats = c.cats.map((k) => {
       const assignments = list.filter((a) => a.cat == k.id);
@@ -4574,11 +4608,11 @@ stBody = function(c, sid, click, term = SEMV()) {
       const ck = pk + "-" + k.id;
       return `<details class="ctg" data-k="${ck}" ${DST[ck] === false ? "" : "open"} ontoggle="dtog(this)"><summary><span><span class="ctn">${esc(k.name)}</span>${k.sw ? `<br><small class="mt">Weight ${k.weight}</small>` : ""}</span><span class="pm"></span></summary>${assignments.map(row).join("")}</details>`;
     }).join("");
-    return `<details class="pnl" data-k="${pk}" ${DST[pk] === false ? "" : "open"} ontoggle="dtog(this)"><summary class="pnh">${head}</summary>${cats || '<div class="ne">No assignments yet.</div>'}</details>`;
+    return cats ? `<details class="pnl" data-k="${pk}" ${DST[pk] === false ? "" : "open"} ontoggle="dtog(this)"><summary class="pnh">${head}</summary>${cats}</details>` : label;
   }).join("");
 };
 function courseGradesPanel(c, sid, click, term) {
-  return `<div class="box icb gdet course-grades"><div class="tbar pad"><strong>Term ${esc(term)}</strong><span class="mt">${esc(PD[term] || "")}</span></div>${stBody(c, sid, click, term) || '<div class="ne">No grades or assignments yet.</div>'}</div>`;
+  return `<div class="box icb gdet course-grades"><div class="tbar pad"><strong>Term ${esc(term)}</strong><span class="mt">${esc(PD[term] || "")}</span></div>${stBody(c, sid, click, term) || COURSE_EMPTY}</div>`;
 }
 PG.gu = function() {
   const su = scoreUps(U.id);
@@ -5092,7 +5126,7 @@ R = function() {
   }
 };
 function wnOpen() {
-  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Assignment headers stay visible while you scroll down</li><li>Student names and current grades stay pinned on the left</li><li>Dropped scores stay in their columns, and keyboard navigation skips locked rows</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
+  $("#md").innerHTML = `<div class="mb" onclick="if(event.target==this)md()"><div class="mc" style="max-width:520px"><div style="display:flex;gap:12px;align-items:center">${LOGO(44)}<div><h2 style="margin:0">What's New</h2><span class="mt">Gradewell ${GW_VER}</span></div></div><ul class="wnl"><li>Empty student grade views show one message without empty panels</li><li>Arrange Seats offers A–Z, Z–A, and Randomize in the Auto-fill menu</li></ul><div class="mf" style="padding:12px 0 0;border:0"><a class="btn s" href="whats-new.html" target="_blank" rel="noopener">See all updates</a><button class="btn" onclick="md()">Got it</button></div></div></div>`;
 }
 (function() {
   const f = $("#ft");
@@ -5202,7 +5236,8 @@ saveA = function() {
 const GPEND = /* @__PURE__ */ new Map();
 const gpct = (c, sid, term) => {
   var _a;
-  return [(_a = courseGradeRows(c, sid, term).find((r) => r.current)) == null ? void 0 : _a.value, finalGrade(c, sid, term).value];
+  const rows = courseGradeRows(c, sid, term);
+  return [(_a = rows.find((r) => r.current)) == null ? void 0 : _a.value, rows.find((r) => r.code == "FINAL").value];
 };
 const _lu1223 = logUpd;
 logUpd = function(c, sid, aid) {
@@ -5464,10 +5499,18 @@ function studentAssignmentCard(c, a, sid, cls) {
 }
 PG.asd = function() {
   const c = AD && clsOf(AD.cid), a = c && c.as.find((x) => x.id == AD.aid);
-  if (!a || !mine().includes(c)) {
+  if (!c || !mine().includes(c)) {
     AD = null;
     pg = "td";
     return PG.td();
+  }
+  if (!studentAssignmentVisible(c, a, U.id)) {
+    AD = null;
+    cid = c.id;
+    sel = 1;
+    CTB = "gr";
+    pg = "gr";
+    return PG.gr();
   }
   return crsHdr(c, "cur", "adBack()") + `<div class="bc2"><a class="lk" onclick="${crsGo(c, "cur")}">Curriculum</a> <span class="bcs">›</span> ${esc(a.name)}</div>${studentAssignmentCard(c, a, U.id, `<a class="lk" onclick="${crsGo(c, "cls")}">${esc(c.name)}</a>`)}`;
 };
@@ -5739,15 +5782,6 @@ sAsg = function(sid) {
 const _nf12221 = notifFor;
 notifFor = function(sid) {
   return _nf12221(sid).filter((n) => !(n.aid && n.cid && hidX(clsOf(n.cid), n.aid, sid)));
-};
-const _asd12221 = PG.asd;
-PG.asd = function() {
-  if (AD && U && U.role == "s" && hidX(clsOf(AD.cid), AD.aid, U.id)) {
-    AD = null;
-    pg = "gr";
-    return PG.gr();
-  }
-  return _asd12221();
 };
 const isDrop = (c, sid) => !!(c && c.drop && c.drop[sid]);
 function withActive(fn) {
@@ -6138,7 +6172,7 @@ function svA(aid) {
 function studentAssignmentDrawer(aid, sid, actions) {
   var _a;
   const c = C(), a = c && c.as.find((x) => x.id == aid), student = D.st.find((s) => s.id == sid);
-  if (!a || !student || !c.stu.includes(sid)) return;
+  if (!student || !c || !c.stu.includes(sid) || !studentAssignmentVisible(c, a, sid)) return;
   const canScore = actions && !closed() && !lockOf(c, semOfA(a)) && !rsOn(c) && !isDrop(c, sid);
   const score = canScore ? `<button class="btn" onclick="dr2X();fgOpen('${sid}','${a.id}')">Score</button>` : "";
   const link = actions ? `<button class="btn s" onclick="closeDr();openT('${a.id}')">Open assignment page</button>` : "";
@@ -7308,15 +7342,34 @@ seatDim = function(w, val) {
   save();
   R();
 };
-seatAuto = function() {
-  const L2 = sgL(), es = sgEntries(), ln = (s) => s.name.split(" ").slice(-1)[0];
-  es.sort((x, y) => ln(x.s).localeCompare(ln(y.s)) || x.s.name.localeCompare(y.s.name));
-  while (L2.r * L2.c < es.length) L2.r++;
-  L2.m = {};
-  es.forEach((e, i) => L2.m[Math.floor(i / L2.c) + "-" + i % L2.c] = e.v);
+const SEAT_ORDERS = { az: "A–Z", za: "Z–A", random: "Randomize" };
+seatAuto = function(order = "az") {
+  var _a;
+  if (!U || U.role != "t" || pg != "att" || ATV != "seat" || SEM != "edit" || !Object.prototype.hasOwnProperty.call(SEAT_ORDERS, order)) return;
+  const entries = sgEntries();
+  if (!entries.length) return;
+  const layout = sgL();
+  if (order == "random") {
+    for (let i = entries.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [entries[i], entries[j]] = [entries[j], entries[i]];
+    }
+  } else {
+    const last = (s) => s.name.trim().split(/\s+/).pop(), direction = order == "za" ? -1 : 1;
+    entries.sort((a, b) => direction * (last(a.s).localeCompare(last(b.s)) || a.s.name.localeCompare(b.s.name)));
+  }
+  layout.r = Math.max(layout.r, Math.ceil(entries.length / layout.c));
+  layout.m = {};
+  entries.forEach((entry, i) => layout.m[Math.floor(i / layout.c) + "-" + i % layout.c] = entry.v);
+  SSEL = null;
   save();
   R();
-  pop("Seats filled A–Z");
+  const select = $(".seat-autofill");
+  if (select) {
+    cdd(select.parentNode);
+    (_a = select._b) == null ? void 0 : _a.focus({ preventScroll: true });
+  }
+  pop(order == "random" ? "Seats randomized" : "Seats filled " + SEAT_ORDERS[order]);
 };
 seatClear = function() {
   cfm("Clear every seat in this seating chart?", "sgL().m={};save();R()");
@@ -7365,9 +7418,9 @@ seatH = function(tg) {
   const pick = `<div class="sgpick"><span class="mt">Classes on this chart:</span>${D.classes.map((k, i) => `<label class="sgch${ids.includes(k.id) ? " on" : ""}"><input type="checkbox" ${ids.includes(k.id) ? "checked" : ""} onchange="sgTog('${k.id}',this.checked)"><i class="sgdot" style="background:${SGC[i % SGC.length]}"></i>${esc(k.per)} · ${esc(k.name)}</label>`).join("")}</div>`;
   return `<h2>Attendance</h2>${tg}${pick}<div class="tbar"><input type="date" value="${dt}" onchange="dt=this.value||today;R()"><button class="btn s sm" onclick="dt=dAdd(dt,-1);R()">‹ Prev day</button><button class="btn s sm" onclick="dt=dAdd(dt,1);R()">Next day ›</button><button class="btn sv" onclick="saveAsk()">Save</button>${allDone ? `<span class="fch f-T">Attendance done</span>` : `<button class="btn" onclick="sgDone()">Mark attendance done${multi ? " (" + ids.length + " classes)" : ""}</button>`}<span class="sp"></span><div class="tabs2"><button class="${ed ? "" : "on"}" onclick="SEM='att';SSEL=null;R()">Take Attendance</button><button class="${ed ? "on" : ""}" onclick="SEM='edit';SSEL=null;R()">Arrange Seats</button></div></div>
 <div class="box"><div class="bh">${multi ? ids.map((id) => esc(clsOf(id).per) + " – " + esc(clsOf(id).name)).join(" + ") : esc(c.per) + " – " + esc(c.name)} <span class="mt">${fd(dt)} · ${es.length} students · Present ${n("P")} · Absent ${n("A")} · Tardy ${n("T")} · Out ${n("O")}</span></div>
-${ed ? `<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L2.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L2.c}" style="width:70px" onchange="seatDim('c',this.value)"><button class="btn s sm" onclick="seatAuto()">Auto-fill A–Z</button><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi ? " This layout is saved for this combination of classes." : ""}</span></div>` : `<div class="tbar pad"><span>Set all:</span>${ATC.map((k) => `<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join("")}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi ? " Each student is saved in their own class." : ""}</span></div>`}
+${ed ? `<div class="tbar pad">Rows <input type="number" min="1" max="12" value="${L2.r}" style="width:70px" onchange="seatDim('r',this.value)"> Columns <input type="number" min="1" max="12" value="${L2.c}" style="width:70px" onchange="seatDim('c',this.value)"><select class="seat-autofill" aria-label="Auto-fill seats" onchange="seatAuto(this.value)" ${es.length ? "" : "disabled"}><option value="" disabled selected>Auto-fill seats</option>${Object.entries(SEAT_ORDERS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select><button class="btn s sm" onclick="seatClear()">Clear chart</button><span class="mt">Drag a student onto a desk, or tap a student then a desk.${multi ? " This layout is saved for this combination of classes." : ""}</span></div>` : `<div class="tbar pad"><span>Set all:</span>${ATC.map((k) => `<button class="btn sm atb-${k}" onclick="sgAll('${k}')">${ATN[k]}</button>`).join("")}<span class="mt">Tap a desk to cycle Present → Absent → Tardy → Out.${multi ? " Each student is saved in their own class." : ""}</span></div>`}
 <div class="front">Front of room</div><div class="seatg" style="grid-template-columns:repeat(${L2.c},minmax(0,1fr))">${g}</div>
-${un.length ? `<div class="bh2">${seated.size ? "Not seated" : "No seats assigned yet. Use Arrange Seats or Auto-fill A–Z."} (${un.length})</div><div class="uns">${un.map((e) => `<span class="uchip s-${st(e)}${SSEL == "u" + e.v ? " pk" : ""}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed ? "" : " · " + ATN[st(e)]}</span>`).join("")}</div>` : ""}</div>`;
+${un.length ? `<div class="bh2">${seated.size ? "Not seated" : "No seats assigned yet. Use Arrange Seats or Auto-fill seats."} (${un.length})</div><div class="uns">${un.map((e) => `<span class="uchip s-${st(e)}${SSEL == "u" + e.v ? " pk" : ""}" draggable="true" ondragstart="seatDrag(event,'u${e.v}')" onclick="seatUn('${e.v}')">${dot(e)}${esc(e.s.name)}${ed ? "" : " · " + ATN[st(e)]}</span>`).join("")}</div>` : ""}</div>`;
 };
 function rmAuto(c) {
   try {
