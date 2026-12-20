@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.20.1
+- Empty student Grades and teacher Student View use one empty state without assignment links or expandable boxes. Posted grades remain visible when a course has no viewable assignments.
+- Arrange Seats uses a custom Auto-fill dropdown with A–Z, Z–A, and Randomize.
+
 ## 1.23.19.1
 - Grade Book assignment headers stay visible during vertical scrolling. Student names and current grades stay pinned on the left during horizontal scrolling.
 - Scores marked Dropped stay in their original assignment column. Keyboard navigation skips locked former-student rows and stays in the same assignment when moving vertically.
